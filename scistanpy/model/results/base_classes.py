@@ -17,6 +17,7 @@ provide comprehensive posterior predictive checking workflows including calibrat
 assessment, model validation, and interactive visualization capabilities.
 """
 
+import functools
 import warnings
 from abc import ABC, abstractmethod
 from typing import Any, Generator, Literal, Optional, Sequence, Union, overload
@@ -64,6 +65,8 @@ class SciStanPyToNetCDFConverter(ABC):
     :ivar data: Observed data used during model fitting
     :ivar num_chains: Number of chains (must be set by subclasses)
     :ivar num_draws: Number of draws per chain (must be set by subclasses)
+    :ivar num_warmup_draws: Number of saved warmup draws per chain, written to
+        ``warmup_*`` groups (optionally set by subclasses; defaults to 0)
     :ivar precision: Numerical precision for stored arrays
     :ivar var_dtypes: Mapping from variable names to appropriate NumPy data types
     :ivar varname_to_dset: Mapping from variable names to NetCDF dataset objects
@@ -106,16 +109,20 @@ class SciStanPyToNetCDFConverter(ABC):
         self.model = model
         self.data = data
 
-        # Users must set the number of chains and draws
+        # Users must set the number of chains and (post-warmup) draws. Subclasses
+        # with saved warmup draws set `num_warmup_draws`; these are written to
+        # ArviZ's `warmup_*` groups rather than the main groups.
         self.num_chains: int = 0
         self.num_draws: int = 0
+        self.num_warmup_draws: int = 0
 
         # Placeholders for precision and data types
         self.precision: Literal["double", "single", "half"]
         self.var_dtypes: dict[str, Union[type[np.floating], type[np.integer]]]
 
-        # A mapping from variable names to datasets in the NetCDF file
+        # Mappings from variable names to datasets in the NetCDF file
         self.varname_to_dset: dict[str, h5netcdf.Variable] = {}
+        self.varname_to_warmup_dset: dict[str, h5netcdf.Variable] = {}
 
     def _get_var_dtypes_dimnames(
         self, precision: Literal["double", "single", "half"]
@@ -250,14 +257,41 @@ class SciStanPyToNetCDFConverter(ABC):
         :returns: Dictionary mapping group identifiers to NetCDF group objects.
             The keys are 'posterior_group', 'ppc_group', and 'observed_group',
             which point to parameter samples, posterior predictive samples, and
-            observed data groups, respectively.
+            observed data groups, respectively. If ``num_warmup_draws`` is
+            positive, 'warmup_posterior_group' and 'warmup_ppc_group' are also
+            included.
         :rtype: dict[str, h5netcdf.Group]
         """
-        return {
+        groups = {
             "posterior_group": netcdf_file.create_group("posterior"),
             "ppc_group": netcdf_file.create_group("posterior_predictive"),
             "observed_group": netcdf_file.create_group("observed_data"),
         }
+        if self.num_warmup_draws > 0:
+            groups["warmup_posterior_group"] = self._create_warmup_group(
+                netcdf_file, "warmup_posterior"
+            )
+            groups["warmup_ppc_group"] = self._create_warmup_group(
+                netcdf_file, "warmup_posterior_predictive"
+            )
+        return groups
+
+    def _create_warmup_group(
+        self, netcdf_file: h5netcdf.File, name: str
+    ) -> h5netcdf.Group:
+        """Create a group whose ``draw`` dimension spans the warmup draws.
+
+        :param netcdf_file: Opened NetCDF file object for group creation
+        :type netcdf_file: h5netcdf.File
+        :param name: Name of the group
+        :type name: str
+
+        :returns: The created group
+        :rtype: h5netcdf.Group
+        """
+        group = netcdf_file.create_group(name)
+        group.dimensions = {"draw": self.num_warmup_draws}
+        return group
 
     def write_netcdf(
         self,
@@ -349,6 +383,15 @@ class SciStanPyToNetCDFConverter(ABC):
             # Create groups
             groups = self._create_netcdf_groups(netcdf_file)
 
+            # We always hold the chain and draw dimensions frozen when chunking.
+            # This is because they are what we are typically performing operations over.
+            get_chunk_shape = functools.partial(
+                utils.get_chunk_shape,
+                array_precision=precision,
+                mib_per_chunk=mib_per_chunk,
+                frozen_dims=(0, 1),
+            )
+
             # Now we can create a dataset for each variable. We update the
             # mapping from the variable name to the dataset object
             for varname, dtype in self.var_dtypes.items():
@@ -359,31 +402,38 @@ class SciStanPyToNetCDFConverter(ABC):
                 else:
                     named_shape, true_shape = zip(*shape_info)
 
-                # Calculate the chunk shape. We always hold the first two dimensions
-                # frozen. This is because the first two dimensions are what we
-                # are typically performing operations over.
-                chunk_shape = utils.get_chunk_shape(
-                    array_shape=(self.num_chains, self.num_draws, *true_shape),
-                    array_precision=precision,
-                    mib_per_chunk=mib_per_chunk,
-                    frozen_dims=(0, 1),
+                # Calculate the chunk shape
+                chunk_shape = get_chunk_shape(
+                    array_shape=(self.num_chains, self.num_draws, *true_shape)
                 )
 
                 # We record without the '_ppc' suffix
                 recorded_varname = varname.removesuffix("_ppc")
 
-                # Build the variable in the appropriate group
-                group = (
-                    groups["ppc_group"]
-                    if varname.endswith("_ppc")
-                    else groups["posterior_group"]
+                # Build the variable in the appropriate group, mirroring it in the
+                # warmup group if warmup draws are saved
+                group_key = "ppc_group" if varname.endswith("_ppc") else "posterior_group"
+                var_kwargs = {
+                    "name": recorded_varname,
+                    "dimensions": ("chain", "draw", *named_shape),
+                    "dtype": dtype,
+                }
+                self.varname_to_dset[varname] = groups[group_key].create_variable(
+                    **var_kwargs, chunks=chunk_shape
                 )
-                self.varname_to_dset[varname] = group.create_variable(
-                    name=recorded_varname,
-                    dimensions=("chain", "draw", *named_shape),
-                    dtype=dtype,
-                    chunks=chunk_shape,
-                )
+                if self.num_warmup_draws > 0:
+                    self.varname_to_warmup_dset[varname] = groups[
+                        f"warmup_{group_key}"
+                    ].create_variable(
+                        **var_kwargs,
+                        chunks=get_chunk_shape(
+                            array_shape=(
+                                self.num_chains,
+                                self.num_warmup_draws,
+                                *true_shape,
+                            )
+                        ),
+                    )
 
                 # If an observable, also create a dataset in the observed group
                 # and populate it with the data
@@ -396,12 +446,16 @@ class SciStanPyToNetCDFConverter(ABC):
                         chunks=chunk_shape[2:],
                     )
 
-            # Now we populate the datasets with the data from the csv files
+            # Now we populate the datasets. Streamed draw indices count warmup
+            # draws first, so we route those to the warmup datasets.
             for chain_ind, draw_ind, draw in self._stream_draws():
+                if draw_ind < self.num_warmup_draws:
+                    dsets = self.varname_to_warmup_dset
+                else:
+                    dsets = self.varname_to_dset
+                    draw_ind -= self.num_warmup_draws
                 for varname, varvals in draw.items():
-                    self.varname_to_dset[varname][
-                        chain_ind, draw_ind
-                    ] = varvals.squeeze()
+                    dsets[varname][chain_ind, draw_ind] = varvals.squeeze()
 
         return filename
 
@@ -416,8 +470,10 @@ class SciStanPyToNetCDFConverter(ABC):
         datasets without loading everything into memory simultaneously.
 
         :returns: Generator yielding individual draws as tuples. Each tuple contains
-            the chain index (0-based), draw index within chain (0-based), and a dictionary
-            mapping variable names to their sampled values for that draw.
+            the chain index (0-based), draw index within chain (0-based, counting
+            the first ``num_warmup_draws`` warmup draws before post-warmup draws),
+            and a dictionary mapping variable names to their sampled values for
+            that draw.
         :rtype: Generator[tuple[int, int, dict[str, npt.ArrayLike]], None, None]
         """
 
@@ -771,7 +827,12 @@ class InferenceRes(ABC):
                     engine="h5netcdf",
                     group_kwargs={
                         k: {"chunks": "auto" if use_dask else None}
-                        for k in ("posterior", "posterior_predictive", "sample_stats")
+                        for base in (
+                            "posterior",
+                            "posterior_predictive",
+                            "sample_stats",
+                        )
+                        for k in (base, f"warmup_{base}")
                     },
                 )
 

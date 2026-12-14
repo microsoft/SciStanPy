@@ -49,7 +49,7 @@ and :py:meth:`scistanpy.model.model.Model.mcmc`, such as below:
     >>>
     >>> # MCMC analysis workflow
     >>> mcmc_results = model.mcmc(data=observed_data, chains=4) # Sample from posterior
-    >>> sample_failures, var_failures = mcmc_results.diagnose()
+    >>> sample_failures, chain_failures, var_failures = mcmc_results.diagnose()
     >>> analyzer = mcmc_results.plot_variable_failure_quantile_traces()
 """
 from .hmc import SampleResults

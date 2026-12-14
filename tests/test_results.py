@@ -1,14 +1,21 @@
 # Copyright (c) Microsoft Corporation.
 # Licensed under the MIT license.
 
-"""Tests for scistanpy.model.results module (MLE results)."""
+"""Tests for scistanpy.model.results module (MLE results and HMC diagnostics)."""
 
 # pylint: disable=missing-function-docstring, missing-class-docstring
 
+import math
+import os
+
+import arviz as az
 import numpy as np
+import pytest
+import xarray as xr
 
 from scistanpy.model.components.parameters import HalfNormal, Normal
 from scistanpy.model.model import Model
+from scistanpy.model.results.hmc import SampleResults, get_n_samples, sampling_complete
 
 
 # ---------------------------------------------------------------------------
@@ -114,3 +121,241 @@ class TestMLEInference:
         result = m.mle(data=data, epochs=100, seed=0)
         inf_obj = result.get_inference_obj(n=50, seed=0)
         assert hasattr(inf_obj.inference_obj, "posterior")
+
+
+# ---------------------------------------------------------------------------
+# HMC diagnostics
+# ---------------------------------------------------------------------------
+def _synthetic_sample_results(n_chains=4, n_draws=500, seed=0):
+    """SampleResults with iid energies in all chains but the last, which is a
+    random walk (E-BFMI near zero)."""
+    rng = np.random.default_rng(seed)
+    energy = rng.normal(size=(n_chains, n_draws))
+    energy[-1] = np.cumsum(energy[-1]) + 1e4
+    energy = energy.astype(np.float32)
+    divergent = np.zeros((n_chains, n_draws), dtype=int)
+    divergent[0, :3] = 1
+    idata = az.from_dict(
+        posterior={"mu": rng.normal(size=(n_chains, n_draws))},
+        posterior_predictive={"y": rng.normal(size=(n_chains, n_draws, 5))},
+        sample_stats={
+            "energy__": energy,
+            "treedepth__": np.full((n_chains, n_draws), 3),
+            "divergent__": divergent,
+        },
+    )
+    idata.attrs["max_depth"] = np.int64(10)
+    return SampleResults(inference_obj=idata), energy
+
+
+class TestHMCDiagnostics:
+
+    def test_ebfmi_matches_arviz(self):
+        res, energy = _synthetic_sample_results()
+        res.evaluate_chain_stats()
+        np.testing.assert_allclose(
+            res.inference_obj.chain_diagnostic_stats.ebfmi.values,
+            az.bfmi(energy.astype(np.float64)),
+            rtol=1e-5,
+        )
+
+    def test_chain_tests_flag_only_low_ebfmi_chain(self):
+        res, _ = _synthetic_sample_results()
+        chain_tests = res.evaluate_chain_stats(ebfmi_thresh=0.2)
+        assert chain_tests.low_ebfmi.dims == ("chain",)
+        assert chain_tests.low_ebfmi.values.tolist() == [False, False, False, True]
+
+    def test_sample_stats_drop_legacy_ebfmi(self):
+        res, _ = _synthetic_sample_results()
+        res.inference_obj.add_groups(
+            sample_diagnostic_tests=xr.Dataset(
+                {"low_ebfmi": res.inference_obj.sample_stats.energy__ < 0.2}
+            )
+        )
+        res.evaluate_sample_stats()
+        assert set(res.inference_obj.sample_diagnostic_tests.data_vars) == {
+            "max_tree_depth_reached",
+            "diverged",
+        }
+
+    def test_diagnose_reports_chain_failures(self):
+        res, _ = _synthetic_sample_results()
+        sample_failures, chain_failures, variable_failures = res.diagnose(silent=True)
+        assert set(sample_failures) == {"max_tree_depth_reached", "diverged"}
+        assert len(sample_failures["diverged"][0]) == 3
+        assert chain_failures["low_ebfmi"][0].tolist() == [3]
+        assert set(variable_failures) == {"r_hat", "ess_bulk", "ess_tail"}
+
+
+# ---------------------------------------------------------------------------
+# Warmup handling for CmdStan CSV output
+# ---------------------------------------------------------------------------
+class VectorModel(Model):
+    def __init__(self):
+        super().__init__()
+        self.mu = Normal(mu=0.0, sigma=1.0, shape=(5,))
+        self.y = Normal(mu=self.mu, sigma=1.0, shape=(5,))
+
+
+_STAN_COLUMNS = (
+    "lp__,accept_stat__,stepsize__,treedepth__,n_leapfrog__,divergent__,energy__,"
+    + ",".join(f"mu.{i}" for i in range(1, 6))
+    + ","
+    + ",".join(f"y_ppc.{i}" for i in range(1, 6))
+)
+
+
+def _write_stan_csv(
+    path, *, num_warmup, num_samples, thin, save_warmup, n_rows=None, seed=0
+):
+    """Write a CmdStan-format sampler CSV. Row `i` has `mu.1 == i` so that draws
+    can be traced through conversion. If `n_rows` is given, the file is truncated
+    to that many data rows, mimicking an in-progress run."""
+    rng = np.random.default_rng(seed)
+    n_warmup_rows = math.ceil(num_warmup / thin) if save_warmup else 0
+    n_total = n_warmup_rows + math.ceil(num_samples / thin)
+    n_rows = n_total if n_rows is None else n_rows
+
+    def row(i):
+        vals = [-5.0, 0.9, 0.5, 2, 3, 0, 6.0 + rng.normal(), float(i)]
+        vals += rng.normal(size=9).tolist()
+        return ",".join(map(str, vals))
+
+    header = f"""# stan_version_major = 2
+# stan_version_minor = 36
+# stan_version_patch = 0
+# model = model_model
+# start_datetime = 2026-01-01 00:00:00 UTC
+# method = sample (Default)
+#   sample
+#     num_samples = {num_samples}
+#     num_warmup = {num_warmup}
+#     save_warmup = {"true" if save_warmup else "false"}
+#     thin = {thin}
+#     adapt
+#       engaged = true (Default)
+#     algorithm = hmc (Default)
+#       hmc
+#         engine = nuts (Default)
+#           nuts
+#             max_depth = 10 (Default)
+#         metric = diag_e (Default)
+#         metric_file =  (Default)
+#         stepsize = 1 (Default)
+#         stepsize_jitter = 0 (Default)
+#     num_chains = 1
+# id = 1 (Default)
+# data
+#   file = data.json
+# init = 2 (Default)
+# random
+#   seed = 1
+# output
+#   file = {path}
+#   diagnostic_file =  (Default)
+#   refresh = 100 (Default)
+#   sig_figs = -1 (Default)
+# num_threads = 1 (Default)
+# stanc_version = stanc3 v2.36.0
+"""
+    lines = [header + _STAN_COLUMNS]
+    for i in range(n_rows):
+        if i == n_warmup_rows:
+            lines.append(
+                "# Adaptation terminated\n# Step size = 0.5\n"
+                "# Diagonal elements of inverse mass matrix:\n# 1, 1, 1, 1, 1"
+            )
+        lines.append(row(i))
+    if n_rows == n_total:
+        lines.append(
+            "# \n#  Elapsed Time: 0 seconds (Warm-up)\n#                0 seconds "
+            "(Sampling)\n#                0 seconds (Total)\n# "
+        )
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def _write_run(outdir, n_chains=2, **kwargs):
+    for chain in range(1, n_chains + 1):
+        _write_stan_csv(
+            os.path.join(outdir, f"model-20260101000000_{chain}.csv"),
+            seed=chain,
+            **kwargs,
+        )
+    return os.path.join(outdir, "model-*.csv")
+
+
+class TestWarmupHandling:
+
+    @pytest.mark.parametrize(
+        "n_rows, expected",
+        [(None, 20), (10, 0), (26, 0), (30, 4)],
+        ids=["complete", "mid-warmup", "end-of-warmup", "mid-sampling"],
+    )
+    def test_get_n_samples_excludes_warmup(self, tmp_path, n_rows, expected):
+        path = str(tmp_path / "model_1.csv")
+        _write_stan_csv(
+            path, num_warmup=51, num_samples=40, thin=2, save_warmup=True, n_rows=n_rows
+        )
+        assert get_n_samples(path) == expected
+
+    def test_get_n_samples_without_saved_warmup(self, tmp_path):
+        path = str(tmp_path / "model_1.csv")
+        _write_stan_csv(path, num_warmup=51, num_samples=40, thin=2, save_warmup=False)
+        assert get_n_samples(path) == 20
+
+    def test_sampling_complete_with_saved_warmup(self, tmp_path):
+        _write_run(tmp_path, num_warmup=51, num_samples=40, thin=2, save_warmup=True)
+        assert sampling_complete(str(tmp_path), expected_samples=20, expected_chains=2)
+
+    def test_conversion_splits_warmup(self, tmp_path):
+        csvs = _write_run(
+            tmp_path, num_warmup=51, num_samples=40, thin=2, save_warmup=True
+        )
+        idata = SampleResults(model=VectorModel(), results=csvs).inference_obj
+
+        for group in ("posterior", "posterior_predictive", "sample_stats"):
+            assert getattr(idata, group).sizes["draw"] == 20
+            assert getattr(idata, f"warmup_{group}").sizes["draw"] == 26
+
+        # Row indices were written into mu[0]; warmup rows come first
+        np.testing.assert_array_equal(
+            idata.warmup_posterior.mu.values[:, :, 0], np.tile(np.arange(26), (2, 1))
+        )
+        np.testing.assert_array_equal(
+            idata.posterior.mu.values[:, :, 0], np.tile(np.arange(26, 46), (2, 1))
+        )
+        assert idata.attrs["thin"] == 2
+        assert idata.attrs["num_warmup"] == 51
+
+    def test_conversion_without_saved_warmup(self, tmp_path):
+        csvs = _write_run(
+            tmp_path, num_warmup=51, num_samples=40, thin=2, save_warmup=False
+        )
+        idata = SampleResults(model=VectorModel(), results=csvs).inference_obj
+        assert idata.posterior.sizes["draw"] == 20
+        assert not any(g.startswith("warmup_") for g in idata.groups())
+
+    @pytest.mark.parametrize("use_dask", [False, True])
+    def test_warmup_survives_save_and_load(self, tmp_path, use_dask):
+        csvs = _write_run(
+            tmp_path, num_warmup=51, num_samples=40, thin=2, save_warmup=True
+        )
+        res = SampleResults(model=VectorModel(), results=csvs)
+        _, chain_failures, _ = res.diagnose(silent=True)
+        assert set(chain_failures) == {"low_ebfmi"}
+
+        saved = str(tmp_path / "saved.nc")
+        res.save_netcdf(saved)
+        loaded = SampleResults.from_disk(saved, skip_fit=True, use_dask=use_dask)
+        idata = loaded.inference_obj
+
+        assert idata.posterior.sizes["draw"] == 20
+        assert idata.warmup_posterior.sizes["draw"] == 26
+        assert idata.warmup_sample_stats.sizes["draw"] == 26
+        assert idata.attrs["thin"] == 2
+        xr.testing.assert_equal(
+            idata.warmup_posterior.mu.compute(),
+            res.inference_obj.warmup_posterior.mu.compute(),
+        )
+        loaded.diagnose(silent=True)

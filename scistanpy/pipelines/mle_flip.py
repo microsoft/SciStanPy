@@ -7,7 +7,6 @@
 import argparse
 import os.path
 
-import numpy as np
 import torch
 
 from scistanpy.defaults import DEFAULT_EARLY_STOP, DEFAULT_LR, DEFAULT_N_EPOCHS

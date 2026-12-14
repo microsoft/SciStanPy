@@ -322,8 +322,11 @@ def prep_run(args: argparse.Namespace) -> "Model":
             if k in DEFAULT_HYPERPARAMS and v is not None
         }
     )
-    instance_kwargs["noncentered"] = args.noncentered
-    instance_kwargs["experimental_dist"] = args.experimental_dist
+
+    # The below are relevant only for non-K50 datasets
+    if args.dataset != "k50":
+        instance_kwargs["noncentered"] = args.noncentered
+        instance_kwargs["experimental_dist"] = args.experimental_dist
 
     return instance_factory(**instance_kwargs)
 

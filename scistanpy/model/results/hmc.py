@@ -36,6 +36,7 @@ The module is designed to handle both small-scale interactive analysis and
 large-scale batch processing of MCMC results, with particular attention to
 memory efficiency and computational performance for complex models.
 """
+
 # pylint: disable=invalid-name
 from __future__ import annotations
 
@@ -555,10 +556,11 @@ class CmdStanMCMCToNetCDFConverter(SciStanPyToNetCDFConverter):
         # The number of chains is per thread. We want the number of chains total
         self.num_chains = len(results.runset.csv_files)
 
-        # How many samples are we expecting?
-        self.num_draws = self.config["num_samples"] + (
-            self.config["num_warmup"] if self.config["save_warmup"] else 0
-        )
+        # Post-warmup draws go to the main groups; saved warmup draws go to the
+        # `warmup_*` groups. CmdStanPy's counts account for thinning.
+        self.num_draws = results.num_draws_sampling
+        if self.config["save_warmup"]:
+            self.num_warmup_draws = results.num_draws_warmup
 
         # Argsort the columns for each variable such that the columns are in row-major
         # order. This is important for efficiently saving to the HDF5 file.
@@ -631,6 +633,7 @@ class CmdStanMCMCToNetCDFConverter(SciStanPyToNetCDFConverter):
             "num_samples",
             "num_warmup",
             "save_warmup",
+            "thin",
             "max_depth",
             "num_chains",
             "data_file",
@@ -645,12 +648,49 @@ class CmdStanMCMCToNetCDFConverter(SciStanPyToNetCDFConverter):
     def _create_netcdf_groups(
         self, netcdf_file: h5netcdf.File
     ) -> dict[str, h5netcdf.Group]:
+        def build_varname_maps() -> (
+            tuple[dict[str, h5netcdf.Variable], dict[str, h5netcdf.Variable]]
+        ):
+            """Build mappings between variable names and NetCDF dataset objects."""
+            # Variables to populate
+            temp_varname_to_dset = {}
+            temp_varname_to_warmup_dset = {}
+
+            # Loop over all method variables and create corresponding datasets
+            for varname in self.results.metadata.method_vars.keys():
+
+                # Variable kwargs
+                var_kwargs = {
+                    "name": varname,
+                    "dimensions": ("chain", "draw"),
+                    "dtype": self.method_var_dtypes[varname],
+                    "chunks": (self.num_chains, self.num_draws),
+                }
+
+                # We always create the dataset for the variable in the main group
+                temp_varname_to_dset[varname] = groups[
+                    "metadata_group"
+                ].create_variable(**var_kwargs)
+
+                # If we have warmup draws, we also create a warmup group variable
+                if self.num_warmup_draws > 0:
+                    var_kwargs = var_kwargs.copy()
+                    var_kwargs["chunks"] = (self.num_chains, self.num_warmup_draws)
+                    temp_varname_to_warmup_dset[varname] = groups[
+                        "warmup_metadata_group"
+                    ].create_variable(**var_kwargs)
+
+            return temp_varname_to_dset, temp_varname_to_warmup_dset
 
         # Run inherited method to get the basic groups
         groups = super()._create_netcdf_groups(netcdf_file)
 
         # Build the meta data group
         groups["metadata_group"] = netcdf_file.create_group("sample_stats")
+        if self.num_warmup_draws > 0:
+            groups["warmup_metadata_group"] = self._create_warmup_group(
+                netcdf_file, "warmup_sample_stats"
+            )
 
         # Get the data types for the method and stan variables
         # pylint: disable=protected-access
@@ -667,17 +707,12 @@ class CmdStanMCMCToNetCDFConverter(SciStanPyToNetCDFConverter):
         # Create variables for each of the method variables. Build a mapping
         # from the variable name to the dataset object. We store all of the
         # method variables with a single chunk.
-        self.varname_to_dset.update(
-            {
-                varname: groups["metadata_group"].create_variable(
-                    name=varname,
-                    dimensions=("chain", "draw"),
-                    dtype=self.method_var_dtypes[varname],
-                    chunks=(self.num_chains, self.num_draws),
-                )
-                for varname in self.results.metadata.method_vars.keys()
-            }
-        )
+        varname_to_dset, varname_to_warmup_dset = build_varname_maps()
+        self.varname_to_dset.update(varname_to_dset)
+
+        # Create warmup datasets if we have warmup draws
+        if self.num_warmup_draws > 0:
+            self.varname_to_warmup_dset.update(varname_to_warmup_dset)
 
         return groups
 
@@ -686,13 +721,14 @@ class CmdStanMCMCToNetCDFConverter(SciStanPyToNetCDFConverter):
     ) -> Generator[tuple[int, int, dict[str, npt.NDArray]], None, None]:
 
         # Now we populate the datasets with the data from the csv files
+        n_rows = self.num_warmup_draws + self.num_draws
         for chain_ind, csv_file in enumerate(
             tqdm(sorted(self.results.runset.csv_files), desc="Converting CSV to NetCDF")
         ):
             for draw_ind, draw in enumerate(
                 tqdm(
                     self._parse_csv(filename=csv_file),
-                    total=self.num_draws,
+                    total=n_rows,
                     desc=f"Processing chain {chain_ind + 1}",
                     leave=False,
                     position=1,
@@ -701,7 +737,7 @@ class CmdStanMCMCToNetCDFConverter(SciStanPyToNetCDFConverter):
                 yield chain_ind, draw_ind, draw
 
             # We must have all the draws for this chain
-            assert draw_ind == self.num_draws - 1  # pylint: disable=W0631
+            assert draw_ind == n_rows - 1  # pylint: disable=W0631
 
     def _parse_csv(
         self, filename: str
@@ -891,15 +927,12 @@ class SampleResults(InferenceRes):
     def evaluate_sample_stats(
         self,
         max_tree_depth: custom_types.Integer | None = None,
-        ebfmi_thresh: custom_types.Float = DEFAULT_EBFMI_THRESH,
     ) -> xr.Dataset:
         """Evaluate sample-level diagnostic statistics for MCMC quality assessment.
 
         :param max_tree_depth: Maximum tree depth threshold. Uses model default if None.
             Defaults to None.
         :type max_tree_depth: Optional[custom_types.Integer]
-        :param ebfmi_thresh: E-BFMI threshold for energy diagnostics. Defaults to 0.2.
-        :type ebfmi_thresh: custom_types.Float
 
         :returns: Dataset with boolean arrays indicating test failures
         :rtype: xr.Dataset
@@ -909,7 +942,6 @@ class SampleResults(InferenceRes):
         when samples exhibit the following characteristics:
 
         - **Tree Depth**: Sample reached maximum tree depth (saturation)
-        - **E-BFMI**: Energy-based fraction of missing information below threshold
         - **Divergence**: Sample diverged during Hamiltonian dynamics
 
         The resulting boolean arrays have ``True`` values indicating failed samples
@@ -917,7 +949,7 @@ class SampleResults(InferenceRes):
         stored in the 'sample_diagnostic_tests' group of the InferenceData object.
 
         Example:
-            >>> sample_tests = results.evaluate_sample_stats(ebfmi_thresh=0.15)
+            >>> sample_tests = results.evaluate_sample_stats()
             >>> n_diverged = sample_tests.diverged.sum().item()
             >>> print(f"Number of divergent samples: {n_diverged}")
         """
@@ -927,9 +959,9 @@ class SampleResults(InferenceRes):
             max_tree_depth = self.inference_obj.attrs["max_depth"].item()
 
         # Run all tests and build a dataset
+        # pylint: disable=no-member
         sample_tests = xr.Dataset(
             {
-                "low_ebfmi": self.inference_obj.sample_stats.energy__ < ebfmi_thresh,
                 "max_tree_depth_reached": self.inference_obj.sample_stats.treedepth__
                 == max_tree_depth,
                 "diverged": self.inference_obj.sample_stats.divergent__ == 1,
@@ -937,10 +969,67 @@ class SampleResults(InferenceRes):
         )
         # pylint: enable=no-member
 
-        # Add the new group to the ArviZ object
-        self._update_group("sample_diagnostic_tests", sample_tests)
+        # Replace rather than merge so that stale tests (e.g., the old per-draw
+        # `low_ebfmi`) in previously saved results are dropped
+        self._update_group(
+            "sample_diagnostic_tests",
+            sample_tests,
+            force_del=hasattr(self.inference_obj, "sample_diagnostic_tests"),
+        )
 
         return sample_tests
+
+    def evaluate_chain_stats(
+        self,
+        ebfmi_thresh: custom_types.Float = DEFAULT_EBFMI_THRESH,
+    ) -> xr.Dataset:
+        """Evaluate chain-level diagnostic statistics for MCMC quality assessment.
+
+        :param ebfmi_thresh: E-BFMI threshold below which a chain fails. Defaults
+            to 0.2.
+        :type ebfmi_thresh: custom_types.Float
+
+        :returns: Dataset with boolean arrays (dimension ``chain``) indicating test
+            failures
+        :rtype: xr.Dataset
+
+        Currently, the only chain-level test is the energy Bayesian fraction of
+        missing information (E-BFMI), computed for each chain :math:`c` from the
+        Hamiltonian energies :math:`E_{c,n}` of its draws as
+
+        .. math::
+
+            \\text{E-BFMI}_c = \\frac{\\sum_{n=1}^{N-1}(E_{c,n} - E_{c,n-1})^2}
+            {\\sum_{n=0}^{N-1}(E_{c,n} - \\bar{E}_c)^2},
+
+        matching :py:func:`arviz.bfmi`. Low values indicate that momentum
+        resampling explores the marginal energy distribution inefficiently.
+
+        E-BFMI values are stored in the 'chain_diagnostic_stats' group and the
+        boolean test results (``True`` indicating failure) in the
+        'chain_diagnostic_tests' group of the InferenceData object.
+
+        Example:
+            >>> chain_tests = results.evaluate_chain_stats(ebfmi_thresh=0.3)
+            >>> print(f"Chains with low E-BFMI: {chain_tests.low_ebfmi.sum().item()}")
+        """
+        # energy__ may be stored at reduced precision; upcast before taking variances
+        # pylint: disable=no-member
+        energy = self.inference_obj.sample_stats.energy__.astype(np.float64)
+        # pylint: enable=no-member
+
+        chain_stats = xr.Dataset(
+            {
+                "ebfmi": (energy.diff("draw") ** 2).sum("draw")
+                / ((energy - energy.mean("draw")) ** 2).sum("draw")
+            }
+        )
+        chain_tests = xr.Dataset({"low_ebfmi": chain_stats.ebfmi < ebfmi_thresh})
+
+        self._update_group("chain_diagnostic_stats", chain_stats)
+        self._update_group("chain_diagnostic_tests", chain_tests)
+
+        return chain_tests
 
     def evaluate_variable_diagnostic_stats(
         self,
@@ -1022,6 +1111,7 @@ class SampleResults(InferenceRes):
 
     def identify_failed_diagnostics(self, silent: bool = False) -> tuple[
         "custom_types.StrippedTestRes",
+        "custom_types.StrippedTestRes",
         dict[str, "custom_types.StrippedTestRes"],
     ]:
         """Identify and report diagnostic test failures with comprehensive summary.
@@ -1029,8 +1119,10 @@ class SampleResults(InferenceRes):
         :param silent: Whether to suppress printed output. Defaults to False.
         :type silent: bool
 
-        :returns: Tuple of (sample_failures, variable_failures) dictionaries
-        :rtype: tuple[custom_types.StrippedTestRes, dict[str, custom_types.StrippedTestRes]]
+        :returns: Tuple of (sample_failures, chain_failures, variable_failures)
+            dictionaries
+        :rtype: tuple[custom_types.StrippedTestRes, custom_types.StrippedTestRes,
+            dict[str, custom_types.StrippedTestRes]]
 
         This method analyzes the results of diagnostic tests and provides both
         programmatic access to failure information and human-readable summaries.
@@ -1040,6 +1132,8 @@ class SampleResults(InferenceRes):
 
         - **sample_failures**: Dictionary mapping test names to arrays of failed
           sample indices
+        - **chain_failures**: Dictionary mapping test names to arrays of failed
+          chain indices. Empty if chain-level tests have not been run.
         - **variable_failures**: Dictionary mapping metric names to dictionaries
           of failed variables
 
@@ -1131,7 +1225,7 @@ class SampleResults(InferenceRes):
 
         # Different messages for different test types
         message_map = {
-            "low_ebfmi": "had a low energy",
+            "low_ebfmi": "had a low E-BFMI",
             "max_tree_depth_reached": "reached the maximum tree depth",
             "diverged": "diverged",
         }
@@ -1142,6 +1236,20 @@ class SampleResults(InferenceRes):
         sample_test_failures = process_test_results(
             self.inference_obj.sample_diagnostic_tests
         )
+
+        # Same for chain-level tests, which are absent from results diagnosed with
+        # older versions of SciStanPy
+        if hasattr(self.inference_obj, "chain_diagnostic_tests"):
+            chain_test_failures = process_test_results(
+                self.inference_obj.chain_diagnostic_tests
+            )
+        else:
+            warnings.warn(
+                "No chain-level diagnostic tests found. Run `evaluate_chain_stats` "
+                "(and `evaluate_sample_stats` to clear outdated sample tests) or "
+                "rerun `diagnose`."
+            )
+            chain_test_failures = {}
 
         # Get the indices of the variable diagnostic tests that failed and the total number
         # of tests performed
@@ -1156,6 +1264,7 @@ class SampleResults(InferenceRes):
         # Strip the totals from the test results and package as return values
         res = (
             strip_totals(sample_test_failures),
+            strip_totals(chain_test_failures),
             {
                 metric: strip_totals(failures)
                 for metric, failures in variable_test_failures.items()
@@ -1166,8 +1275,10 @@ class SampleResults(InferenceRes):
         if silent:
             return res
 
-        # Report sample test failures
+        # Report sample and chain test failures
         report_test_summary(sample_test_failures, "sample", prepend_newline=False)
+        if chain_test_failures:
+            report_test_summary(chain_test_failures, "chain")
 
         # Report variable test failures
         for metric, failures in variable_test_failures.items():
@@ -1183,14 +1294,17 @@ class SampleResults(InferenceRes):
         ess_thresh: custom_types.Float = DEFAULT_ESS_THRESH,
         silent: bool = False,
     ) -> tuple[
-        "custom_types.StrippedTestRes", dict[str, "custom_types.StrippedTestRes"]
+        "custom_types.StrippedTestRes",
+        "custom_types.StrippedTestRes",
+        dict[str, "custom_types.StrippedTestRes"],
     ]:
         """Runs the complete MCMC diagnostic pipeline. This involves running, in order:
 
         1. :py:meth:`~scistanpy.model.results.hmc.SampleResults.calculate_diagnostics`
         2. :py:meth:`~scistanpy.model.results.hmc.SampleResults.evaluate_sample_stats`
-        3. :py:meth:`~scistanpy.model.results.hmc.SampleResults.evaluate_variable_diagnostic_stats`
-        4. :py:meth:`~scistanpy.model.results.hmc.SampleResults.identify_failed_diagnostics`
+        3. :py:meth:`~scistanpy.model.results.hmc.SampleResults.evaluate_chain_stats`
+        4. :py:meth:`~scistanpy.model.results.hmc.SampleResults.evaluate_variable_diagnostic_stats`
+        5. :py:meth:`~scistanpy.model.results.hmc.SampleResults.identify_failed_diagnostics`
 
         Typically, users will want to use this method rather than calling the individual
         methods themselves.
@@ -1198,7 +1312,7 @@ class SampleResults(InferenceRes):
         :param max_tree_depth: Maximum tree depth threshold. Uses model default if None.
             Defaults to None.
         :type max_tree_depth: Optional[custom_types.Integer]
-        :param ebfmi_thresh: E-BFMI threshold for energy diagnostics. Defaults to 0.2.
+        :param ebfmi_thresh: Per-chain E-BFMI threshold. Defaults to 0.2.
         :type ebfmi_thresh: custom_types.Float
         :param r_hat_thresh: R-hat threshold for convergence assessment. Defaults to 1.01.
         :type r_hat_thresh: custom_types.Float
@@ -1207,9 +1321,10 @@ class SampleResults(InferenceRes):
         :param silent: Whether to suppress diagnostic output. Defaults to False.
         :type silent: bool
 
-        :returns: Tuple of (sample_failures, variable_failures) as returned by
-            identify_failed_diagnostics
-        :rtype: tuple[custom_types.StrippedTestRes, dict[str, custom_types.StrippedTestRes]]
+        :returns: Tuple of (sample_failures, chain_failures, variable_failures) as
+            returned by identify_failed_diagnostics
+        :rtype: tuple[custom_types.StrippedTestRes, custom_types.StrippedTestRes,
+            dict[str, custom_types.StrippedTestRes]]
 
         The method provides comprehensive assessment of MCMC sampling quality,
         identifying both immediate issues (e.g., divergences, energy problems) and
@@ -1220,9 +1335,8 @@ class SampleResults(InferenceRes):
         """
         # Run the diagnostics
         self.calculate_diagnostics()
-        self.evaluate_sample_stats(
-            max_tree_depth=max_tree_depth, ebfmi_thresh=ebfmi_thresh
-        )
+        self.evaluate_sample_stats(max_tree_depth=max_tree_depth)
+        self.evaluate_chain_stats(ebfmi_thresh=ebfmi_thresh)
         self.evaluate_variable_diagnostic_stats(
             r_hat_thresh=r_hat_thresh, ess_thresh=ess_thresh
         )
@@ -1750,18 +1864,29 @@ def fit_from_csv_noload(path: str | list[str] | os.PathLike) -> CmdStanMCMC:
 
 def get_n_samples(csv_file: str) -> int:
     """
-    Counts the number of samples in a csv file output by Stan. Specifically, this
-    returns the number of rows in a csv file that do not start with a '#' minus
-    one (to account for the header row).
+    Counts the number of post-warmup draws in a csv file output by Stan. This is
+    the number of data rows (rows not starting with '#', excluding the column
+    header) minus the number of saved warmup draws, as determined from the
+    sampler configuration recorded in the file's header comments.
 
     :param csv_file: Path to the csv file.
     :type csv_file: str
 
-    :returns: Number of samples in the csv file
+    :returns: Number of post-warmup draws in the csv file. Zero if sampling has
+        not yet progressed past warmup.
     :rtype: int
     """
     with open(csv_file, "r", encoding="utf-8") as f:
-        return sum(1 for row in f if not row.startswith("#")) - 1
+        config: dict[str, Any] = {}
+        scan_config(f, config, 0)
+        n_rows = sum(1 for row in f if not row.startswith("#")) - 1
+
+    # Saved warmup draws precede the sampling draws (thinned like CmdStanPy does)
+    n_warmup_rows = 0
+    if config.get("save_warmup", 0):
+        n_warmup_rows = -(-config.get("num_warmup", 0) // config.get("thin", 1))
+
+    return max(n_rows - n_warmup_rows, 0)
 
 
 def _check_outdir_exists[T, **P](f: Callable[P, T]) -> Callable[P, T]:
@@ -1818,11 +1943,14 @@ def sampling_complete(
 ) -> bool:
     """
     Determines if HMC sampling is complete. Sampling is complete if we have the
-    expected number of csv files and each csv file has the expected number of samples.
+    expected number of csv files and each csv file has the expected number of
+    post-warmup draws. Saved warmup draws are detected from the csv headers and
+    excluded automatically.
 
     :param outdir: Path to the directory containing the csv files.
     :type outdir: str
-    :param expected_samples: The expected number of samples in each csv file.
+    :param expected_samples: The expected number of post-warmup draws in each csv
+        file.
     :type expected_samples: int
     :param expected_chains: The expected number of csv files (chains).
     :type expected_chains: int
