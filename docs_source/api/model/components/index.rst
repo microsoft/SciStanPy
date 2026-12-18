@@ -169,7 +169,7 @@ Additional Usage Patterns
 
        # Categorize components
        parameters = [c for c in components if isinstance(c, ssp.parameters.Parameter)]
-       constants = [c for c in components if isinstance(c, ssp.constants.Constant)]
+       constants = [c for c in components if isinstance(c, ssp.Constant)]
        transforms = [c for c in components if hasattr(c, '_transformation')]
 
        print(f"Model structure analysis:")

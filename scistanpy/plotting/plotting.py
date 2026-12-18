@@ -268,7 +268,7 @@ def plot_ecdf_violin(plotting_df, /, paramname):
 
 @overload
 def plot_relationship(
-    plotting_df: pd.DataFrame, /, paramname: str, datashade: bool
+    plotting_df: pd.DataFrame, /, paramname: str, datashade: bool = ...
 ) -> HVType: ...
 
 
@@ -277,7 +277,7 @@ def plot_relationship(
     plotting_df: hvplot.interactive.Interactive,
     /,
     paramname: pnw.Select,
-    datashade: bool,
+    datashade: bool = ...,
 ) -> hvplot.interactive.Interactive: ...
 
 
@@ -795,16 +795,16 @@ def quantile_plot(
     reference: npt.NDArray,
     quantiles: npt.ArrayLike,
     *,
-    observed: npt.ArrayLike | None,
-    labels: dict[str, npt.ArrayLike] | None,
-    include_median: bool,
-    overwrite_input: bool,
-    return_quantiles: Literal[False],
-    observed_type: Literal["line", "scatter"],
-    area_kwargs: dict[str, Any] | None,
-    median_kwargs: dict[str, Any] | None,
-    observed_kwargs: dict[str, Any] | None,
-    allow_nan: bool,
+    observed: npt.ArrayLike | None = ...,
+    labels: dict[str, npt.ArrayLike] | None = ...,
+    include_median: bool = ...,
+    overwrite_input: bool = ...,
+    return_quantiles: Literal[False] = ...,
+    observed_type: Literal["line", "scatter"] = ...,
+    area_kwargs: dict[str, Any] | None = ...,
+    median_kwargs: dict[str, Any] | None = ...,
+    observed_kwargs: dict[str, Any] | None = ...,
+    allow_nan: bool = ...,
 ) -> hv.Overlay: ...
 
 
@@ -814,16 +814,16 @@ def quantile_plot(
     reference: npt.NDArray,
     quantiles: npt.ArrayLike,
     *,
-    observed: npt.ArrayLike | None,
-    labels: dict[str, npt.ArrayLike] | None,
-    include_median: bool,
-    overwrite_input: bool,
+    observed: npt.ArrayLike | None = ...,
+    labels: dict[str, npt.ArrayLike] | None = ...,
+    include_median: bool = ...,
+    overwrite_input: bool = ...,
     return_quantiles: Literal[True],
-    observed_type: Literal["line", "scatter"],
-    area_kwargs: dict[str, Any] | None,
-    median_kwargs: dict[str, Any] | None,
-    observed_kwargs: dict[str, Any] | None,
-    allow_nan: bool,
+    observed_type: Literal["line", "scatter"] = ...,
+    area_kwargs: dict[str, Any] | None = ...,
+    median_kwargs: dict[str, Any] | None = ...,
+    observed_kwargs: dict[str, Any] | None = ...,
+    allow_nan: bool = ...,
 ) -> tuple[hv.Overlay, npt.NDArray[np.floating]]: ...
 
 
@@ -1030,7 +1030,7 @@ def hexgrid_with_mean(
     x: npt.NDArray[np.floating],
     y: npt.NDArray[np.floating],
     *,
-    mean_windowsize: "custom_types.Integer" | None = None,
+    mean_windowsize: custom_types.Integer | None = None,
     hex_kwargs: dict[str, Any] | None = None,
     mean_kwargs: dict[str, Any] | None = None,
 ) -> hv.Overlay:

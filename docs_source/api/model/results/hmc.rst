@@ -42,3 +42,14 @@ Utility Functions
 The following utility functions are used internally by the other classes and functions in this module and will not typically be called directly by users.
 
 .. autofunction:: scistanpy.model.results.hmc.fit_from_csv_noload
+.. autofunction:: scistanpy.model.results.hmc.identify_csv_files
+.. autofunction:: scistanpy.model.results.hmc.get_n_samples
+
+Output Directory Checks
+~~~~~~~~~~~~~~~~~~~~~~~
+The following functions inspect a sampling output directory, which is useful
+when managing many (e.g., remotely run or delayed) sampling jobs.
+
+.. autofunction:: scistanpy.model.results.hmc.sampling_complete
+.. autofunction:: scistanpy.model.results.hmc.isolate_sample_res
+.. autofunction:: scistanpy.model.results.hmc.load_converted

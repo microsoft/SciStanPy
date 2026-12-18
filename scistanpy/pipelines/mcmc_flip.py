@@ -18,7 +18,7 @@ from flipv3.trpb_models import get_trpb_instance
 from scistanpy.model.results.hmc import SampleResults, load_converted, sampling_complete
 
 if TYPE_CHECKING:
-    from scistanpy.model import Model
+    from scistanpy.model.model import Model
 
 # Define valid combinations of dataset and subset.
 VALID_COMBINATIONS = {

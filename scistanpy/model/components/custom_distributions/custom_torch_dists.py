@@ -117,7 +117,7 @@ class Multinomial(CustomDistribution):
 
     def __init__(
         self,
-        total_count: "custom_types.Integer" | torch.Tensor = 1,
+        total_count: custom_types.Integer | torch.Tensor = 1,
         probs: Optional[torch.Tensor] = None,
         logits: Optional[torch.Tensor] = None,
         validate_args: Optional[bool] = None,
@@ -253,7 +253,7 @@ class MultinomialLogit(Multinomial, CustomDistribution):
 
     def __init__(
         self,
-        total_count: "custom_types.Integer" | torch.Tensor = 1,
+        total_count: custom_types.Integer | torch.Tensor = 1,
         logits: Optional[torch.Tensor] = None,
         validate_args: Optional[bool] = None,
     ) -> None:
@@ -307,7 +307,7 @@ class MultinomialLogTheta(MultinomialLogit):
 
     def __init__(
         self,
-        total_count: "custom_types.Integer" | torch.Tensor = 1,
+        total_count: custom_types.Integer | torch.Tensor = 1,
         log_probs: Optional[torch.Tensor] = None,
         validate_args: Optional[bool] = None,
     ) -> None:

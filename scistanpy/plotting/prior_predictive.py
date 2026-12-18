@@ -21,7 +21,7 @@ data dimensions and available coordinates.
 .. note::
     Instances of the :py:class:`~scistanpy.plotting.prior_predictive.PriorPredictiveCheck`
     class will not typically be accessed directly by users. Instead, they are accessed
-    via the :py:meth:`Model.prior_predictive() <~scistanpy.model.Model.prior_predictive>`
+    via the :py:meth:`Model.prior_predictive() <scistanpy.model.model.Model.prior_predictive>`
     method.
 """
 
@@ -44,7 +44,7 @@ from param.parameterized import Event
 import scistanpy
 
 if TYPE_CHECKING:
-    from scistanpy import model as ssp_model
+    from scistanpy.model import model as ssp_model
 
 # We need a regular expression for separating the variable name from its indices
 _INDEX_EXTRACTOR = re.compile(r"([A-Za-z0-9_\.]+)\[?([0-9, ]*)\]?")
@@ -59,7 +59,7 @@ class PriorPredictiveCheck:
     modes for examining parameter distributions and relationships.
 
     :param model: SciStanPy model to analyze
-    :type model: ssp_model.Model
+    :type model: scistanpy.model.model.Model
     :param copy_model: Whether to create a copy of the model to avoid modifying the original.
                       Defaults to False, meaning updates to model parameters in the
                       interactive plot will be reflected in the original model object.

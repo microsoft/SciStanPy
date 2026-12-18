@@ -66,6 +66,9 @@ from scistanpy.exceptions import NumpySampleError
 
 if TYPE_CHECKING:
     from scistanpy import custom_types
+    from scistanpy.model.components.transformations.transformed_parameters import (
+        IndexParameter,
+    )
 
 # Lazy imports for objects that depend on this module to avoid circular imports
 transformed_data = utils.lazy_import(
@@ -140,13 +143,13 @@ class AbstractModelComponent(ABC):
     """Class variable giving the base Stan data type for this component."""
 
     # Define the bounds for this parameter
-    LOWER_BOUND: Optional["custom_types.Float" | "custom_types.Integer"] = None
+    LOWER_BOUND: Optional[custom_types.Float | custom_types.Integer] = None
     """
     Class variable giving the lower bound constraint for component values. None
     if unbounded.
     """
 
-    UPPER_BOUND: Optional["custom_types.Float" | "custom_types.Integer"] = None
+    UPPER_BOUND: Optional[custom_types.Float | custom_types.Integer] = None
     """
     Class variable giving the upper bound constraint for component values. None
     if unbounded.
@@ -183,7 +186,7 @@ class AbstractModelComponent(ABC):
     def __init__(  # pylint: disable=unused-argument
         self,
         *,
-        shape: tuple["custom_types.Integer", ...] | "custom_types.Integer" = (),
+        shape: tuple[custom_types.Integer, ...] | custom_types.Integer = (),
         **model_params: "custom_types.CombinableParameterType",
     ):
         """Initialize a model component with specified shape and parameters.
@@ -1023,10 +1026,13 @@ class AbstractModelComponent(ABC):
         return key in self._parents
 
     @overload
-    def __getitem__(self, key: str) -> "AbstractModelParameter": ...
+    def __getitem__(self, key: str) -> AbstractModelComponent: ...
 
     @overload
-    def __getitem__(self, key: "custom_types.IndexType") -> "IndexParameter": ...
+    def __getitem__(
+        self,
+        key: custom_types.IndexType | tuple[custom_types.IndexType, ...],
+    ) -> IndexParameter: ...
 
     def __getitem__(self, key):
         """Access parent parameters by name or create indexed subcomponents.

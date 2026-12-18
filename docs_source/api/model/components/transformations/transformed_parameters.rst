@@ -33,10 +33,9 @@ The transformation system supports the following classes of operations:
     - Log-Sum-Exp via :py:class:`~scistanpy.model.components.transformations.transformed_parameters.LogSumExpParameter`
 
 **Growth Models**
-    - Exponential Growth via :py:class:`~scistanpy.model.components. transformations.transformed_parameters.ExponentialGrowth` or :py:class:`~scistanpy.model.components.transformations.transformed_parameters.BinaryExponentialGrowth`
+    - Exponential Growth via :py:class:`~scistanpy.model.components.transformations.transformed_parameters.ExponentialGrowth` or :py:class:`~scistanpy.model.components.transformations.transformed_parameters.BinaryExponentialGrowth`
     - Log Exponential Growth via :py:class:`~scistanpy.model.components.transformations.transformed_parameters.LogExponentialGrowth` or :py:class:`~scistanpy.model.components.transformations.transformed_parameters.BinaryLogExponentialGrowth`
-    - Sigmoid Growth via :py:class:`~scistanpy.model.components.transformations.
-      transformed_parameters.SigmoidGrowth` or :py:class:`~scistanpy.model.components.transformations.transformed_parameters.SigmoidGrowthInitParametrization`
+    - Sigmoid Growth via :py:class:`~scistanpy.model.components.transformations.transformed_parameters.SigmoidGrowth` or :py:class:`~scistanpy.model.components.transformations.transformed_parameters.SigmoidGrowthInitParametrization`
     - Log Sigmoid Growth via :py:class:`~scistanpy.model.components.transformations.transformed_parameters.LogSigmoidGrowth` or :py:class:`~scistanpy.model.components.transformations.transformed_parameters.LogSigmoidGrowthInitParametrization`
 
 **Special Functions**

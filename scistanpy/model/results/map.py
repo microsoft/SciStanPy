@@ -85,7 +85,7 @@ class MAPToNetCDFConverter(SciStanPyToNetCDFConverter):
         self,
         results: "MAP",
         model: "scistanpy.Model",
-        data: dict[str, npt.NDArray],
+        data: dict[str, npt.NDArray] | None,
         n: int,
         seed: Optional["custom_types.Integer"] = None,
         batch_size: Optional["custom_types.Integer"] = None,
@@ -332,7 +332,7 @@ class MAPInferenceRes(InferenceRes):
 
     def _build_inference_obj(
         self,
-        data: dict[str, npt.NDArray],
+        data: dict[str, npt.NDArray] | None,
         precision: Literal["double", "single", "half"],
         mib_per_chunk: custom_types.Integer | None,
         output_filename: str | None,
@@ -618,10 +618,9 @@ class MAP:
         self,
         n: custom_types.Integer,
         *,
-        seed: Optional[custom_types.Integer],
+        seed: Optional[custom_types.Integer] = ...,
         as_xarray: Literal[True],
-        as_inference_data: Literal[False],
-        batch_size: Optional[custom_types.Integer],
+        batch_size: Optional[custom_types.Integer] = ...,
     ) -> xr.Dataset: ...
 
     @overload
@@ -629,9 +628,9 @@ class MAP:
         self,
         n: custom_types.Integer,
         *,
-        seed: Optional[custom_types.Integer],
-        as_xarray: Literal[False],
-        batch_size: Optional[custom_types.Integer],
+        seed: Optional[custom_types.Integer] = ...,
+        as_xarray: Literal[False] = ...,
+        batch_size: Optional[custom_types.Integer] = ...,
     ) -> dict[str, npt.NDArray]: ...
 
     def draw(self, n, *, seed=None, as_xarray=False, batch_size=None):

@@ -305,8 +305,10 @@ class Parameter(
 
     :cvar STAN_DIST: Stan distribution name for code generation
     :type STAN_DIST: str
-    :cvar SCIPY_DIST: Corresponding SciPy distribution class
-    :type SCIPY_DIST: Optional[Union[type[stats.rv_continuous], type[stats.rv_discrete]]]
+    :cvar SCIPY_DIST: Corresponding SciPy distribution instance
+    :type SCIPY_DIST: Optional[Union[stats.rv_continuous, stats.rv_discrete,
+        stats._multivariate.multi_rv_generic,
+        custom_scipy_dists.TransformedScipyDist]]
     :cvar TORCH_DIST: Corresponding PyTorch distribution class
     :type TORCH_DIST: Optional[Union[type[dist.distribution.Distribution],
         type[custom_torch_dists.CustomDistribution]]]
@@ -382,8 +384,14 @@ class Parameter(
     empty. Must be unique among distributions whose CDF-like functions differ.
     """
 
-    SCIPY_DIST: type[stats.rv_continuous] | type[stats.rv_discrete] | None = None
-    """Corresponding SciPy distribution class (e.g., `scipy.stats.norm`)."""
+    SCIPY_DIST: (
+        stats.rv_continuous
+        | stats.rv_discrete
+        | stats._multivariate.multi_rv_generic  # pylint: disable=protected-access
+        | custom_scipy_dists.TransformedScipyDist
+        | None
+    ) = None
+    """Corresponding SciPy distribution instance (e.g., `scipy.stats.norm`)."""
 
     TORCH_DIST: (
         type[dist.distribution.Distribution]
@@ -830,7 +838,7 @@ class Parameter(
 
         .. note::
             This is a convenience method for building an instance of the
-            :py:class:`~scistanpy.model.components.transforms.cdf.CDF` subclass
+            :py:class:`~scistanpy.model.components.transformations.cdfs.CDF` subclass
             associated with the parameter. It can be used as either a class method,
             in which case parameters must be explicitly provided, or an instance
             method (in which case instance parameter values will be used).
@@ -862,7 +870,7 @@ class Parameter(
 
         .. note::
             This is a convenience method for building an instance of the
-            :py:class:`~scistanpy.model.components.transforms.cdf.SurvivalFunction`
+            :py:class:`~scistanpy.model.components.transformations.cdfs.SurvivalFunction`
             subclass associated with the parameter. It can be used as either a class
             method, in which case parameters must be explicitly provided, or an
             instance method (in which case instance parameter values will be used).
@@ -892,7 +900,7 @@ class Parameter(
 
         .. note::
             This is a convenience method for building an instance of the
-            :py:class:`~scistanpy.model.components.transforms.cdf.LogCDF` subclass
+            :py:class:`~scistanpy.model.components.transformations.cdfs.LogCDF` subclass
             associated with the parameter. It can be used as either a class method,
             in which case parameters must be explicitly provided, or an instance
             method (in which case instance parameter values will be used).
@@ -918,7 +926,7 @@ class Parameter(
 
         .. note::
             This is a convenience method for building an instance of the
-            :py:class:`~scistanpy.model.components.transforms.cdf.LogSurvivalFunction`
+            :py:class:`~scistanpy.model.components.transformations.cdfs.LogSurvivalFunction`
             subclass associated with the parameter. It can be used as either a class
             method, in which case parameters must be explicitly provided, or an
             instance method (in which case instance parameter values will be used).
@@ -1113,13 +1121,13 @@ class DiscreteDistribution(Parameter):
     :cvar LOWER_BOUND: Default lower bound for discrete values (0)
     """
 
-    BASE_STAN_DTYPE: str = "int"
+    BASE_STAN_DTYPE = "int"
     """
     Updated relative to :py:class:`~scistanpy.model.components.parameters.Parameter`
     to reflect that discrete parameters are represented as integers in Stan.
     """
 
-    LOWER_BOUND: custom_types.Integer = 0
+    LOWER_BOUND = 0
     """
     Updated relative to :py:class:`~scistanpy.model.components.parameters.Parameter`
     to reflect that all discrete distributions currently implemented in SciStanPy
@@ -1353,7 +1361,7 @@ class HalfNormal(ContinuousDistribution):
               - :math:`\sigma^2\left(1 - \dfrac{2}{\pi}\right)`
     """
 
-    LOWER_BOUND: custom_types.Float = 0.0
+    LOWER_BOUND = 0.0
     STAN_DIST = "normal"
     CDF_FUNCTION_BASE = "halfnormal"
     SCIPY_DIST = stats.halfnorm
@@ -1502,7 +1510,7 @@ class LogNormal(ContinuousDistribution):
     """
 
     POSITIVE_PARAMS = {"sigma"}
-    LOWER_BOUND: custom_types.Float = 0.0
+    LOWER_BOUND = 0.0
     STAN_DIST = "lognormal"
     SCIPY_DIST = stats.lognorm
     TORCH_DIST = custom_torch_dists.LogNormal
@@ -1557,8 +1565,8 @@ class Beta(ContinuousDistribution):
     """
 
     POSITIVE_PARAMS = {"alpha", "beta"}
-    LOWER_BOUND: custom_types.Float = 0.0
-    UPPER_BOUND: custom_types.Float = 1.0
+    LOWER_BOUND = 0.0
+    UPPER_BOUND = 1.0
     STAN_DIST = "beta"
     SCIPY_DIST = stats.beta
     TORCH_DIST = dist.beta.Beta
@@ -1602,7 +1610,7 @@ class Gamma(ContinuousDistribution):
     """
 
     POSITIVE_PARAMS = {"alpha", "beta"}
-    LOWER_BOUND: custom_types.Float = 0.0
+    LOWER_BOUND = 0.0
     STAN_DIST = "gamma"
     SCIPY_DIST = stats.gamma
     TORCH_DIST = dist.gamma.Gamma
@@ -1710,7 +1718,7 @@ class InverseGamma(ContinuousDistribution):
 """
 
     POSITIVE_PARAMS = {"alpha", "beta"}
-    LOWER_BOUND: custom_types.Float = 0.0
+    LOWER_BOUND = 0.0
     STAN_DIST = "inv_gamma"
     SCIPY_DIST = stats.invgamma
     TORCH_DIST = dist.inverse_gamma.InverseGamma
@@ -1749,7 +1757,7 @@ class Exponential(ContinuousDistribution):
     """
 
     POSITIVE_PARAMS = {"beta"}
-    LOWER_BOUND: custom_types.Float = 0.0
+    LOWER_BOUND = 0.0
     STAN_DIST = "exponential"
     SCIPY_DIST = stats.expon
     TORCH_DIST = dist.exponential.Exponential

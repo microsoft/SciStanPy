@@ -173,7 +173,7 @@ class CustomDirichlet(
     def rvs(
         self,
         alpha: npt.NDArray[np.floating],
-        size: tuple["custom_types.Integer", ...] | "custom_types.Integer" | None = 1,
+        size: tuple[custom_types.Integer, ...] | custom_types.Integer | None = 1,
         random_state: "custom_types.SeedType" = None,
     ) -> npt.NDArray[np.floating]:
         """Generate random samples from the Dirichlet distribution.
@@ -215,7 +215,7 @@ class CustomDirichlet(
     @staticmethod
     def _broadcast_alpha(
         alpha: npt.NDArray[np.floating],
-        size: tuple["custom_types.Integer", ...] | "custom_types.Integer" | None,
+        size: tuple[custom_types.Integer, ...] | custom_types.Integer | None,
     ) -> npt.NDArray[np.floating]:
         """Broadcast alpha to the output size of `rvs`."""
         if size is None:
@@ -258,9 +258,9 @@ class CustomMultinomial(stats._multivariate.multinomial_gen):  # pylint: disable
 
     def rvs(
         self,
-        n: "custom_types.Integer" | npt.NDArray[np.integer],
+        n: custom_types.Integer | npt.NDArray[np.integer],
         p: npt.NDArray[np.floating],
-        size: tuple["custom_types.Integer", ...] | "custom_types.Integer" | None = 1,
+        size: tuple[custom_types.Integer, ...] | custom_types.Integer | None = 1,
         random_state: "custom_types.SeedType" = None,
     ) -> npt.NDArray[np.integer]:
         """Generate random samples from the multinomial distribution.
@@ -459,7 +459,7 @@ class ExpDirichlet(CustomDirichlet):
     def rvs(
         self,
         alpha: npt.NDArray[np.floating],
-        size: tuple["custom_types.Integer", ...] | "custom_types.Integer" | None = 1,
+        size: tuple[custom_types.Integer, ...] | custom_types.Integer | None = 1,
         random_state: "custom_types.SeedType" = None,
     ) -> npt.NDArray[np.floating]:
         r"""Generate random samples from the log-transformed Dirichlet distribution.

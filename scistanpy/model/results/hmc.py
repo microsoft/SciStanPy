@@ -780,7 +780,7 @@ class SampleResults(InferenceRes):
     :param use_dask: Whether to use Dask for computation. Defaults to False.
     :type use_dask: bool
     :param output_filename: Output NetCDF filename. Defaults to None.
-    :type output_filename: Optional[Union[str, os.PathLike]]
+    :type output_filename: Optional[str]
 
     The class provides comprehensive functionality for:
 
@@ -835,7 +835,7 @@ class SampleResults(InferenceRes):
         inference_obj: Union[az.InferenceData, str, None] = None,
         mib_per_chunk: Union[custom_types.Integer, None] = None,
         use_dask: bool = False,
-        output_filename: Union[str, os.PathLike, None] = None,
+        output_filename: Union[str, None] = None,
     ):
         """Initializes the SampleResults object by setting up the necessary parameters."""
         # If no filename is provided, we create one based on the csv files
@@ -990,14 +990,14 @@ class SampleResults(InferenceRes):
     def evaluate_variable_diagnostic_stats(
         self,
         r_hat_thresh: custom_types.Float = DEFAULT_RHAT_THRESH,
-        ess_thresh=DEFAULT_ESS_THRESH,
+        ess_thresh: custom_types.Float = DEFAULT_ESS_THRESH,
     ) -> xr.Dataset:
         """Evaluate variable-level diagnostic statistics for convergence assessment.
 
         :param r_hat_thresh: R-hat threshold for convergence. Defaults to 1.01.
         :type r_hat_thresh: custom_types.Float
         :param ess_thresh: ESS threshold *per chain*. Defaults to 100.
-        :type ess_thresh: custom_types.Integer
+        :type ess_thresh: custom_types.Float
 
         :returns: Dataset with boolean arrays indicating variable-level test failures
         :rtype: xr.Dataset
@@ -1303,17 +1303,19 @@ class SampleResults(InferenceRes):
     @overload
     def plot_sample_failure_quantile_traces(
         self,
-        display: Literal[True],
-        width: custom_types.Integer,
-        height: custom_types.Integer,
-    ) -> hv.HoloMap: ...
+        *,
+        display: Literal[True] = ...,
+        width: custom_types.Integer = ...,
+        height: custom_types.Integer = ...,
+    ) -> hv.Layout: ...
 
     @overload
     def plot_sample_failure_quantile_traces(
         self,
+        *,
         display: Literal[False],
-        width: custom_types.Integer,
-        height: custom_types.Integer,
+        width: custom_types.Integer = ...,
+        height: custom_types.Integer = ...,
     ) -> dict[str, hv.Overlay]: ...
 
     def plot_sample_failure_quantile_traces(
@@ -1329,7 +1331,7 @@ class SampleResults(InferenceRes):
         :type height: custom_types.Integer
 
         :returns: Quantile trace plots in requested format
-        :rtype: Union[hv.HoloMap, dict[str, hv.Overlay]]
+        :rtype: Union[hv.Layout, dict[str, hv.Overlay]]
 
         :raises ValueError: If no samples failed diagnostic tests
 
@@ -1491,21 +1493,21 @@ class SampleResults(InferenceRes):
     def plot_variable_failure_quantile_traces(
         self,
         *,
-        display: Literal[True],
-        width: custom_types.Integer,
-        height: custom_types.Integer,
-        plot_quantiles: bool,
-    ) -> VariableAnalyzer: ...
+        display: Literal[True] = ...,
+        width: custom_types.Integer = ...,
+        height: custom_types.Integer = ...,
+        plot_quantiles: bool = ...,
+    ) -> pn.Column: ...
 
     @overload
     def plot_variable_failure_quantile_traces(
         self,
         *,
         display: Literal[False],
-        width: custom_types.Integer,
-        height: custom_types.Integer,
-        plot_quantiles: bool,
-    ) -> pn.pane.HoloViews: ...
+        width: custom_types.Integer = ...,
+        height: custom_types.Integer = ...,
+        plot_quantiles: bool = ...,
+    ) -> VariableAnalyzer: ...
 
     def plot_variable_failure_quantile_traces(
         self,
@@ -1516,7 +1518,8 @@ class SampleResults(InferenceRes):
     ):
         """Create interactive analyzer for variables that failed diagnostic tests.
 
-        :param display: Whether to return display-ready analyzer. Defaults to True.
+        :param display: Whether to return the analyzer's Panel layout for display
+            rather than the analyzer object itself. Defaults to True.
         :type display: bool
         :param width: Width of plots in pixels. Defaults to 800.
         :type width: custom_types.Integer
@@ -1525,8 +1528,8 @@ class SampleResults(InferenceRes):
         :param plot_quantiles: Whether to plot quantiles vs raw values. Defaults to False.
         :type plot_quantiles: bool
 
-        :returns: Interactive analyzer or Panel layout
-        :rtype: Union[VariableAnalyzer, pn.pane.HoloViews]
+        :returns: Panel layout of the interactive analyzer, or the analyzer itself
+        :rtype: Union[pn.Column, VariableAnalyzer]
 
         This method creates an interactive analysis tool for examining individual
         variables that failed diagnostic tests. The analyzer provides widgets for
@@ -1657,7 +1660,22 @@ class SampleResults(InferenceRes):
 def identify_csv_files(
     path: str | list[str] | os.PathLike, allow_missing: bool = False
 ) -> list[str]:
-    """Identifies CSV files from the given path."""
+    """Identifies CSV files from the given path.
+
+    :param path: A directory (all ``.csv`` files in it are returned), a single
+        file, a glob pattern, or an explicit list of files.
+    :type path: Union[str, list[str], os.PathLike]
+    :param allow_missing: Whether to return an empty list rather than raise an
+        error when no CSV files are found. Defaults to False.
+    :type allow_missing: bool
+
+    :returns: Paths to the identified CSV files.
+    :rtype: list[str]
+
+    :raises ValueError: If the path is invalid, if no CSV files are found and
+        ``allow_missing`` is False, or if any identified file is not an existing
+        ``.csv`` file.
+    """
     csvfiles = []
     if isinstance(path, list):
         csvfiles = path
@@ -1845,7 +1863,7 @@ def get_n_samples(csv_file: str) -> int:
     return max(n_rows - n_warmup_rows, 0)
 
 
-def _check_outdir_exists[T, **P](f: Callable[P, T]) -> Callable[P, T]:
+def _check_outdir_exists[T, **P](f: Callable[P, T]) -> Callable[P, T | None]:
     """
     Function to check if a directory exists. If it does, returns the result of the
     decorated function. If it does not and we are allowing missing, returns None.
@@ -1911,12 +1929,13 @@ def sampling_complete(
     :param expected_chains: The expected number of csv files (chains).
     :type expected_chains: int
     :param allow_missing: Whether to allow a missing `outdir` directory. If True,
-        a missing `outdir` will cause the function to return False rather than raise
+        a missing `outdir` will cause the function to return None rather than raise
         an error. Defaults to False.
     :type allow_missing: bool
 
-    :returns: True if sampling is complete, False otherwise.
-    :rtype: bool
+    :returns: True if sampling is complete, False otherwise. None if `outdir`
+        is missing and `allow_missing` is True.
+    :rtype: Union[bool, None]
 
     :raises ValueError: If we find more csv files than expected or if any csv file
         has more samples than expected.
@@ -2019,6 +2038,17 @@ def isolate_sample_res(
     or non-diagnosed NetCDF file in the given directory, if it exists. If there
     is none or the file is corrupted, returns None. If there is more than one,
     raises a ValueError.
+
+    :param outdir: Path to the directory containing the NetCDF files.
+    :type outdir: str
+    :param diagnosed: Whether to look for the diagnosed NetCDF file (name ending
+        in ``diagnosed.nc``) rather than the non-diagnosed one. Defaults to False.
+    :type diagnosed: bool
+
+    :returns: The loaded results, or None if no loadable file is found.
+    :rtype: Union[SampleResults, None]
+
+    :raises ValueError: If more than one matching NetCDF file is found.
     """
     # Get netcdf files
     filter_func = (
@@ -2066,7 +2096,7 @@ def load_converted(
     :param expected_chains: The expected number of chains in the NetCDF file.
     :type expected_chains: int
     :param allow_missing: Whether to allow a missing `outdir` directory. If True,
-        a missing `outdir` will cause the function to return False rather than raise
+        a missing `outdir` will cause the function to return None rather than raise
         an error. Defaults to False.
     :type allow_missing: bool
     :param diagnosed: Whether to look for the diagnosed NetCDF file rather than the

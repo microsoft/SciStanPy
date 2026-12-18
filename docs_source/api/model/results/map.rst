@@ -31,3 +31,14 @@ Bootstrapped Parameter Values and Analysis
    :members:
    :undoc-members:
    :show-inheritance:
+
+NetCDF Conversion
+-----------------
+Users will not typically interact with this class directly. It writes the draws
+from a fitted MAP model to NetCDF when building a
+:py:class:`~scistanpy.model.results.map.MAPInferenceRes`.
+
+.. autoclass:: scistanpy.model.results.map.MAPToNetCDFConverter
+   :members:
+   :undoc-members:
+   :show-inheritance:

@@ -586,9 +586,9 @@ class Model:
         self,
         n: "custom_types.Integer",
         *,
-        named_only: Literal[True],
-        as_xarray: Literal[False],
-        seed: "custom_types.SeedType",
+        named_only: Literal[True] = ...,
+        as_xarray: Literal[False] = ...,
+        seed: "custom_types.SeedType" = ...,
     ) -> dict[str, npt.NDArray]: ...
 
     @overload
@@ -597,8 +597,8 @@ class Model:
         n: "custom_types.Integer",
         *,
         named_only: Literal[False],
-        as_xarray: Literal[False],
-        seed: "custom_types.SeedType",
+        as_xarray: Literal[False] = ...,
+        seed: "custom_types.SeedType" = ...,
     ) -> dict[abstract_model_component.AbstractModelComponent, npt.NDArray]: ...
 
     @overload
@@ -606,9 +606,9 @@ class Model:
         self,
         n: "custom_types.Integer",
         *,
-        named_only: Literal[True],
+        named_only: Literal[True] = ...,
         as_xarray: Literal[True],
-        seed: "custom_types.SeedType",
+        seed: "custom_types.SeedType" = ...,
     ) -> xr.Dataset: ...
 
     def draw(self, n, *, named_only=True, as_xarray=False, seed=None):
@@ -707,7 +707,7 @@ class Model:
         early_stop: "custom_types.Integer" = DEFAULT_EARLY_STOP,
         lr: "custom_types.Float" = DEFAULT_LR,
         data: Optional[dict[str, Union[torch.Tensor, npt.NDArray]]] = None,
-        device: "custom_types.Integer" | str = "cpu",
+        device: custom_types.Integer | str = "cpu",
         seed: Optional["custom_types.Integer"] = None,
         mixed_precision: bool = False,
     ) -> "map_module.MAP":
@@ -889,29 +889,29 @@ class Model:
     def mcmc(
         self,
         *,
-        output_dir: Optional[str],
-        force_compile: bool,
-        stanc_options: Optional[dict[str, Any]],
-        cpp_options: Optional[dict[str, Any]],
-        user_header: Optional[str],
-        model_name: Optional[str],
-        inits: Optional[str],
-        data: Optional[dict[str, npt.NDArray]],
-        delay_run: Literal[False],
+        output_dir: Optional[str] = ...,
+        force_compile: bool = ...,
+        stanc_options: Optional[dict[str, Any]] = ...,
+        cpp_options: Optional[dict[str, Any]] = ...,
+        user_header: Optional[str] = ...,
+        model_name: str = ...,
+        inits: Optional[str] = ...,
+        data: Optional[dict[str, npt.NDArray]] = ...,
+        delay_run: Literal[False] = ...,
         **sample_kwargs,
     ) -> "hmc_results.SampleResults": ...
     @overload
     def mcmc(
         self,
         *,
-        output_dir: Optional[str],
-        force_compile: bool,
-        stanc_options: Optional[dict[str, Any]],
-        cpp_options: Optional[dict[str, Any]],
-        model_name: Optional[str],
-        user_header: Optional[str],
-        inits: Optional[str],
-        data: Optional[dict[str, npt.NDArray]],
+        output_dir: Optional[str] = ...,
+        force_compile: bool = ...,
+        stanc_options: Optional[dict[str, Any]] = ...,
+        cpp_options: Optional[dict[str, Any]] = ...,
+        user_header: Optional[str] = ...,
+        model_name: str = ...,
+        inits: Optional[str] = ...,
+        data: Optional[dict[str, npt.NDArray]] = ...,
         delay_run: Literal[True] | str,
         **sample_kwargs,
     ) -> None: ...
@@ -952,7 +952,7 @@ class Model:
         :param user_header: Custom C++ header code. Defaults to None.
         :type user_header: Optional[str]
         :param model_name: Name for compiled model. Defaults to 'model'.
-        :type model_name: Optional[str]
+        :type model_name: str
         :param inits: Initialization strategy. See `stan_model.StanModel`
             for options. Defaults to None.
         :type inits: Optional[str]
@@ -1034,10 +1034,12 @@ class Model:
 
     @overload
     def simulate_mcmc(
-        self, delay_run: Literal[False], **kwargs
+        self, delay_run: Literal[False] = ..., **kwargs
     ) -> tuple[dict[str, npt.NDArray], "hmc_results.SampleResults"]: ...
     @overload
-    def simulate_mcmc(self, delay_run: Literal[True], **kwargs) -> None: ...
+    def simulate_mcmc(
+        self, delay_run: Literal[True] | str, **kwargs
+    ) -> tuple[dict[str, npt.NDArray], None]: ...
 
     def simulate_mcmc(self, delay_run=False, **kwargs):
         """Simulate data from model prior and perform Hamiltonian Monte Carlo sampling.
@@ -1046,14 +1048,15 @@ class Model:
         distribution and then performs full Bayesian inference via MCMC.
         It's extremely helpful for model validation and posterior recovery testing.
 
-        :param delay_run: Whether to delay MCMC execution. Defaults to False.
-        :type delay_run: bool
+        :param delay_run: Whether to delay MCMC execution (see
+            :py:meth:`~scistanpy.model.model.Model.mcmc`). Defaults to False.
+        :type delay_run: Union[bool, str]
         :param kwargs: Additional keyword arguments passed to
             :py:meth:`~scistanpy.model.model.Model.mcmc` method.
 
-        :returns: Tuple of (simulated_data, mcmc_results) if delay_run=False,
-                 None if delay_run=True
-        :rtype: Union[tuple[dict[str, npt.NDArray], hmc_results.SampleResults], None]
+        :returns: Tuple of (simulated_data, mcmc_results). The MCMC results are
+            None if the run is delayed.
+        :rtype: tuple[dict[str, npt.NDArray], Optional[hmc_results.SampleResults]]
 
         The method automatically updates the model name to indicate
         simulation when using the default name, helping distinguish
@@ -1422,7 +1425,7 @@ class Model:
     @property
     def transformed_parameter_dict(
         self,
-    ) -> dict[str, transformed_parameters.parameters.TransformedParameter]:
+    ) -> dict[str, transformed_parameters.TransformedParameter]:
         """Get named transformed parameters as a dictionary.
 
         :returns: Dictionary mapping names to transformed parameters

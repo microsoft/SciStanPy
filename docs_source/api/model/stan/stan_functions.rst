@@ -37,6 +37,13 @@ Exp-Lomax Function Library
 
 This file provides functions that support the :py:class:`~scistanpy.model.components.parameters.ExpLomax` custom parameter type, which is useful for modeling log-transformed Lomax variables.
 
+Exp-Gamma Function Library
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+**File**: ``expgamma.stanfunctions``
+
+This file provides functions that support the :py:class:`~scistanpy.model.components.parameters.ExpGamma` custom parameter type, which is useful for modeling log-transformed Gamma variables.
+
 Specialized Operations
 ----------------------
 
@@ -46,3 +53,10 @@ Sequence Convolution
 **File**: ``pssm.stanfunctions``
 
 This file provides functions for performing convolutions of sequences with position-specific scoring matrices (PSSMs). These operations are particularly useful in bioinformatics applications, such as motif scanning in DNA sequences. See :py:class:`~scistanpy.model.components.transformations.transformed_parameters.ConvolveSequence` for more details.
+
+Numerically Stable Normal CDFs
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+**File**: ``stable_normal_cdflike.stanfunctions``
+
+This file provides ``normal_lcdf_custom``, ``normal_lccdf_custom``, ``lognormal_lcdf_custom``, and ``lognormal_lccdf_custom``, which are used in place of Stan's built-in log-CDF and log-CCDF functions by the :py:meth:`~scistanpy.model.components.parameters.Parameter.log_cdf` and :py:meth:`~scistanpy.model.components.parameters.Parameter.log_ccdf` transforms of :py:class:`~scistanpy.model.components.parameters.Normal` and :py:class:`~scistanpy.model.components.parameters.LogNormal`. Far in the evaluated tail (standardized value :math:`z \le -20` for the log-CDF, :math:`z \ge 20` for the log-CCDF), they switch to an asymptotic (Mills ratio) expansion, avoiding the underflow of the direct computation. All combinations of scalar and vector arguments are supported, and results are computed elementwise.

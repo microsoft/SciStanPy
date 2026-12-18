@@ -335,7 +335,7 @@ class TransformedParameter(Transformation, TransformableParameter):
     def run_np_torch_op(self, **draws: "custom_types.SampleType") -> npt.NDArray: ...
 
     @abstractmethod
-    def run_np_torch_op(self, **draws):
+    def run_np_torch_op(self, **draws) -> Union[torch.Tensor, npt.NDArray]:
         """Execute the mathematical operation using NumPy or PyTorch.
 
         :param draws: Input values for the operation
@@ -445,7 +445,7 @@ class BinaryTransformedParameter(TransformedParameter):
     ) -> npt.NDArray: ...
 
     @abstractmethod
-    def run_np_torch_op(self, dist1, dist2):
+    def run_np_torch_op(self, dist1, dist2) -> Union[torch.Tensor, npt.NDArray]:
         """Execute binary operation on two inputs.
 
         :param dist1: First operand
@@ -510,7 +510,7 @@ class UnaryTransformedParameter(TransformedParameter):
     def run_np_torch_op(self, dist1: "custom_types.SampleType") -> npt.NDArray: ...
 
     @abstractmethod
-    def run_np_torch_op(self, dist1):
+    def run_np_torch_op(self, dist1) -> Union[torch.Tensor, npt.NDArray]:
         """Execute unary operation on single input.
 
         :param dist1: Input operand
@@ -737,7 +737,7 @@ class AbsParameter(UnaryTransformedParameter):
             abs_x = ssp.operations.abs_(x) # Effectively half-normal distribution
     """
 
-    LOWER_BOUND: "custom_types.Float" = 0.0
+    LOWER_BOUND = 0.0
 
     def run_np_torch_op(self, dist1):
         """Compute element-wise absolute value.
@@ -819,7 +819,7 @@ class ExpParameter(UnaryTransformedParameter):
             exp_x = ssp.operations.exp(x) # Log-normally distributed
     """
 
-    LOWER_BOUND: "custom_types.Float" = 0.0
+    LOWER_BOUND = 0.0
 
     def run_np_torch_op(self, dist1):
 
@@ -864,8 +864,8 @@ class NormalizeParameter(UnaryTransformedParameter):
             # Each of the 4 vectors of length 5 sums to 1
     """
 
-    LOWER_BOUND: "custom_types.Float" = 0.0
-    UPPER_BOUND: "custom_types.Float" = 1.0
+    LOWER_BOUND = 0.0
+    UPPER_BOUND = 1.0
 
     def run_np_torch_op(self, dist1):
         """Compute normalization by dividing by sum along last dimension.
@@ -929,7 +929,7 @@ class NormalizeLogParameter(UnaryTransformedParameter):
             # probability space
     """
 
-    UPPER_BOUND: "custom_types.Float" = 0.0
+    UPPER_BOUND = 0.0
 
     def run_np_torch_op(self, dist1):
         """Compute log-space normalization using log-sum-exp.
@@ -1152,14 +1152,14 @@ class SumParameter(Reduction):
     """Sum reduction transformation.
 
     Computes the sum of values along the last dimension. This is accessed through
-    the :py:func:`~scistanpy.operations.sum` function.
+    the :py:func:`~scistanpy.operations.sum_` function.
 
     Example:
         .. code-block:: python
 
             rates = ssp.parameters.Exponential(rate=1.0, shape=(10, 5))
-            summed = ssp.operations.sum(rates, keepdims=False) # Shape (10,)
-            summed2 = ssp.operations.sum(rates, keepdims=True)  # Shape (10, 1)
+            summed = ssp.operations.sum_(rates, keepdims=False) # Shape (10,)
+            summed2 = ssp.operations.sum_(rates, keepdims=True)  # Shape (10, 1)
     """
 
     TORCH_FUNC = torch.sum
@@ -1245,8 +1245,8 @@ class SigmoidParameter(UnaryTransformedParameter):
         >>> probabilities = SigmoidParameter(logits)
     """
 
-    UPPER_BOUND: "custom_types.Float" = 1.0
-    LOWER_BOUND: "custom_types.Float" = 0.0
+    UPPER_BOUND = 1.0
+    LOWER_BOUND = 0.0
 
     def run_np_torch_op(self, dist1):
         """Compute sigmoid function with numerical stability.
@@ -1297,11 +1297,11 @@ class LogSigmoidParameter(UnaryTransformedParameter):
     in the range (-∞, 0). It is commonly used in logistic regression, binary
     classification, and scenarios where log-probabilities are required.
 
-    This transformation is accessed through the :py:func:`~scistanpy.operations.logsigmoid`
+    This transformation is accessed through the :py:func:`~scistanpy.operations.log_sigmoid`
     function.
     """
 
-    UPPER_BOUND: "custom_types.Float" = 0.0
+    UPPER_BOUND = 0.0
 
     def run_np_torch_op(self, dist1):
         if isinstance(dist1, torch.Tensor):
@@ -1386,12 +1386,13 @@ class ExponentialGrowth(ExpParameter):
     # pylint: disable=arguments-differ
     @overload
     def run_np_torch_op(
-        self, t: torch.Tensor, A: torch.Tensor, r: torch.Tensor
+        self, *, t: torch.Tensor, A: torch.Tensor, r: torch.Tensor
     ) -> torch.Tensor: ...
 
     @overload
     def run_np_torch_op(
         self,
+        *,
         t: "custom_types.SampleType",
         A: "custom_types.SampleType",
         r: "custom_types.SampleType",
@@ -1447,13 +1448,18 @@ class BinaryExponentialGrowth(ExpParameter):
 
     # pylint: disable=arguments-differ
     @overload
-    def run_np_torch_op(self, A: torch.Tensor, r: torch.Tensor) -> torch.Tensor: ...
+    def run_np_torch_op(
+        self, *, A: torch.Tensor, r: torch.Tensor
+    ) -> torch.Tensor: ...
+
     @overload
     def run_np_torch_op(
         self,
+        *,
         A: "custom_types.SampleType",
         r: "custom_types.SampleType",
     ) -> npt.NDArray: ...
+
     def run_np_torch_op(self, *, A, r):
         """Compute binary exponential growth: A * exp(r).
 
@@ -1527,12 +1533,13 @@ class LogExponentialGrowth(TransformedParameter):
     # pylint: disable=arguments-differ
     @overload
     def run_np_torch_op(
-        self, t: torch.Tensor, log_A: torch.Tensor, r: torch.Tensor
+        self, *, t: torch.Tensor, log_A: torch.Tensor, r: torch.Tensor
     ) -> torch.Tensor: ...
 
     @overload
     def run_np_torch_op(
         self,
+        *,
         t: "custom_types.SampleType",
         log_A: "custom_types.SampleType",
         r: "custom_types.SampleType",
@@ -1602,13 +1609,18 @@ class BinaryLogExponentialGrowth(TransformedParameter):
 
     # pylint: disable=arguments-differ
     @overload
-    def run_np_torch_op(self, log_A: torch.Tensor, r: torch.Tensor) -> torch.Tensor: ...
+    def run_np_torch_op(
+        self, *, log_A: torch.Tensor, r: torch.Tensor
+    ) -> torch.Tensor: ...
+
     @overload
     def run_np_torch_op(
         self,
+        *,
         log_A: "custom_types.SampleType",
         r: "custom_types.SampleType",
     ) -> npt.NDArray: ...
+
     def run_np_torch_op(self, *, log_A, r):
         """Compute binary log-exponential growth: log_A + r.
 
@@ -1660,7 +1672,7 @@ class SigmoidGrowth(SigmoidParameter):
     """
 
     LOWER_BOUND = _NonNegativeIfParent("A")
-    UPPER_BOUND: None = None
+    UPPER_BOUND = None
 
     def __init__(
         self,
@@ -1684,12 +1696,13 @@ class SigmoidGrowth(SigmoidParameter):
     # pylint: disable=arguments-differ
     @overload
     def run_np_torch_op(
-        self, t: torch.Tensor, A: torch.Tensor, r: torch.Tensor, c: torch.Tensor
+        self, *, t: torch.Tensor, A: torch.Tensor, r: torch.Tensor, c: torch.Tensor
     ) -> torch.Tensor: ...
 
     @overload
     def run_np_torch_op(
         self,
+        *,
         t: "custom_types.SampleType",
         A: "custom_types.SampleType",
         r: "custom_types.SampleType",
@@ -1747,8 +1760,8 @@ class LogSigmoidGrowth(LogSigmoidParameter):
     :py:func:`~scistanpy.operations.log_sigmoid_growth` function.
     """
 
-    LOWER_BOUND: None = None
-    UPPER_BOUND: None = None
+    LOWER_BOUND = None
+    UPPER_BOUND = None
 
     def __init__(
         self,
@@ -1774,12 +1787,13 @@ class LogSigmoidGrowth(LogSigmoidParameter):
     # pylint: disable=arguments-differ
     @overload
     def run_np_torch_op(
-        self, t: torch.Tensor, log_A: torch.Tensor, r: torch.Tensor, c: torch.Tensor
+        self, *, t: torch.Tensor, log_A: torch.Tensor, r: torch.Tensor, c: torch.Tensor
     ) -> torch.Tensor: ...
 
     @overload
     def run_np_torch_op(
         self,
+        *,
         t: "custom_types.SampleType",
         log_A: "custom_types.SampleType",
         r: "custom_types.SampleType",
@@ -1840,7 +1854,7 @@ class SigmoidGrowthInitParametrization(TransformedParameter):
     """
 
     LOWER_BOUND = _NonNegativeIfParent("x0")
-    UPPER_BOUND: None = None
+    UPPER_BOUND = None
 
     def __init__(
         self,
@@ -1939,8 +1953,8 @@ class LogSigmoidGrowthInitParametrization(TransformedParameter):
     - Maximum numerical precision requirements
     """
 
-    LOWER_BOUND: None = None
-    UPPER_BOUND: None = None
+    LOWER_BOUND = None
+    UPPER_BOUND = None
 
     def __init__(
         self,

@@ -20,18 +20,18 @@ important for interactive model manipulation during prior predictive checks.
     import numpy as np
 
     # Scalar constants
-    learning_rate = ssp.constants.Constant(0.01)
-    n_samples = ssp.constants.Constant(100)
+    learning_rate = ssp.Constant(0.01)
+    n_samples = ssp.Constant(100)
 
     # Array constants
-    design_matrix = ssp.constants.Constant(X_data)
-    time_points = ssp.constants.Constant(np.linspace(0, 10, 11))
+    design_matrix = ssp.Constant(X_data)
+    time_points = ssp.Constant(np.linspace(0, 10, 11))
 
     # Constants with bounds
-    probability = ssp.constants.Constant(0.5, lower_bound=0.0, upper_bound=1.0)
+    probability = ssp.Constant(0.5, lower_bound=0.0, upper_bound=1.0)
 
     # Force constant to NOT be modifiable in interactive contexts
-    temperature = ssp.constants.Constant(
+    temperature = ssp.Constant(
         300.0,
         lower_bound=250.0,
         upper_bound=350.0,
@@ -117,8 +117,8 @@ class Constant(abstract_model_component.AbstractModelComponent):
         This is also important when defining parameters, as raw Python integers and
         floats are converted to constants interally. For example,
 
-        >>> mean = ssp.Normal(mu = 0, sigma = 1)  # Neither mu nor sigma are togglable
-        >>> mean = ssp.Normal(mu = 0.0, sigma = 1.0)  # Both mu and sigma are togglable
+        >>> mean = ssp.parameters.Normal(mu = 0, sigma = 1)  # Neither mu nor sigma are togglable
+        >>> mean = ssp.parameters.Normal(mu = 0.0, sigma = 1.0)  # Both mu and sigma are togglable
     """
 
     def __init__(

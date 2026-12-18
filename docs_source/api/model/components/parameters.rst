@@ -57,6 +57,11 @@ Univariate Continuous Distributions
    :show-inheritance:
    :exclude-members: CDF, SF, LOG_CDF, LOG_SF
 
+.. autoclass:: scistanpy.model.components.parameters.ExpGamma
+   :members:
+   :show-inheritance:
+   :exclude-members: CDF, SF, LOG_CDF, LOG_SF
+
 .. autoclass:: scistanpy.model.components.parameters.InverseGamma
    :members:
    :show-inheritance:

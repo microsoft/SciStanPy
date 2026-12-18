@@ -37,7 +37,7 @@ from scistanpy.defaults import DEFAULT_EARLY_STOP, DEFAULT_LR, DEFAULT_N_EPOCHS
 
 if TYPE_CHECKING:
     from scistanpy import custom_types
-    from scistanpy import model as ssp_model
+    from scistanpy.model import model as ssp_model
 
 
 def check_observable_data(model: "ssp_model.Model", data: dict[str, torch.Tensor]):
@@ -49,7 +49,7 @@ def check_observable_data(model: "ssp_model.Model", data: dict[str, torch.Tensor
     catching data mismatches early.
 
     :param model: SciStanPy model containing observable specifications
-    :type model: ssp_model.Model
+    :type model: scistanpy.model.model.Model
     :param data: Dictionary mapping observable names to their tensor data
     :type data: dict[str, torch.Tensor]
 
@@ -104,7 +104,7 @@ class PyTorchModel(nn.Module):
     parameter estimation and other machine learning techniques.
 
     :param model: SciStanPy model to convert to PyTorch
-    :type model: ssp_model.Model
+    :type model: scistanpy.model.model.Model
     :param seed: Random seed for reproducible parameter initialization. Defaults to None.
     :type seed: Optional[custom_types.Integer]
 

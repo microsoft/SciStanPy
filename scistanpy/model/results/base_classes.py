@@ -20,7 +20,16 @@ assessment, model validation, and interactive visualization capabilities.
 import functools
 import warnings
 from abc import ABC, abstractmethod
-from typing import Any, Generator, Literal, Optional, Sequence, Union, overload
+from typing import (
+    Any,
+    Callable,
+    Generator,
+    Literal,
+    Optional,
+    Sequence,
+    Union,
+    overload,
+)
 
 import arviz as az
 import dask
@@ -865,7 +874,7 @@ class InferenceRes(ABC):
         data: dict[str, npt.NDArray] | None,
         precision: Literal["double", "single", "half"],
         mib_per_chunk: custom_types.Integer | None,
-        output_filename: str,
+        output_filename: str | None,
         **converter_kwargs: Any,
     ) -> str | az.InferenceData:
         """Build ArviZ InferenceData object from SciStanPy inference results.
@@ -883,7 +892,7 @@ class InferenceRes(ABC):
         :param mib_per_chunk: Memory limit per chunk in MiB for chunking strategy
         :type mib_per_chunk: custom_types.Integer | None
         :param output_filename: NetCDF filename for output (required for Dask workflows)
-        :type output_filename: str
+        :type output_filename: str | None
         :param converter_kwargs: Additional arguments passed to converter constructor
         :type converter_kwargs: Any
 
@@ -977,7 +986,7 @@ class InferenceRes(ABC):
         round_to: "custom_types.Integer" = 2,
         circ_var_names: list[str] | None = None,
         stat_focus: str = "mean",
-        stat_funcs: Optional[Union[dict[str, callable], callable]] = None,
+        stat_funcs: Optional[Union[dict[str, Callable], Callable]] = None,
         extend: bool = True,
         hdi_prob: "custom_types.Float" = 0.94,
         skipna: bool = False,
@@ -1202,20 +1211,20 @@ class InferenceRes(ABC):
     def check_calibration(
         self,
         *,
-        return_deviance: Literal[False],
-        display: Literal[True],
-        width: "custom_types.Integer",
-        height: "custom_types.Integer",
+        return_deviance: Literal[False] = ...,
+        display: Literal[True] = ...,
+        width: "custom_types.Integer" = ...,
+        height: "custom_types.Integer" = ...,
     ) -> hv.Layout: ...
 
     @overload
     def check_calibration(
         self,
         *,
-        return_deviance: Literal[False],
+        return_deviance: Literal[False] = ...,
         display: Literal[False],
-        width: "custom_types.Integer",
-        height: "custom_types.Integer",
+        width: "custom_types.Integer" = ...,
+        height: "custom_types.Integer" = ...,
     ) -> dict[str, hv.Overlay]: ...
 
     @overload
@@ -1224,8 +1233,8 @@ class InferenceRes(ABC):
         *,
         return_deviance: Literal[True],
         display: Literal[False],
-        width: "custom_types.Integer",
-        height: "custom_types.Integer",
+        width: "custom_types.Integer" = ...,
+        height: "custom_types.Integer" = ...,
     ) -> tuple[dict[str, hv.Overlay], dict[str, float]]: ...
 
     def check_calibration(
@@ -1317,24 +1326,24 @@ class InferenceRes(ABC):
     def plot_posterior_predictive_samples(
         self,
         *,
-        quantiles: Sequence["custom_types.Float"],
-        use_ranks: bool,
-        logy: bool,
-        display: Literal[True],
-        width: "custom_types.Integer",
-        height: "custom_types.Integer",
+        quantiles: Sequence["custom_types.Float"] = ...,
+        use_ranks: bool = ...,
+        logy: bool = ...,
+        display: Literal[True] = ...,
+        width: "custom_types.Integer" = ...,
+        height: "custom_types.Integer" = ...,
     ) -> hv.Layout: ...
 
     @overload
     def plot_posterior_predictive_samples(
         self,
         *,
-        quantiles: Sequence["custom_types.Float"],
-        use_ranks: bool,
-        logy: bool,
+        quantiles: Sequence["custom_types.Float"] = ...,
+        use_ranks: bool = ...,
+        logy: bool = ...,
         display: Literal[False],
-        width: "custom_types.Integer",
-        height: "custom_types.Integer",
+        width: "custom_types.Integer" = ...,
+        height: "custom_types.Integer" = ...,
     ) -> dict[str, hv.Overlay]: ...
 
     def plot_posterior_predictive_samples(
@@ -1452,22 +1461,22 @@ class InferenceRes(ABC):
     def plot_observed_quantiles(
         self,
         *,
-        use_ranks: bool,
-        display: Literal[True],
-        width: "custom_types.Integer",
-        height: "custom_types.Integer",
-        windowsize: Optional["custom_types.Integer"],
+        use_ranks: bool = ...,
+        display: Literal[True] = ...,
+        width: "custom_types.Integer" = ...,
+        height: "custom_types.Integer" = ...,
+        windowsize: Optional["custom_types.Integer"] = ...,
     ) -> hv.Layout: ...
 
     @overload
     def plot_observed_quantiles(
         self,
         *,
-        use_ranks: bool,
+        use_ranks: bool = ...,
         display: Literal[False],
-        width: "custom_types.Integer",
-        height: "custom_types.Integer",
-        windowsize: Optional["custom_types.Integer"],
+        width: "custom_types.Integer" = ...,
+        height: "custom_types.Integer" = ...,
+        windowsize: Optional["custom_types.Integer"] = ...,
     ) -> dict[str, hv.Overlay]: ...
 
     def plot_observed_quantiles(
@@ -1551,28 +1560,28 @@ class InferenceRes(ABC):
     def run_ppc(
         self,
         *,
-        use_ranks: bool,
-        display: Literal[True],
-        square_ecdf: bool,
-        windowsize: Optional["custom_types.Integer"],
-        quantiles: Sequence["custom_types.Float"],
-        logy_ppc_samples: bool,
-        subplot_width: "custom_types.Integer",
-        subplot_height: "custom_types.Integer",
+        use_ranks: bool = ...,
+        display: Literal[True] = ...,
+        square_ecdf: bool = ...,
+        windowsize: Optional["custom_types.Integer"] = ...,
+        quantiles: Sequence["custom_types.Float"] = ...,
+        logy_ppc_samples: bool = ...,
+        subplot_width: "custom_types.Integer" = ...,
+        subplot_height: "custom_types.Integer" = ...,
     ) -> pn.Column: ...
 
     @overload
     def run_ppc(
         self,
         *,
-        use_ranks: bool,
+        use_ranks: bool = ...,
         display: Literal[False],
-        square_ecdf: bool,
-        windowsize: Optional["custom_types.Integer"],
-        quantiles: Sequence["custom_types.Float"],
-        logy_ppc_samples: bool,
-        subplot_width: "custom_types.Integer",
-        subplot_height: "custom_types.Integer",
+        square_ecdf: bool = ...,
+        windowsize: Optional["custom_types.Integer"] = ...,
+        quantiles: Sequence["custom_types.Float"] = ...,
+        logy_ppc_samples: bool = ...,
+        subplot_width: "custom_types.Integer" = ...,
+        subplot_height: "custom_types.Integer" = ...,
     ) -> list[dict[str, hv.Overlay]]: ...
 
     def run_ppc(
@@ -1592,9 +1601,9 @@ class InferenceRes(ABC):
         This method provides a complete posterior predictive checking workflow by
         combining multiple diagnostic approaches into a unified analysis. It runs
         the methods
-        :py:meth:`~scistanpy.model.results.map.MAPInferenceRes.plot_posterior_predictive_samples`,
-        :py:meth:`~scistanpy.model.results.map.MAPInferenceRes.plot_observed_quantiles`,
-        and :py:meth:`~scistanpy.model.results.map.MAPInferenceRes.check_calibration`,
+        :py:meth:`~scistanpy.model.results.base_classes.InferenceRes.plot_posterior_predictive_samples`,
+        :py:meth:`~scistanpy.model.results.base_classes.InferenceRes.plot_observed_quantiles`,
+        and :py:meth:`~scistanpy.model.results.base_classes.InferenceRes.check_calibration`,
         combining their outputs into either an interactive dashboard or a list of
         individual plot dictionaries.
 
