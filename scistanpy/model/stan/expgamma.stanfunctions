@@ -30,3 +30,25 @@ real expgamma_lpdf(vector y, vector alpha, real beta) {
     // with a vector of alphas and a single beta
     return sum(alpha .* (log(beta) + y) - beta * exp(y) - lgamma(alpha));
 }
+
+real expgamma_rng(real alpha, real beta) {
+    // Uses X = G * U^(1/alpha) with G ~ Gamma(alpha + 1, beta) and U ~ Uniform(0, 1),
+    // which avoids underflow of log(gamma_rng(alpha, beta)) when alpha is small.
+    return log(gamma_rng(alpha + 1, beta)) + log(uniform_rng(0, 1)) / alpha;
+}
+
+array[] real expgamma_rng(vector alpha, vector beta) {
+    array[num_elements(alpha)] real y;
+    for (n in 1:num_elements(alpha)) {
+        y[n] = expgamma_rng(alpha[n], beta[n]);
+    }
+    return y;
+}
+
+array[] real expgamma_rng(real alpha, vector beta) {
+    return expgamma_rng(rep_vector(alpha, num_elements(beta)), beta);
+}
+
+array[] real expgamma_rng(vector alpha, real beta) {
+    return expgamma_rng(alpha, rep_vector(beta, num_elements(alpha)));
+}

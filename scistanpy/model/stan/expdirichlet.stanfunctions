@@ -17,6 +17,8 @@ vector inv_ilr_log_simplex_constrain_jacobian(vector y) {
     vector[N] z = append_row(reverse(cumulative_sum(reverse(w))), 0) - append_row(0, ns .* w);
     real r = log_sum_exp(z);
     vector[N] log_x = z - r;
+    // The full log-Jacobian is 0.5 * log(N) + log_x[N]. The log_x[N] term cancels
+    // the -log_x[N] of the exp-dirichlet density, so both are omitted.
     jacobian += 0.5 * log(N);
     return log_x;
 }
@@ -28,17 +30,21 @@ real expdirichlet_unnorm_lpdf(vector y, vector alpha) {
 }
 
 real expdirichlet_norm_lpdf(vector y, vector alpha) {
-    // Log probability density function for the exp-dirichlet distribution. For
-    // a vector y, if the exponential of y is dirichlet distributed, then y is
-    // exp-dirichlet distributed. Equivalently, if y is dirichlet distributed,
-    // then log(y) is exp-dirichlet distributed. This is calcualted as the dot
-    // product of the alpha and y vectors minus the log of the beta function
+    // Exp-dirichlet log density plus y[N], i.e., with the -y[N] term cancelled
+    // against the Jacobian of inv_ilr_log_simplex_constrain_jacobian. For observed
+    // y, the missing -y[N] does not depend on parameters.
     return expdirichlet_unnorm_lpdf(y | alpha) + vectorized_lbeta(alpha);
 }
 
 vector expdirichlet_rng(vector alpha) {
-    // Generate a random sample from the exp-dirichlet distribution.
-    // This is done by generating a dirichlet random variable and then taking
-    // the logarithm of the result.
-    return log(dirichlet_rng(alpha));
+    // Generate a random sample from the exp-dirichlet distribution by normalizing
+    // log-gamma draws. Each draw uses G = G' * U^(1/alpha) with G' ~ Gamma(alpha + 1, 1)
+    // and U ~ Uniform(0, 1), which avoids underflow of the gamma draws (and so
+    // log(0)) when alpha is small.
+    int K = num_elements(alpha);
+    vector[K] log_gamma;
+    for (k in 1:K) {
+        log_gamma[k] = log(gamma_rng(alpha[k] + 1, 1)) + log(uniform_rng(0, 1)) / alpha[k];
+    }
+    return log_gamma - log_sum_exp(log_gamma);
 }

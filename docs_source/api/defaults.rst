@@ -6,9 +6,9 @@ Defaults API Reference
 
 Default values can be grouped into several categories based on their use within the SciStanPy package. Below is an overview of the default values provided by the module.
 
-Maximum Likelihood Estimation Defaults
---------------------------------------
-Default values used in methods that rely on maximum likelihood estimation for fitting models.
+Maximum a Posteriori Estimation Defaults
+----------------------------------------
+Default values used in methods that rely on maximum a posteriori estimation for fitting models.
 
 .. autodata:: scistanpy.defaults.DEFAULT_N_EPOCHS
 .. autodata:: scistanpy.defaults.DEFAULT_EARLY_STOP

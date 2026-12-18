@@ -2,14 +2,19 @@
 # Licensed under the MIT license.
 
 """Tests for scistanpy.model.components.transformations.transformed_parameters module."""
+
 # pylint: disable=missing-function-docstring, invalid-name
 
 import numpy as np
+import pytest
 import torch
+from indexing_cases import SHAPES as INDEX_SHAPES
+from indexing_cases import describe, numpy_result, sample_patterns, unsupported_reason
 from scipy.special import log_expit, logsumexp  # pylint: disable=no-name-in-module
 
+from scistanpy import operations as ops
 from scistanpy.model.components.constants import Constant
-from scistanpy.model.components.parameters import Normal
+from scistanpy.model.components.parameters import Dirichlet, Exponential, Normal
 from scistanpy.model.components.transformations.transformed_parameters import (
     AbsParameter,
     AddParameter,
@@ -28,10 +33,13 @@ from scistanpy.model.components.transformations.transformed_parameters import (
     NormalizeParameter,
     PowerParameter,
     SigmoidGrowth,
+    SigmoidGrowthInitParametrization,
     SigmoidParameter,
     SubtractParameter,
     SumParameter,
 )
+from scistanpy.model.model import Model
+from scistanpy.model.stan.stan_model import StanProgram
 from scistanpy.utils import stable_sigmoid
 
 
@@ -287,6 +295,46 @@ class TestGrowthModels:
         expected = log_A_v + log_expit(r_v * (t_v - c_v))
         np.testing.assert_allclose(result, expected)
 
+    @pytest.mark.parametrize(
+        "build",
+        [
+            lambda A: ExponentialGrowth(t=np.arange(3.0), A=A, r=0.5),
+            lambda A: BinaryExponentialGrowth(A=A, r=0.5),
+            lambda A: SigmoidGrowth(t=np.arange(3.0), A=A, r=0.5, c=1.0),
+            lambda A: SigmoidGrowthInitParametrization(
+                t=np.arange(3.0), x0=A, r=0.5, c=1.0
+            ),
+        ],
+    )
+    @pytest.mark.parametrize(
+        "amplitude, nonnegative",
+        [
+            (lambda: Exponential(beta=1.0), True),
+            (lambda: Dirichlet(alpha=1.0, shape=(3,)), True),
+            (lambda: 2.0, True),
+            (lambda: Normal(mu=0.0, sigma=1.0), False),
+            (lambda: -2.0, False),
+        ],
+    )
+    def test_lower_bound_follows_amplitude(self, build, amplitude, nonnegative):
+        growth = build(amplitude())
+        assert growth.LOWER_BOUND == (0.0 if nonnegative else None)
+        assert ("lower=0.0" in growth.stan_bounds) is nonnegative
+
+    def test_signed_amplitude_can_be_drawn(self):
+        A = Normal(mu=0.0, sigma=1.0, shape=(4,))
+        draws, all_draws = ExponentialGrowth(
+            t=np.arange(3.0)[:, None], A=A, r=0.5
+        ).draw(10, seed=0)
+        assert (draws < 0).any()
+        np.testing.assert_allclose(
+            draws, all_draws[A][:, None] * np.exp(0.5 * np.arange(3.0)[:, None])
+        )
+
+    def test_unknown_argument_rejected(self):
+        with pytest.raises(TypeError, match="unexpected argument.*: t"):
+            ops.binary_exponential_growth(t=1.0, A=Exponential(beta=1.0), r=0.5)
+
 
 # ---------------------------------------------------------------------------
 # Operator-created transformations via Parameter overloading
@@ -424,3 +472,205 @@ class TestTorchParametrization:
         result = tp.torch_parametrization
         expected = torch.exp(a.torch_parametrization)
         assert torch.allclose(result, expected)
+
+
+# ---------------------------------------------------------------------------
+# Draws with scalar parents
+# ---------------------------------------------------------------------------
+class TestScalarDraws:
+    """Operations on scalar parameters can be drawn (NumPy scalars are accepted)."""
+
+    @pytest.mark.parametrize(
+        "op, reference",
+        [
+            (ops.exp, np.exp),
+            (ops.abs_, np.abs),
+            (ops.sigmoid, lambda x: 1 / (1 + np.exp(-x))),
+            (ops.log_sigmoid, log_expit),
+            (ops.log1p_exp, lambda x: np.logaddexp(0, x)),
+        ],
+    )
+    def test_unary(self, op, reference):
+        x = Normal(mu=0.0, sigma=1.0)
+        draws, all_draws = op(x).draw(5, seed=0)
+        np.testing.assert_allclose(draws, reference(all_draws[x]))
+
+    def test_growth_with_scalar_parents(self):
+        A = Exponential(beta=1.0)
+        r = Normal(mu=0.0, sigma=1.0)
+        c = Normal(mu=0.0, sigma=1.0)
+        draws, all_draws = ops.sigmoid_growth(t=2.0, A=A, r=r, c=c).draw(3, seed=0)
+        expected = all_draws[A] / (1 + np.exp(-all_draws[r] * (2.0 - all_draws[c])))
+        np.testing.assert_allclose(draws, expected)
+
+    def test_log_sigmoid_is_stable(self):
+        x = np.array([-800.0, 0.0, 800.0])
+        np.testing.assert_allclose(
+            LogSigmoidParameter.run_np_torch_op(LogSigmoidParameter, x), log_expit(x)
+        )
+
+    def test_convolution_with_shared_weights(self):
+        # Weights with fewer batch dimensions than the sequences
+        ordinals = np.array([[0, 1, 2, 3, 1], [3, 2, 1, 0, 0]])
+        weights = Normal(mu=0.0, sigma=1.0, shape=(3, 4))
+        conv = ops.convolve_sequence(weights=weights, ordinals=ordinals)
+        draws, all_draws = conv.draw(4, seed=0)
+        assert draws.shape == (4, 2, 3)
+        w = all_draws[weights]
+        expected = np.array(
+            [
+                [
+                    [w[s, np.arange(3), seq[i : i + 3]].sum() for i in range(3)]
+                    for seq in ordinals
+                ]
+                for s in range(4)
+            ]
+        )
+        np.testing.assert_allclose(draws, expected)
+
+
+# ---------------------------------------------------------------------------
+# Reductions in Stan code
+# ---------------------------------------------------------------------------
+class TestReductionCodegen:
+    """Reductions are always assigned to their own variable."""
+
+    def test_force_name(self):
+        assert ops.sum_(Normal(mu=0.0, sigma=1.0, shape=(3, 4))).force_name
+
+    def test_scalar_reduction_is_assigned_directly(self):
+        assert ops.sum_(Normal(mu=0.0, sigma=1.0, shape=(4,))).assign_depth == 0
+
+    def test_reduction_depth(self):
+        assert ops.sum_(Normal(mu=0.0, sigma=1.0, shape=(2, 3, 4))).assign_depth == 2
+
+
+# ---------------------------------------------------------------------------
+# Indexing
+# ---------------------------------------------------------------------------
+class TestIndexParameter:
+    """Indexing follows NumPy semantics in every backend."""
+
+    SHAPE = (3, 4, 5)
+    VALUE = np.arange(60.0).reshape(SHAPE)
+
+    @pytest.mark.parametrize(
+        "index",
+        [
+            (1,),
+            (slice(None), 2),
+            (Ellipsis, 0),
+            (np.array([2, 0]),),
+            (slice(None), np.array([3, 1, 1])),
+            (slice(1, 3), slice(1, 3)),
+            (slice(1, 100),),  # Out-of-range stops are clamped as in Python
+            (slice(0, 3),),  # Stop equal to the dimension size
+            (-1, slice(-2, None)),
+            (np.int64(2), 1),
+            (None, slice(None)),
+            (np.array([0, 2]), 1),  # Adjacent advanced indices
+            (1, np.array([0, 3]), slice(None)),
+            (slice(1, 2),),  # Length-one slice
+            (np.array([1]),),  # Length-one array
+            (slice(None, None, 2), slice(1, None, 3)),  # Stepped slices
+            (slice(None, None, 2), np.array([2, 0])),  # Stepped slice with an array
+        ],
+    )
+    def test_matches_numpy(self, index):
+        x = Normal(mu=0.0, sigma=1.0, shape=self.SHAPE)
+        indexed = x[index]
+        expected = self.VALUE[index]
+        assert indexed.shape == expected.shape
+        np.testing.assert_array_equal(
+            indexed.run_np_torch_op(dist=self.VALUE), expected
+        )
+        np.testing.assert_array_equal(
+            indexed.run_np_torch_op(dist=torch.from_numpy(self.VALUE)).numpy(), expected
+        )
+
+    @pytest.mark.parametrize(
+        "index, error",
+        [
+            ((np.array([0, 1]), np.array([1, 2])), NotImplementedError),
+            ((np.array([0, 1]), slice(None), 1), NotImplementedError),
+            ((np.array([0.5]),), TypeError),
+            ((True,), TypeError),
+            ((slice(2, 2),), ValueError),
+            ((3,), ValueError),
+            ((0, 0, 0, 0), IndexError),
+            ((slice(None, None, -1),), NotImplementedError),
+        ],
+    )
+    def test_invalid(self, index, error):
+        x = Normal(mu=0.0, sigma=1.0, shape=self.SHAPE)
+        with pytest.raises(error):
+            x[index]  # pylint: disable=pointless-statement
+
+    @pytest.mark.parametrize("shape", INDEX_SHAPES, ids=str)
+    def test_all_patterns(self, shape):
+        """Every enumerated pattern (see ``indexing_cases``) matches NumPy in both
+        backends, or is rejected because NumPy rejects it or it is a documented
+        unsupported pattern."""
+        value = np.arange(float(np.prod(shape))).reshape(shape)
+        tensor = torch.from_numpy(value)
+        x = Normal(mu=0.0, sigma=1.0, shape=shape)
+        failures = []
+        for index in sample_patterns(shape):
+            expected = numpy_result(value, index)
+            reason = (
+                None if expected is None else unsupported_reason(index, shape, expected)
+            )
+            try:
+                indexed = x[index]
+            except (IndexError, ValueError, NotImplementedError):
+                if expected is not None and reason is None:
+                    failures.append(f"{describe(index)} rejected")
+                continue
+            if expected is None or reason is not None:
+                failures.append(f"{describe(index)} accepted ({reason})")
+            elif not (
+                indexed.shape == expected.shape
+                and np.array_equal(indexed.run_np_torch_op(dist=value), expected)
+                and np.array_equal(
+                    indexed.run_np_torch_op(dist=tensor).numpy(), expected
+                )
+            ):
+                failures.append(f"{describe(index)} differs from NumPy")
+        assert not failures, failures[:20]
+
+    @staticmethod
+    def _assignment(index, shape=(3, 4)):
+        x = Normal(mu=0.0, sigma=1.0, shape=shape)
+        x.model_varname = "x"
+        indexed = x[index]
+        indexed.model_varname = "y"
+        return indexed.get_transformation_assignment(("i", "j", "k"))
+
+    @pytest.mark.parametrize(
+        "index, shape, expected",
+        [
+            ((1,), (3, 4), "y = x[2]"),
+            ((slice(None), 2), (3, 4), "y = to_vector(x[:, 3])"),
+            ((slice(1, 4),), (5,), "y = x[2:4]"),
+            ((slice(None), 0), (3, 1), "y = x"),  # Singleton dimensions are not in Stan
+            ((1, 2), (3, 4), "y = x[2, 3]"),
+        ],
+    )
+    def test_stan_assignment(self, index, shape, expected):
+        assert self._assignment(index, shape) == expected
+
+    def test_stan_assignment_with_rows(self):
+        code = self._assignment((Ellipsis, 0), (2, 3, 4))
+        assert code.startswith("for (i in 1:2) {")
+        assert "y[i] = to_vector(x[i, :, 1]);" in code
+
+    def test_unnamed_parent_uses_stan_name(self):
+        class M(Model):
+            def __init__(self):
+                super().__init__()
+                self.x = Normal(mu=0.0, sigma=1.0, shape=(4,))
+                self.y = Normal(mu=(self.x * 2.0)[1:3], sigma=1.0)
+
+        code = StanProgram(M()).code
+        assert "y__mu = y__mu__dist[2:3];" in code
+        assert "y.mu" not in code

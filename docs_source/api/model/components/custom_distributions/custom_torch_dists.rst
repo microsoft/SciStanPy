@@ -9,7 +9,6 @@ The distributions in this submodule can be broadly broken down into the followin
 
 **Multinomial Extensions**: Enhanced multinomial distributions
     - :py:class:`~scistanpy.model.components.custom_distributions.custom_torch_dists.Multinomial`: Base class with inhomogeneous total count support
-    - :py:class:`~scistanpy.model.components.custom_distributions.custom_torch_dists.MultinomialProb`: Probability-parameterized multinomial
     - :py:class:`~scistanpy.model.components.custom_distributions.custom_torch_dists.MultinomialLogit`: Logit-parameterized multinomial
     - :py:class:`~scistanpy.model.components.custom_distributions.custom_torch_dists.MultinomialLogTheta`: Normalized log-probability multinomial
 
@@ -21,6 +20,7 @@ The distributions in this submodule can be broadly broken down into the followin
     - :py:class:`~scistanpy.model.components.custom_distributions.custom_torch_dists.Lomax`: Shifted Pareto distribution
     - :py:class:`~scistanpy.model.components.custom_distributions.custom_torch_dists.ExpLomax`: Exponential-Lomax distribution
     - :py:class:`~scistanpy.model.components.custom_distributions.custom_torch_dists.ExpExponential`: Exponential-Exponential distribution
+    - :py:class:`~scistanpy.model.components.custom_distributions.custom_torch_dists.ExpGamma`: Exponential-Gamma distribution
     - :py:class:`~scistanpy.model.components.custom_distributions.custom_torch_dists.ExpDirichlet`: Exponential-Dirichlet distribution
 
 The distributions in this module are designed to work within PyTorch's
@@ -41,11 +41,6 @@ Multinomial Extensions
 The multinomial distributions extend PyTorch's built-in multinomial capabilities to support inhomogeneous total counts and various parameterizations.
 
 .. autoclass:: scistanpy.model.components.custom_distributions.custom_torch_dists.Multinomial
-   :members:
-   :undoc-members:
-   :show-inheritance:
-
-.. autoclass:: scistanpy.model.components.custom_distributions.custom_torch_dists.MultinomialProb
    :members:
    :undoc-members:
    :show-inheritance:
@@ -76,7 +71,7 @@ PyTorch does not have inbuilt support for numerically stable log-CDF and log-sur
 
 Custom Distribution Implementations
 -----------------------------------
-SciStanPy includes several custom distributions not available in PyTorch, implemented by extending or transforming existing PyTorch distributions.
+SciStanPy includes several custom distributions not available in PyTorch. ``Lomax`` and ``ExpExponential`` transform existing PyTorch distributions. ``ExpGamma``, ``ExpLomax``, and ``ExpDirichlet`` are written directly on the log scale, so their densities and samplers stay finite where the underlying distribution under- or overflows.
 
 .. autoclass:: scistanpy.model.components.custom_distributions.custom_torch_dists.Lomax
    :members:
@@ -89,6 +84,11 @@ SciStanPy includes several custom distributions not available in PyTorch, implem
    :show-inheritance:
 
 .. autoclass:: scistanpy.model.components.custom_distributions.custom_torch_dists.ExpExponential
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+.. autoclass:: scistanpy.model.components.custom_distributions.custom_torch_dists.ExpGamma
    :members:
    :undoc-members:
    :show-inheritance:

@@ -6,8 +6,8 @@
 
 This module provides integration between SciStanPy probabilistic models
 and PyTorch's automatic differentiation and optimization framework. It enables
-maximum likelihood estimation, variational inference, and other gradient-based
-learning procedures on SciStanPy models.
+maximum a posteriori (MAP) estimation and other gradient-based learning procedures
+on SciStanPy models.
 
 The module's core functionality centers around converting SciStanPy models into
 PyTorch ``nn.Module`` instances that preserve the probabilistic structure while
@@ -151,17 +151,16 @@ class PyTorchModel(nn.Module):
         self.learnable_params = nn.ParameterList(learnable_params)
 
     def forward(self, **data: torch.Tensor) -> torch.Tensor:
-        """Compute log probability of observed data given current parameters.
+        """Compute the log joint density of the observed data and current parameters.
 
-        This method calculates the total log probability (log-likelihood) of
-        the observed data under the current model parameters. It forms the
-        core objective function for maximum likelihood estimation and other
-        gradient-based inference procedures.
+        This method sums the log prior densities of all latent parameters and
+        the log-likelihood of the observed data. Maximizing it yields a maximum
+        a posteriori (MAP) estimate.
 
         :param data: Observed data tensors keyed by observable parameter names
         :type data: dict[str, torch.Tensor]
 
-        :returns: Total log probability of the observed data
+        :returns: Total log joint density
         :rtype: torch.Tensor
 
         .. important::
@@ -205,13 +204,14 @@ class PyTorchModel(nn.Module):
         ],
         mixed_precision: bool = False,
     ) -> torch.Tensor:
-        """Optimize model parameters using gradient-based maximum likelihood estimation.
+        """Optimize model parameters by gradient-based MAP estimation.
 
         This method performs complete model training using the Adam optimizer
         with configurable early stopping, learning rate, and mixed precision
         support. It automatically handles device placement, gradient computation,
-        and convergence monitoring. When early stopping is triggered, the model
-        parameters are reverted to the best observed state.
+        and convergence monitoring. When optimization ends (whether or not early
+        stopping is triggered), the model parameters are reverted to the best
+        observed state.
 
         :param epochs: Maximum number of training epochs. Defaults to 100000.
         :type epochs: custom_types.Integer
@@ -272,17 +272,35 @@ class PyTorchModel(nn.Module):
 
         # Set up for optimization
         best_loss = float("inf")  # Records the best loss
-        loss_trajectory = [None] * (epochs + 1)  # Records all losses
+        loss_trajectory = []  # Records all losses
         n_without_improvement = 0  # Epochs without improvement
         best_state = {}  # State dict of best model
 
         # Run optimization
         with tqdm(total=epochs, desc="Epochs", postfix={"-log pdf/pmf": "N/A"}) as pbar:
-            for epoch in range(epochs):
+            for _ in range(epochs):
 
-                # Get the loss
+                # Get the loss for the current parameters
                 with torch.autocast(device_type=device.type, enabled=mixed_precision):
                     log_loss = -1 * self(**data)
+                loss_value = log_loss.item()
+                loss_trajectory.append(loss_value)
+
+                # Record the state dictionary if improved. This happens before the
+                # optimizer step so that the recorded state is the one that produced
+                # the loss.
+                if loss_value < best_loss:
+                    n_without_improvement = 0
+                    best_loss = loss_value
+                    best_state = {
+                        k: v.clone().detach() for k, v in self.state_dict().items()
+                    }
+                else:
+                    n_without_improvement += 1
+
+                # Check for early stopping
+                if early_stop > 0 and n_without_improvement >= early_stop:
+                    break
 
                 # Step the optimizer
                 optim.zero_grad()
@@ -294,49 +312,52 @@ class PyTorchModel(nn.Module):
                     log_loss.backward()
                     optim.step()
 
-                # Record loss
-                log_loss = log_loss.item()
-                loss_trajectory[epoch] = log_loss
-
-                # Update best loss and record the state dictionary if improved
-                if log_loss < best_loss:
-                    n_without_improvement = 0
-                    best_loss = log_loss
-                    best_state = {
-                        k: v.clone().detach() for k, v in self.state_dict().items()
-                    }
-                else:
-                    n_without_improvement += 1
-
                 # Update progress bar
                 pbar.update(1)
-                pbar.set_postfix({"-log likelihood": f"{log_loss:.2f}"})
-
-                # Check for early stopping and revert to best state if triggered
-                if early_stop > 0 and n_without_improvement >= early_stop:
-                    self.load_state_dict(best_state)
-                    break
+                pbar.set_postfix({"-log likelihood": f"{loss_value:.2f}"})
 
             # Note that early stopping was not triggered if the loop completes
             else:
                 if early_stop > 0:
                     warnings.warn("Early stopping not triggered.")
 
+        # Revert to the best state observed, whether or not early stopping was
+        # triggered
+        if best_state:
+            self.load_state_dict(best_state)
+
+        # Without a maximum, the last log-probability of an Exp-Dirichlet drifts
+        # toward -inf. -50 is far below any probability estimable from data.
+        with torch.no_grad():
+            for param in self.model.parameters:
+                if isinstance(param, scistanpy.parameters.ExpDirichlet) and torch.any(
+                    param.torch_parametrization[..., -1] < -50
+                ):
+                    warnings.warn(
+                        f"The log-probability of the last category of "
+                        f"'{param.model_varname}' fell below -50 during optimization, "
+                        "so it is likely drifting toward -inf. The MAP objective has "
+                        "no maximum when the concentration of the last category is "
+                        "<= 1 and nothing downstream (e.g., observed counts of that "
+                        "category) penalizes its probability going to zero. Its "
+                        "estimate depends on the optimizer settings."
+                    )
+
         # Back to eval mode
         self.eval()
 
         # Get a final loss
         with torch.no_grad():
-            loss_trajectory[epoch + 1] = -1 * self(**data).item()
+            loss_trajectory.append(-1 * self(**data).item())
 
-        # Trim off the None values of the loss trajectory and convert to a tensor
-        return torch.tensor(loss_trajectory[: epoch + 2], dtype=torch.float32)
+        # Convert the loss trajectory to a tensor
+        return torch.tensor(loss_trajectory, dtype=torch.float32)
 
     def export_params(self) -> dict[str, torch.Tensor]:
         """Export optimized parameter values from the fitted model.
 
         This method extracts the current parameter values after optimization,
-        providing access to the maximum likelihood estimates or other fitted
+        providing access to the maximum a posteriori estimates or other fitted
         parameter values. It excludes observable parameters (which represent
         data) and focuses on the learnable model parameters.
 

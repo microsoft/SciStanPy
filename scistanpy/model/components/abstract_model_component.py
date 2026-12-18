@@ -209,7 +209,6 @@ class AbstractModelComponent(ABC):
         # Define placeholder variables
         self._model_varname: str = ""  # SciStanPy Model variable name
         self._parents: dict[str, AbstractModelComponent]
-        self._component_to_paramname: dict[AbstractModelComponent, str]
         self._shape: tuple["custom_types.Integer", ...] = shape
         self._children: list[AbstractModelComponent] = []  # Children of the component
 
@@ -219,8 +218,9 @@ class AbstractModelComponent(ABC):
         # Set parents
         self._set_parents(model_params)
 
-        # Link parent and child parameters
-        for val in self._parents.values():
+        # Link parent and child parameters. A component used for several parameters
+        # (e.g., `x * x`) is recorded as a parent only once.
+        for val in dict.fromkeys(self._parents.values()):
             val._record_child(self)
 
         # Set the shape
@@ -326,10 +326,6 @@ class AbstractModelComponent(ABC):
                 upper_bound=upper_bound,
             )
 
-        # Map components to param names
-        self._component_to_paramname = {v: k for k, v in self._parents.items()}
-        assert len(self._component_to_paramname) == len(self._parents)
-
     def _record_child(self, child: "AbstractModelComponent") -> None:
         """Record a child component in the dependency graph.
 
@@ -387,17 +383,12 @@ class AbstractModelComponent(ABC):
         # Set the shape
         self._shape = broadcasted_shape
 
-    def get_child_paramnames(self) -> dict["AbstractModelComponent", str]:
+    def get_child_paramnames(self) -> dict["AbstractModelComponent", tuple[str, ...]]:
         """Get parameter names that this component defines in its children.
 
-        :returns: Mapping from child components to parameter names they use for this component
-        :rtype: dict[AbstractModelComponent, str]
-
-        :raises AssertionError: If a child references this component with multiple parameter names
-
-        This method analyzes the dependency graph to determine how child
-        components reference this component. Each child should reference
-        this component through exactly one parameter name.
+        :returns: Mapping from child components to the names of all parameters they
+            fill with this component (e.g., ``("dist1", "dist2")`` for ``x * x``)
+        :rtype: dict[AbstractModelComponent, tuple[str, ...]]
         """
         # Set up the dictionary to return
         child_paramnames = {}
@@ -408,18 +399,17 @@ class AbstractModelComponent(ABC):
             # Make sure the child is not already recorded
             assert child not in child_paramnames
 
-            # Get the name of the parameter in the child that the bound parameter
-            # defines. There should only be one parameter in the child that the
-            # bound parameter defines.
-            names = [
+            # Get the name(s) of the parameter(s) in the child that this component
+            # defines
+            names = tuple(
                 paramname
                 for paramname, param in child._parents.items()  # pylint: disable=protected-access
                 if param is self
-            ]
-            assert len(names) == 1
+            )
+            assert len(names) >= 1
 
-            # Record the name
-            child_paramnames[child] = names[0]
+            # Record the names
+            child_paramnames[child] = names
 
         return child_paramnames
 
@@ -498,14 +488,14 @@ class AbstractModelComponent(ABC):
     def _draw(
         self,
         level_draws: dict[str, Union[npt.NDArray, "custom_types.Float"]],
-        seed: Optional["custom_types.Integer"],
+        seed: np.random.Generator,
     ) -> Union[npt.NDArray, "custom_types.Float", "custom_types.Integer"]:
         """Draw a single sample from this component's distribution.
 
         :param level_draws: Samples from parent components for this draw
         :type level_draws: dict[str, Union[npt.NDArray, custom_types.Float]]
-        :param seed: Random seed for reproducible sampling
-        :type seed: Optional[custom_types.Integer]
+        :param seed: Random generator shared by the whole draw
+        :type seed: np.random.Generator
 
         :returns: Sample(s) from this component's distribution
         :rtype: Union[npt.NDArray, custom_types.Float, custom_types.Integer]
@@ -520,7 +510,7 @@ class AbstractModelComponent(ABC):
         n: "custom_types.Integer",
         *,
         _drawn: Optional[dict["AbstractModelComponent", npt.NDArray]] = None,
-        seed: Optional["custom_types.Integer"] = None,
+        seed: "custom_types.SeedType" = None,
     ) -> tuple[npt.NDArray, dict["AbstractModelComponent", npt.NDArray]]:
         """Recursively draw samples from this component and its dependency tree.
 
@@ -529,8 +519,9 @@ class AbstractModelComponent(ABC):
         :param _drawn: Cache of previously drawn samples. Auto-created if None. Defaults to None.
             Internal use only. Used to cache draws throughout recursion.
         :type _drawn: Optional[dict[AbstractModelComponent, npt.NDArray]]
-        :param seed: Random seed for reproducible sampling. Defaults to None.
-        :type seed: Optional[custom_types.Integer]
+        :param seed: Source of randomness (see :py:func:`scistanpy.utils.get_rng`).
+            Defaults to None.
+        :type seed: custom_types.SeedType
 
         :returns: Tuple of (samples_from_this_component, all_drawn_samples)
         :rtype: tuple[npt.NDArray, dict[AbstractModelComponent, npt.NDArray]]
@@ -556,6 +547,12 @@ class AbstractModelComponent(ABC):
         if _drawn is None:
             _drawn = {}
 
+        # A single generator is shared by the whole recursion so that every component
+        # (and every draw of a component) consumes a different part of the random
+        # stream. Re-seeding each component with the same integer would make
+        # independent parameters of the same family identical.
+        seed = utils.get_rng(seed)
+
         # Loop over the parents and draw from them if we haven't already
         level_draws: dict[str, npt.NDArray] = {}
         for paramname, parent in self._parents.items():
@@ -571,13 +568,15 @@ class AbstractModelComponent(ABC):
             # Record the parent draw for this level
             level_draws[paramname] = parent_draw
 
-        # Now draw from the current parameter
+        # Now draw from the current parameter. Parent draws are passed as arrays
+        # (0-d for scalar parents) rather than NumPy scalars so that every
+        # operation receives the same input type.
         try:
             draws = np.stack(
                 [
                     self._draw(
-                        {k: v[i] for k, v in level_draws.items()},
-                        seed=(None if seed is None else seed + i),
+                        {k: np.asarray(v[i]) for k, v in level_draws.items()},
+                        seed=seed,
                     )
                     for i in range(n)
                 ]
@@ -608,7 +607,7 @@ class AbstractModelComponent(ABC):
                 assert np.all((_drawn[param] >= 0) & (_drawn[param] <= 1))
                 assert np.allclose(np.sum(_drawn[param], axis=-1), 1)
             elif paramname in self.LOG_SIMPLEX_PARAMS:
-                assert np.all(_drawn[param] < 0)
+                assert np.all(_drawn[param] <= 0)
                 assert np.allclose(np.sum(np.exp(_drawn[param]), axis=-1), 1)
 
         return draws, _drawn
@@ -664,7 +663,7 @@ class AbstractModelComponent(ABC):
     def get_shared_leading(
         self, other: "AbstractModelComponent"
     ) -> "custom_types.Integer":
-        """Determine the number of compatible leading dimensions with another component.
+        """Count the leading dimensions that have identical sizes in both components.
 
         :param other: Component to compare shapes with
         :type other: AbstractModelComponent
@@ -672,38 +671,18 @@ class AbstractModelComponent(ABC):
         :returns: Number of shared leading dimensions
         :rtype: custom_types.Integer
 
-        This method analyzes shape compatibility between components by counting
-        the number of leading dimensions that are compatible according to
-        broadcasting rules. Dimensions are compatible if they are equal or
-        if at least one of them is 1 (singleton).
-
-        Shape compatibility is important for:
-
-        - Determining indexing strategies
-        - Validating broadcasting operations
-        - Optimizing Stan code generation
+        This is used to decide how many Stan for-loops two consecutive components
+        can share. Dimensions must be equal; a singleton dimension does not match
+        a larger one, because a statement placed inside a loop over a dimension
+        it does not have would be executed repeatedly.
         """
-        # Define the compatibility level
-        compat_level = 0
-
-        # Get the extent to which the shapes this and the other components are compatible.
-        for i, (prev_dimsize, current_dimsize) in enumerate(
-            zip(self.shape, other.shape)
-        ):
-
-            # If the dimensions are equal or at least one is 1, they are compatible
-            # at this level of indentation. Otherwise, we break the loop, as we
-            # have reached a position where the shapes are not compatible.
-            if (
-                prev_dimsize == current_dimsize
-                or prev_dimsize == 1
-                or current_dimsize == 1
-            ):
-                compat_level = i
-            else:
+        n_shared = 0
+        for prev_dimsize, current_dimsize in zip(self.shape, other.shape):
+            if prev_dimsize != current_dimsize:
                 break
+            n_shared += 1
 
-        return compat_level
+        return n_shared
 
     def get_supporting_functions(self) -> list[str]:
         """Get Stan function definitions required by this component.
@@ -1223,14 +1202,14 @@ class AbstractModelComponent(ABC):
         if self.is_named:
             return self._model_varname
 
-        # Otherwise, we automatically create the name. This is the name of the
-        # child components and the name of this component as defined in that child
-        # component separated by underscores.
+        # Otherwise, we automatically create the name from every child parameter
+        # that this component fills, joined by dots.
         return ".".join(
             [
                 f"{child.model_varname}.{name}"
-                for child, name in self.get_child_paramnames().items()
+                for child, names in self.get_child_paramnames().items()
                 if not isinstance(child, transformed_data.TransformedData)
+                for name in names
             ]
         )
 

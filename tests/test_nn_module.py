@@ -5,11 +5,18 @@
 
 # pylint: disable=missing-function-docstring, missing-class-docstring
 
+import warnings
+
 import numpy as np
 import pytest
 import torch
 
-from scistanpy.model.components.parameters import HalfNormal, Normal
+from scistanpy.model.components.parameters import (
+    ExpDirichlet,
+    HalfNormal,
+    MultinomialLogTheta,
+    Normal,
+)
 from scistanpy.model.model import Model
 from scistanpy.model.nn_module import PyTorchModel, check_observable_data
 
@@ -22,6 +29,13 @@ class SimpleModel(Model):
         super().__init__()
         self.mu = Normal(mu=0.0, sigma=1.0)
         self.y = Normal(mu=self.mu, sigma=1.0, shape=(5,))
+
+
+class ExpDirichletModel(Model):
+    def __init__(self, alpha):
+        super().__init__()
+        self.log_theta = ExpDirichlet(alpha=alpha, shape=(4,))
+        self.y = MultinomialLogTheta(log_theta=self.log_theta, N=10, shape=(2, 4))
 
 
 class TwoObsModel(Model):
@@ -73,6 +87,29 @@ class TestCheckObservableData:
         m = TwoObsModel()
         with pytest.raises(ValueError, match="missing"):
             check_observable_data(m, {"y1": torch.randn(3)})
+
+
+# ---------------------------------------------------------------------------
+# Exp-Dirichlet without a MAP
+# ---------------------------------------------------------------------------
+class TestExpDirichletDriftWarning:
+    """An unobserved last category with concentration <= 1 has no MAP."""
+
+    @staticmethod
+    def _fit(counts):
+        m = ExpDirichletModel(alpha=0.5)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            m.to_pytorch(seed=0).fit(
+                data={"y": torch.tensor(counts)}, epochs=300, lr=0.5, early_stop=0
+            )
+        return [str(w.message) for w in caught if "drifting" in str(w.message)]
+
+    def test_warns_when_last_category_unobserved(self):
+        assert self._fit([[5, 3, 2, 0], [4, 4, 2, 0]])
+
+    def test_silent_when_last_category_observed(self):
+        assert not self._fit([[5, 3, 1, 1], [4, 3, 2, 1]])
 
 
 # ---------------------------------------------------------------------------
@@ -149,6 +186,22 @@ class TestFit:
         data = {"y": torch.randn(5)}
         losses = pt.fit(data=data, epochs=30, early_stop=10, lr=0.01)
         assert len(losses) > 0  # May trigger early stopping
+
+    @pytest.mark.parametrize("early_stop", [5, -1])
+    def test_fit_restores_best_state(self, early_stop):
+        """The returned parameters are the ones that produced the best loss, whether
+        or not early stopping was triggered."""
+        m = SimpleModel()
+        pt = PyTorchModel(m, seed=0)
+        data = {"y": torch.randn(5)}
+        # A large learning rate makes the trajectory oscillate
+        losses = pt.fit(data=data, epochs=60, early_stop=early_stop, lr=2.0)
+        assert losses[-1].item() == pytest.approx(losses[:-1].min().item(), rel=1e-6)
+
+    def test_fit_zero_epochs(self):
+        pt = PyTorchModel(SimpleModel(), seed=0)
+        losses = pt.fit(data={"y": torch.randn(5)}, epochs=0, early_stop=-1)
+        assert losses.shape == (1,)
 
 
 # ---------------------------------------------------------------------------

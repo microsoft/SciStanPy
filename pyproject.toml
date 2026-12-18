@@ -61,6 +61,9 @@ skips = ["B101", "B601", "B301", "B302", "B403", "B404"]  # Skip assert_used, sh
 filterwarnings = [
     "ignore:Early stopping not triggered:UserWarning:scistanpy.model.nn_module",
 ]
+markers = [
+    "stan: compiles and runs Stan models with CmdStan (deselect with -m 'not stan')",
+]
 
 # isort import sorting configuration
 [tool.isort]

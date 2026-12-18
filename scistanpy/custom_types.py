@@ -47,6 +47,15 @@ Accepts both Python's built-in float and NumPy floating-point types.
 :type: Union[float, np.floating]
 """
 
+SeedType = Union[Integer, "np.random.Generator", None]
+"""Type alias for sources of randomness.
+
+An integer seeds a new generator, a generator is used as is, and ``None`` selects
+the global :py:obj:`scistanpy.RNG` (see :py:func:`scistanpy.utils.get_rng`).
+
+:type: Union[int, np.integer, np.random.Generator, None]
+"""
+
 # Parameter types
 SampleType = Union[int, float, "npt.NDArray"]
 """Type alias for sample values that can be returned from distributions.
@@ -134,11 +143,13 @@ Simplified version of :class:`ProcessedTestRes` containing only the essential ar
 """
 
 # Type for indexing
-IndexType = Union["npt.NDArray[np.integer]", slice, int, EllipsisType, None]
+IndexType = Union[
+    "npt.NDArray[np.integer]", slice, int, "np.integer", EllipsisType, None
+]
 """Type alias for array indexing operations.
 
 Covers all valid indexing types for NumPy arrays and similar data structures,
 including integer arrays, slices, single integers, ellipsis, and None.
 
-:type: Union[npt.NDArray[np.integer], slice, int, Ellipsis, None]
+:type: Union[npt.NDArray[np.integer], slice, int, np.integer, Ellipsis, None]
 """

@@ -24,6 +24,12 @@ Many SciStanPy operations can be performed using either NumPy or PyTorch as the 
 
 .. autofunction:: scistanpy.utils.choose_module
 
+Random Number Generation
+------------------------
+All sampling in SciStanPy goes through a NumPy generator obtained from the function below, so that :py:func:`scistanpy.manual_seed` controls every draw made without an explicit seed.
+
+.. autofunction:: scistanpy.utils.get_rng
+
 Numerical Stability
 -------------------
 With probabilistic computations, numerical stability is often a concern. The following utility function provides a numerically stable implementation of the sigmoid function.

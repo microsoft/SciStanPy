@@ -5,11 +5,15 @@ real normal_lcdf_custom(real x, real mu, real sigma) {
     real z = (x - mu) / sigma;
 
     // For z > -20, use the standard log CDF computation. For z <= -20, use the
-    // asymptotic expansion.
+    // asymptotic (Mills ratio) expansion
+    // Phi(z) = phi(z) / |z| * (1 - z^-2 + 3 z^-4 - 15 z^-6 + 105 z^-8 - ...),
+    // whose truncation error at the switch point is below 1e-10.
     if (z > -20.0) {
         return log(0.5) + log(erfc(-z / sqrt(2.0)));
     } else {
-        return -0.5 * z^2 - log(abs(z)) - 0.5 * log(2.0 * pi());
+        real w = inv_square(z);
+        return -0.5 * square(z) - log(-z) - 0.5 * log(2.0 * pi())
+            + log1p(w * (-1 + w * (3 + w * (-15 + 105 * w))));
     }
 }
 

@@ -27,6 +27,8 @@ import numpy as np
 import numpy.typing as npt
 from scipy import special, stats
 
+from scistanpy import utils
+
 if TYPE_CHECKING:
     from scistanpy import custom_types
 
@@ -140,27 +142,21 @@ class CustomDirichlet(
                 for k, v in param_kwargs.items()
             }
 
-            # Run the function and combine the results
-            res = np.concatenate(
+            # Run the function for each row. Results can be scalars (e.g., logpdf),
+            # vectors (mean, var), or matrices (cov), so they are stacked and the
+            # batch dimensions are restored in front of the per-row result shape.
+            res = np.stack(
                 [
-                    function(
-                        **{k: v[i] for k, v in param_kwargs.items()}, **combined_kwargs
+                    np.asarray(
+                        function(
+                            **{k: v[i] for k, v in param_kwargs.items()},
+                            **combined_kwargs,
+                        )
                     )
                     for i in range(len(param_kwargs["alpha"]))
                 ]
             )
-
-            # Some sanity checks on the result
-            assert (
-                res.ndim == 1
-            ), f"Expected result to be 1D, but got {res.ndim}D with shape {res.shape}."
-            assert len(res) == len(
-                param_kwargs["alpha"]
-            ), f"Expected result length {len(param_kwargs['alpha'])}, but got {len(res)}."
-
-            # Always applied to a reduction, so we reshape the result to one less
-            # dimension than the broadcasted shape
-            return res.reshape(*broadcasted_shape[:-1])
+            return res.reshape(broadcasted_shape[:-1] + res.shape[1:])
 
         return inner
 
@@ -178,7 +174,7 @@ class CustomDirichlet(
         self,
         alpha: npt.NDArray[np.floating],
         size: tuple["custom_types.Integer", ...] | "custom_types.Integer" | None = 1,
-        random_state: "custom_types.Integer" | np.random.Generator | None = None,
+        random_state: "custom_types.SeedType" = None,
     ) -> npt.NDArray[np.floating]:
         """Generate random samples from the Dirichlet distribution.
 
@@ -186,8 +182,9 @@ class CustomDirichlet(
         :type alpha: npt.NDArray[np.floating]
         :param size: Output shape. Defaults to 1.
         :type size: Union[tuple[custom_types.Integer, ...], custom_types.Integer, None]
-        :param random_state: Random state for reproducible sampling. Defaults to None.
-        :type random_state: Union[custom_types.Integer, np.random.Generator, None]
+        :param random_state: Source of randomness (see
+            :py:func:`scistanpy.utils.get_rng`). Defaults to None.
+        :type random_state: custom_types.SeedType
 
         :returns: Random samples from Dirichlet distribution
         :rtype: npt.NDArray[np.floating]
@@ -198,21 +195,12 @@ class CustomDirichlet(
         and properly broadcasts to the requested output size while maintaining
         the simplex constraint for each sample.
         """
-        # Set the size
-        if size is None:
-            size = alpha.shape
-        elif isinstance(size, int):
-            size = (size, *alpha.shape)
-        else:
-            size = tuple(size)
+        alpha = self._broadcast_alpha(alpha, size)
+        size = alpha.shape
 
-        # Broadcast alpha to the given size.
-        try:
-            alpha = np.broadcast_to(alpha, size)
-        except ValueError as err:
-            raise ValueError(
-                f"Cannot broadcast alpha ({alpha.shape}) to size ({size})"
-            ) from err
+        # One generator is shared by all rows; passing an integer seed to every
+        # row would re-seed each row identically.
+        random_state = utils.get_rng(random_state)
 
         # Now that alphas have been broadcasted to the correct size, we can proceed
         # by sampling just once from the Dirichlet distribution for each alpha.
@@ -223,6 +211,25 @@ class CustomDirichlet(
                 for arr in alpha.reshape(-1, alpha.shape[-1])
             ]
         ).reshape(size)
+
+    @staticmethod
+    def _broadcast_alpha(
+        alpha: npt.NDArray[np.floating],
+        size: tuple["custom_types.Integer", ...] | "custom_types.Integer" | None,
+    ) -> npt.NDArray[np.floating]:
+        """Broadcast alpha to the output size of `rvs`."""
+        if size is None:
+            size = alpha.shape
+        elif isinstance(size, int):
+            size = (size, *alpha.shape)
+        else:
+            size = tuple(size)
+        try:
+            return np.broadcast_to(alpha, size)
+        except ValueError as err:
+            raise ValueError(
+                f"Cannot broadcast alpha ({alpha.shape}) to size ({size})"
+            ) from err
 
 
 class CustomMultinomial(stats._multivariate.multinomial_gen):  # pylint: disable=W0212
@@ -254,7 +261,7 @@ class CustomMultinomial(stats._multivariate.multinomial_gen):  # pylint: disable
         n: "custom_types.Integer" | npt.NDArray[np.integer],
         p: npt.NDArray[np.floating],
         size: tuple["custom_types.Integer", ...] | "custom_types.Integer" | None = 1,
-        random_state: "custom_types.Integer" | np.random.Generator | None = None,
+        random_state: "custom_types.SeedType" = None,
     ) -> npt.NDArray[np.integer]:
         """Generate random samples from the multinomial distribution.
 
@@ -264,8 +271,9 @@ class CustomMultinomial(stats._multivariate.multinomial_gen):  # pylint: disable
         :type p: npt.NDArray[np.floating]
         :param size: Output shape. Defaults to 1.
         :type size: Union[tuple[custom_types.Integer, ...], custom_types.Integer, None]
-        :param random_state: Random state for reproducible sampling. Defaults to None.
-        :type random_state: Union[custom_types.Integer, np.random.Generator, None]
+        :param random_state: Source of randomness (see
+            :py:func:`scistanpy.utils.get_rng`). Defaults to None.
+        :type random_state: custom_types.SeedType
 
         :returns: Random samples from multinomial distribution
         :rtype: npt.NDArray[np.integer]
@@ -306,14 +314,18 @@ class CustomMultinomial(stats._multivariate.multinomial_gen):  # pylint: disable
         p = p.reshape(-1, p_size[-1])
         assert len(n) == len(p)
 
+        # One generator is shared by all rows; passing an integer seed to every
+        # row would re-seed each row identically.
+        random_state = utils.get_rng(random_state)
+
         # Take the random samples. We take 1 for each n-p pair. Reshape to the
         # target size
         return np.stack(
             [
-                super().rvs(n=n_el, p=p_el, random_state=random_state)
+                super().rvs(n=n_el.item(), p=p_el, random_state=random_state)
                 for n_el, p_el in zip(n, p)
             ]
-        ).reshape(size)
+        ).reshape(p_size)
 
 
 class MultinomialLogit(CustomMultinomial):
@@ -412,15 +424,16 @@ class ExpDirichlet(CustomDirichlet):
     """
 
     def logpdf(self, x, alpha):
-        """Compute log probability density with Jacobian correction.
+        r"""Log density of the first :math:`K-1` components of ``x``.
 
         :param x: Log-probability values
         :param alpha: Concentration parameters
 
         :returns: Log probability density values
 
-        The implementation includes the proper Jacobian correction for the
-        log-transformation, computed analytically for efficiency and numerical stability.
+        Only :math:`K-1` components are free because :math:`\sum_i \exp(x_i) = 1`.
+        The change of variables from the Dirichlet therefore has :math:`K-1`
+        Jacobian terms, which gives :math:`\sum_i \alpha_i x_i - x_K - \log B(\alpha)`.
         """
         # pylint: disable=no-member
         return (
@@ -447,25 +460,33 @@ class ExpDirichlet(CustomDirichlet):
         self,
         alpha: npt.NDArray[np.floating],
         size: tuple["custom_types.Integer", ...] | "custom_types.Integer" | None = 1,
-        random_state: "custom_types.Integer" | np.random.Generator | None = None,
+        random_state: "custom_types.SeedType" = None,
     ) -> npt.NDArray[np.floating]:
-        """Generate random samples from the log-transformed Dirichlet distribution.
+        r"""Generate random samples from the log-transformed Dirichlet distribution.
 
         :param alpha: Concentration parameters
         :type alpha: npt.NDArray[np.floating]
         :param size: Output shape. Defaults to 1.
         :type size: Union[tuple[custom_types.Integer, ...], custom_types.Integer, None]
-        :param random_state: Random state. Defaults to None.
-        :type random_state: Union[custom_types.Integer, np.random.Generator, None]
+        :param random_state: Source of randomness (see
+            :py:func:`scistanpy.utils.get_rng`). Defaults to None.
+        :type random_state: custom_types.SeedType
 
         :returns: Log-probability samples
         :rtype: npt.NDArray[np.floating]
 
-        Samples are generated by first sampling from the standard Dirichlet
-        distribution and then applying the logarithmic transformation.
+        Samples are normalized log-gamma draws. Each uses
+        :math:`G = G' U^{1/\alpha}` with :math:`G' \sim \text{Gamma}(\alpha + 1)` and
+        :math:`U \sim \text{Uniform}(0, 1)`, so small concentrations do not
+        underflow to :math:`\log 0`.
         """
-        # Sample from the Dirichlet distribution and then take the logarithm
-        return np.log(super().rvs(alpha, size=size, random_state=random_state))
+        alpha = self._broadcast_alpha(alpha, size)
+        rng = utils.get_rng(random_state)
+        log_gamma = (
+            np.log(rng.gamma(alpha + 1.0))
+            + np.log1p(-rng.random(alpha.shape)) / alpha  # 1 - U is never 0
+        )
+        return log_gamma - special.logsumexp(log_gamma, axis=-1, keepdims=True)
 
     def mean(self, alpha):
         """This is not implemented.
@@ -622,6 +643,17 @@ class TransformedScipyDist(ABC):
         """
         return self.base_dist.cdf(self.inverse_transform(x), *args, **kwargs)
 
+    def logcdf(self, x, *args, **kwargs):
+        """Compute log cumulative distribution function.
+
+        :param x: Values at which to evaluate the log CDF
+        :param args: Arguments for base distribution
+        :param kwargs: Keyword arguments for base distribution
+
+        :returns: Log cumulative probability values
+        """
+        return self.base_dist.logcdf(self.inverse_transform(x), *args, **kwargs)
+
     def ppf(self, q, *args, **kwargs):
         """Compute percent point function (inverse CDF).
 
@@ -743,7 +775,62 @@ class LogUnivariateScipyTransform(TransformedScipyDist):
         return x
 
 
-# Pre-configured distribution instances for convenient use
+class ExpGamma(LogUnivariateScipyTransform):
+    r"""Log of a gamma random variable with closed-form density and sampler.
+
+    The generic log transform evaluates the gamma density at :math:`\exp(y)` and
+    takes the log of gamma draws, both of which underflow for small shapes
+    :math:`a`. Here :math:`\log p(y) = a(y - \log s) - e^{y}/s - \log\Gamma(a)` for
+    scale :math:`s`, and draws use :math:`G = G' U^{1/a}` with
+    :math:`G' \sim \text{Gamma}(a + 1)` and :math:`U \sim \text{Uniform}(0, 1)`.
+    """
+
+    def __init__(self):
+        super().__init__(stats.gamma)
+
+    def logpdf(self, x, a, scale=1.0):  # pylint: disable=arguments-differ
+        """Log probability density."""
+        x, a, scale = np.asarray(x), np.asarray(a), np.asarray(scale)
+        return a * (x - np.log(scale)) - np.exp(x) / scale - special.gammaln(a)
+
+    def pdf(self, x, a, scale=1.0):  # pylint: disable=arguments-differ
+        """Probability density."""
+        return np.exp(self.logpdf(x, a, scale=scale))
+
+    def rvs(
+        self, a, scale=1.0, size=None, random_state=None
+    ):  # pylint: disable=arguments-differ
+        """Random draws that stay finite for small shapes."""
+        rng = utils.get_rng(random_state)
+        a, scale = np.broadcast_arrays(np.asarray(a, dtype=float), scale)
+        if size is not None:
+            a, scale = np.broadcast_to(a, size), np.broadcast_to(scale, size)
+        return (
+            np.log(rng.gamma(a + 1.0))
+            + np.log1p(-rng.random(a.shape)) / a  # 1 - U is never 0
+            + np.log(scale)
+        )
+
+
+class ExpLomax(LogUnivariateScipyTransform):
+    r"""Log of a Lomax random variable with a closed-form density.
+
+    With :math:`t = y - \log s` for scale :math:`s`,
+    :math:`\log p(y) = \log c + t - (c + 1)\log(1 + e^t)`, which stays finite where
+    :math:`\exp(y)` overflows.
+    """
+
+    def __init__(self):
+        super().__init__(stats.lomax)
+
+    def logpdf(self, x, c, scale=1.0):  # pylint: disable=arguments-differ
+        """Log probability density."""
+        t = np.asarray(x) - np.log(scale)
+        return np.log(c) + t - (np.asarray(c) + 1) * np.logaddexp(0.0, t)
+
+    def pdf(self, x, c, scale=1.0):  # pylint: disable=arguments-differ
+        """Probability density."""
+        return np.exp(self.logpdf(x, c, scale=scale))
 dirichlet = CustomDirichlet()
 """
 Instance of :py:class:`~scistanpy.model.components.custom_distributions.custom_scipy_dists.CustomDirichlet`.
@@ -756,16 +843,16 @@ expexponential = LogUnivariateScipyTransform(stats.expon)
 :py:class:`~scistanpy.model.components.custom_distributions.custom_scipy_dists.LogUnivariateScipyTransform`.
 """
 
-expgamma = LogUnivariateScipyTransform(stats.gamma)
+expgamma = ExpGamma()
 """
-``scipy.stats.gamma`` transformed to the log scale using
-:py:class:`~scistanpy.model.components.custom_distributions.custom_scipy_dists.LogUnivariateScipyTransform`.
+Instance of :py:class:`~scistanpy.model.components.custom_distributions.custom_scipy_dists.ExpGamma`.
+See that class for details.
 """
 
-explomax = LogUnivariateScipyTransform(stats.lomax)
+explomax = ExpLomax()
 """
-``scipy.stats.lomax`` transformed to the log scale using
-:py:class:`~scistanpy.model.components.custom_distributions.custom_scipy_dists.LogUnivariateScipyTransform`.
+Instance of :py:class:`~scistanpy.model.components.custom_distributions.custom_scipy_dists.ExpLomax`.
+See that class for details.
 """
 
 expdirichlet = ExpDirichlet()

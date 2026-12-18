@@ -32,6 +32,8 @@ from arviz.utils import Dask
 from scipy import stats
 from tqdm import tqdm
 
+import scistanpy
+
 if TYPE_CHECKING:
     from scistanpy import custom_types
 
@@ -178,6 +180,22 @@ def lazy_import_from(module_name: str, obj_name: str):
     return LazyObjectProxy(module_name, obj_name)
 
 
+def get_rng(seed: "custom_types.SeedType" = None) -> np.random.Generator:
+    """Get a NumPy random number generator.
+
+    :param seed: An integer seeds a new generator, a generator is returned as is,
+        and ``None`` returns the global :py:obj:`scistanpy.RNG` (set by
+        :py:func:`scistanpy.manual_seed`). Defaults to None.
+    :type seed: custom_types.SeedType
+
+    :returns: Random number generator
+    :rtype: np.random.Generator
+    """
+    if seed is None:
+        return scistanpy.RNG
+    return np.random.default_rng(seed)
+
+
 def choose_module(dist: Union[torch.Tensor, "custom_types.SampleType"]) -> ModuleType:
     """Choose the appropriate computational module based on input type.
 
@@ -200,7 +218,7 @@ def choose_module(dist: Union[torch.Tensor, "custom_types.SampleType"]) -> Modul
     """
     if isinstance(dist, torch.Tensor):
         return torch
-    elif isinstance(dist, np.ndarray):
+    elif isinstance(dist, (np.ndarray, np.generic, int, float)):
         return np
     else:
         raise TypeError(f"Unsupported type for determining module: {type(dist)}.")
@@ -239,6 +257,10 @@ def stable_sigmoid(exponent):
         """
     # Are we working with torch or numpy?
     module = choose_module(exponent)
+
+    # NumPy scalars cannot be masked, so work with (possibly 0-d) arrays
+    if module is np:
+        exponent = np.asarray(exponent)
 
     # Empty array to store the results
     sigma_exponent = module.full_like(exponent, module.nan)

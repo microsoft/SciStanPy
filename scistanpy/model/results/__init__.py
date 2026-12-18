@@ -5,7 +5,7 @@
 """Model results analysis and visualization for SciStanPy.
 
 This submodule provides comprehensive tools for analyzing and visualizing results
-from fitted SciStanPy models, supporting both maximum likelihood estimation (MLE)
+from fitted SciStanPy models, supporting both maximum a posteriori (MAP) estimation
 and Markov Chain Monte Carlo (MCMC) inference methods. It offers specialized
 classes and utilities for processing, diagnosing, and presenting model outputs
 in formats suitable for scientific analysis.
@@ -13,12 +13,12 @@ in formats suitable for scientific analysis.
 The submodule is organized around two main result types, each with related analysis
 capabilities:
 
-1. :py:class:`scistanpy.model.results.mle.MLE`, which holds results from
-   calls to :py:meth:`scistanpy.model.model.Model.mle` and provides tools for MLE-based
+1. :py:class:`scistanpy.model.results.map.MAP`, which holds results from
+   calls to :py:meth:`scistanpy.model.model.Model.map` and provides tools for MAP-based
    parameter estimation analysis.
-2. :py:class:`scistanpy.model.results.mle.MLEInferenceRes`, which holds bootstrapped
+2. :py:class:`scistanpy.model.results.map.MAPInferenceRes`, which holds bootstrapped
    samples of observed data and parameters for uncertainty quantification and inference
-   using MLE results.
+   using MAP results.
 3. :py:class:`scistanpy.model.results.hmc.SampleResults`, which holds results from
    calls to :py:meth:`scistanpy.model.model.Model.mcmc` and provides tools for MCMC-based
    sampling analysis.
@@ -37,15 +37,15 @@ allowing for further analysis using ArviZ's rich set of diagnostics and plotting
 functions.
 
 Users will not typically instantiate result classes directly. Instead, they are
-returned by model fitting methods such as :py:meth:`scistanpy.model.model.Model.mle`
+returned by model fitting methods such as :py:meth:`scistanpy.model.model.Model.map`
 and :py:meth:`scistanpy.model.model.Model.mcmc`, such as below:
 
     >>> import scistanpy as ssp
     >>>
-    >>> # MLE analysis workflow
-    >>> mle_result = model.mle(data=observed_data)
-    >>> mle_analysis = mle_result.get_inference_obj() # Bootstrap observed data
-    >>> dashboard = mle_analysis.run_ppc()  # Interactive analysis
+    >>> # MAP analysis workflow
+    >>> map_result = model.map(data=observed_data)
+    >>> map_analysis = map_result.get_inference_obj() # Bootstrap observed data
+    >>> dashboard = map_analysis.run_ppc()  # Interactive analysis
     >>>
     >>> # MCMC analysis workflow
     >>> mcmc_results = model.mcmc(data=observed_data, chains=4) # Sample from posterior
@@ -53,4 +53,4 @@ and :py:meth:`scistanpy.model.model.Model.mcmc`, such as below:
     >>> analyzer = mcmc_results.plot_variable_failure_quantile_traces()
 """
 from .hmc import SampleResults
-from .mle import MLE, MLEInferenceRes
+from .map import MAP, MAPInferenceRes

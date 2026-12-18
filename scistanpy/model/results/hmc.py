@@ -9,7 +9,7 @@ MCMC output, conducting diagnostic tests, and creating interactive visualization
 for model validation and troubleshooting.
 
 The module centers around the :py:class:`~scistanpy.model.results.hmc.SampleResults`
-class, which extends :py:class:`~scistanpy.model.results.MLEInferenceRes` to provide
+class, which extends :py:class:`~scistanpy.model.results.base_classes.InferenceRes` to provide
 HMC-specific functionality including convergence diagnostics, sample quality assessment,
 and specialized visualization tools for identifying problematic parameters and sampling
 behavior.
@@ -47,16 +47,7 @@ import os.path
 import re
 import warnings
 from glob import glob
-from typing import (
-    TYPE_CHECKING,
-    Any,
-    Callable,
-    Generator,
-    Literal,
-    Sequence,
-    Union,
-    overload,
-)
+from typing import TYPE_CHECKING, Any, Callable, Generator, Literal, Union, overload
 
 import arviz as az
 import h5netcdf
@@ -85,52 +76,6 @@ if TYPE_CHECKING:
     from scistanpy import Model, custom_types
 
 # pylint: disable=too-many-lines
-
-
-def _symmetrize_quantiles(
-    quantiles: Sequence[custom_types.Float],
-) -> list[custom_types.Float]:
-    """Symmetrize and validate quantile sequences for plotting.
-
-    This utility function takes a sequence of quantiles and creates a symmetric
-    set by adding complementary quantiles and ensuring the median is included.
-    It also validates that all quantiles are properly bounded.
-
-    :param quantiles: Sequence of quantile values between 0 and 1
-    :type quantiles: Sequence[custom_types.Float]
-
-    :returns: Symmetrized and sorted list of quantiles including median
-    :rtype: list[custom_types.Float]
-
-    :raises ValueError: If quantiles are not between 0 and 1
-    :raises AssertionError: If result doesn't have odd length or include median
-
-    The function ensures:
-    - All quantiles are between 0 and 1 (exclusive)
-    - Complementary quantiles are added (e.g., 0.1 → 0.1, 0.9)
-    - Median (0.5) is always included
-    - Result has odd length for symmetric confidence intervals
-
-    Example:
-        >>> quantiles = _symmetrize_quantiles([0.1, 0.2])
-        >>> # Returns [0.1, 0.2, 0.5, 0.8, 0.9]
-    """
-    # Get the quantiles
-    quantiles = sorted(set(quantiles) | {1 - q for q in quantiles} | {0.5})
-
-    # Check that the quantiles are between 0 and 1
-    if not all(0 < q < 1 for q in quantiles):
-        raise ValueError(
-            "Quantiles must be between 0 and 1. Please provide a valid list of "
-            "quantiles."
-        )
-
-    # Check that the quantiles are odd in number and include 0.5
-    assert len(quantiles) % 2 == 1, "Quantiles must be odd in number"
-    median_ind = len(quantiles) // 2
-    assert quantiles[median_ind] == 0.5, "Quantiles must include 0.5"
-
-    return quantiles
 
 
 class VariableAnalyzer:
@@ -622,7 +567,9 @@ class CmdStanMCMCToNetCDFConverter(SciStanPyToNetCDFConverter):
         # Run inherited method
         super()._write_attributes(netcdf_file)
 
-        # Write attributes to the file
+        # Write attributes to the file. Some are specific to NUTS and absent when,
+        # e.g., the fixed_param sampler is used.
+        config = self.results.metadata.cmdstan_config
         for attr in (
             "stan_version_major",
             "stan_version_minor",
@@ -643,7 +590,8 @@ class CmdStanMCMCToNetCDFConverter(SciStanPyToNetCDFConverter):
             "num_threads",
             "stanc_version",
         ):
-            netcdf_file.attrs[attr] = self.results.metadata.cmdstan_config[attr]
+            if attr in config:
+                netcdf_file.attrs[attr] = config[attr]
 
     def _create_netcdf_groups(
         self, netcdf_file: h5netcdf.File
@@ -692,16 +640,24 @@ class CmdStanMCMCToNetCDFConverter(SciStanPyToNetCDFConverter):
                 netcdf_file, "warmup_sample_stats"
             )
 
-        # Get the data types for the method and stan variables
+        # Get the data types for the method and stan variables. Only the method
+        # variables reported by the sampler are kept (e.g., the fixed_param sampler
+        # reports only `lp__` and `accept_stat__`).
         # pylint: disable=protected-access
+        float_type = self.__class__._NP_TYPE_MAP[self.precision]["float"]
+        int_type = self.__class__._NP_TYPE_MAP[self.precision]["int"]
         self.method_var_dtypes = {
-            "lp__": self.__class__._NP_TYPE_MAP[self.precision]["float"],
-            "accept_stat__": self.__class__._NP_TYPE_MAP[self.precision]["float"],
-            "stepsize__": self.__class__._NP_TYPE_MAP[self.precision]["float"],
-            "treedepth__": self.__class__._NP_TYPE_MAP[self.precision]["int"],
-            "n_leapfrog__": self.__class__._NP_TYPE_MAP[self.precision]["int"],
-            "divergent__": self.__class__._NP_TYPE_MAP[self.precision]["int"],
-            "energy__": self.__class__._NP_TYPE_MAP[self.precision]["float"],
+            varname: dtype
+            for varname, dtype in {
+                "lp__": float_type,
+                "accept_stat__": float_type,
+                "stepsize__": float_type,
+                "treedepth__": int_type,
+                "n_leapfrog__": int_type,
+                "divergent__": int_type,
+                "energy__": float_type,
+            }.items()
+            if varname in self.results.metadata.method_vars
         }
 
         # Create variables for each of the method variables. Build a mapping
@@ -804,7 +760,7 @@ class SampleResults(InferenceRes):
     never be instantiated directly. Instead, use the `from_disk` method to load the
     appropriate results object from disk.
 
-    This class extends MLEInferenceRes to provide specialized functionality
+    This class extends InferenceRes to provide specialized functionality
     for analyzing Hamiltonian Monte Carlo sampling results from Stan. It offers
     comprehensive diagnostic capabilities, interactive visualization tools,
     and efficient data management for large MCMC datasets.
@@ -913,7 +869,7 @@ class SampleResults(InferenceRes):
 
     def calculate_diagnostics(self) -> xr.Dataset:
         """Shortcut to running
-        :py:meth:`~scistanpy.model.results.mle.MLEInferenceRes.calculate_summaries`
+        :py:meth:`~scistanpy.model.results.base_classes.InferenceRes.calculate_summaries`
         with ``kind="diagnostics"`` and no other arguments.
 
         :returns: Dataset containing diagnostic metrics

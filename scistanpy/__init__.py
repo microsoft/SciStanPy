@@ -81,6 +81,7 @@ manual_seed()  # Set the seed for the global random number generator
 
 # Import objects that should be easily accessible from the package level
 # pylint: disable=wrong-import-position
+from scistanpy import operations
 from scistanpy.model import results
 from scistanpy.model.components import parameters
 from scistanpy.model.components.constants import Constant

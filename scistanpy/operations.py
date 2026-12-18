@@ -235,7 +235,7 @@ Computes the absolute value of the input parameter or numerical data. See also,
       abs_param = ssp.operations.abs_(param)
 
       # With numerical data
-      result = ssp.operations.abs_([-1.0, -2.0, 3.0])  # Returns [1.0, 2.0, 3.0]
+      result = ssp.operations.abs_(np.array([-1.0, -2.0, 3.0]))  # [1.0, 2.0, 3.0]
 """
 
 binary_log_exponential_growth = build_operation(
@@ -303,7 +303,7 @@ Computes the logarithm of the sigmoid function in a numerically stable way. See 
 log_sigmoid_growth = build_operation(transformed_parameters.LogSigmoidGrowth)
 """Log-sigmoid growth operation.
 
-Identical to :py:func:`~scistanpy.operations.log_sigmoid_growth`, only models the
+Identical to :py:func:`~scistanpy.operations.sigmoid_growth`, only models the
 *log* of the population size. See also,
 :py:class:`~scistanpy.model.components.transformations.transformed_parameters.LogSigmoidGrowth`.
 """
@@ -356,7 +356,7 @@ normalize_log = build_operation(transformed_parameters.NormalizeLogParameter)
         # Normalize to unit sum (over last dimension)
         weights = ssp.parameters.Normal(mu=0.0, sigma=1.0, shape=(3, 9))
         probabilities = ssp.operations.exp(
-            ssp.operations.normalize(weights)
+            ssp.operations.normalize_log(weights)
         ) # Each row sums to 1
 """
 
@@ -409,12 +409,12 @@ parametrized using initial population abundance rather than carrying capacity. S
 
    # Alternative sigmoid parametrization using initial population
    time_points = np.array([0, 5, 10])
-   carrying_capacity = ssp.parameters.LogNormal(mu=np.log(1000), sigma=0.1)
+   offset = ssp.parameters.Normal(mu=5.0, sigma=1.0)
    growth_rate = ssp.parameters.Normal(mu=0.3, sigma=0.1)
    init_pop = ssp.parameters.LogNormal(mu=np.log(10), sigma=0.2)
 
    population = ssp.operations.sigmoid_growth_init_param(
-       t=time_points, A=carrying_capacity, r=growth_rate, A0=init_pop
+       t=time_points, x0=init_pop, r=growth_rate, c=offset
    )
 """
 

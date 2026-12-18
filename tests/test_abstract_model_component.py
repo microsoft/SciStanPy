@@ -9,7 +9,14 @@ import numpy as np
 import pytest
 
 from scistanpy.model.components.constants import Constant
-from scistanpy.model.components.parameters import Beta, Dirichlet, HalfNormal, Normal
+from scistanpy.model.components.parameters import (
+    Beta,
+    Dirichlet,
+    Exponential,
+    HalfNormal,
+    Normal,
+)
+from scistanpy.model.model import Model
 
 
 # ---------------------------------------------------------------------------
@@ -99,7 +106,7 @@ class TestParentChild:
         y = Normal(mu=mu, sigma=1.0)
         child_params = mu.get_child_paramnames()
         assert y in child_params
-        assert child_params[y] == "mu"
+        assert child_params[y] == ("mu",)
 
 
 # ---------------------------------------------------------------------------
@@ -266,6 +273,90 @@ class TestSharedLeading:
         a = Normal(mu=0.0, sigma=1.0)
         b = Normal(mu=0.0, sigma=1.0, shape=(3,))
         assert a.get_shared_leading(b) == 0
+
+    @pytest.mark.parametrize(
+        "shape_a, shape_b, expected",
+        [
+            ((3, 4, 5), (3, 4, 5), 3),
+            ((3, 4, 5), (3, 4, 6), 2),
+            ((3, 4, 5), (3, 1, 5), 1),  # Singletons do not match larger dimensions
+            ((1, 4), (3, 4), 0),
+            ((3, 4), (3, 4, 5), 2),
+        ],
+    )
+    def test_counts_identical_leading_dimensions(self, shape_a, shape_b, expected):
+        a = Normal(mu=0.0, sigma=1.0, shape=shape_a)
+        b = Normal(mu=0.0, sigma=1.0, shape=shape_b)
+        assert a.get_shared_leading(b) == expected
+
+
+# ---------------------------------------------------------------------------
+# Seeded draws
+# ---------------------------------------------------------------------------
+class TestSeededDraws:
+    """Seeds make draws reproducible without making components identical."""
+
+    @staticmethod
+    def _model():
+        class M(Model):
+            def __init__(self):
+                super().__init__()
+                self.a = Normal(mu=0.0, sigma=1.0, shape=(3,))
+                self.b = Normal(mu=0.0, sigma=1.0, shape=(3,))
+                self.y = Normal(mu=self.a + self.b, sigma=1.0)
+                self.y2 = Normal(mu=self.a, sigma=1.0, shape=(3,))
+
+        return M()
+
+    def test_independent_parameters_differ(self):
+        draws = self._model().draw(5, seed=7)
+        assert not np.allclose(draws["a"], draws["b"])
+        assert not np.allclose(
+            draws["y"] - draws["a"] - draws["b"], draws["y2"] - draws["a"]
+        )
+
+    def test_draws_within_a_parameter_differ(self):
+        draws, _ = Normal(mu=0.0, sigma=1.0, shape=(2,)).draw(4, seed=3)
+        assert len(np.unique(draws)) == draws.size
+
+    def test_reproducible(self):
+        model = self._model()
+        first, second = model.draw(5, seed=11), model.draw(5, seed=11)
+        for name, value in first.items():
+            np.testing.assert_array_equal(value, second[name])
+        third = model.draw(5, seed=12)
+        assert not np.allclose(first["a"], third["a"])
+
+    def test_component_draw_accepts_generator(self):
+        rng = np.random.default_rng(0)
+        draws, _ = Normal(mu=0.0, sigma=1.0, shape=(2,)).draw(3, seed=rng)
+        assert draws.shape == (3, 2)
+
+
+# ---------------------------------------------------------------------------
+# Components used for several parameters
+# ---------------------------------------------------------------------------
+class TestRepeatedParent:
+    """The same component can fill several parameters (e.g., x * x)."""
+
+    def test_square(self):
+        x = Exponential(beta=1.0, shape=(3,))
+        square = x * x
+        assert square.parents == [x, x]
+        assert x.children == [square]
+        draws, all_draws = square.draw(4, seed=0)
+        np.testing.assert_allclose(draws, all_draws[x] ** 2)
+
+    def test_auto_name_uses_all_parameters(self):
+        class M(Model):
+            def __init__(self):
+                super().__init__()
+                self.x = Exponential(beta=1.0, shape=(3,))
+                shifted = self.x + 1.0
+                self.y = Normal(mu=shifted, sigma=shifted)
+
+        model = M()
+        assert model["y.mu.y.sigma"] is model.y.mu is model.y.sigma
 
 
 # ---------------------------------------------------------------------------

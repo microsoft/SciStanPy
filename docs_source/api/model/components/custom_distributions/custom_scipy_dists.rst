@@ -9,6 +9,7 @@ The following custom probability distributions are implemented using SciPy's dis
     - :py:obj:`~scistanpy.model.components.custom_distributions.custom_scipy_dists.dirichlet`
     - :py:obj:`~scistanpy.model.components.custom_distributions.custom_scipy_dists.expdirichlet`
     - :py:obj:`~scistanpy.model.components.custom_distributions.custom_scipy_dists.expexponential`
+    - :py:obj:`~scistanpy.model.components.custom_distributions.custom_scipy_dists.expgamma`
     - :py:obj:`~scistanpy.model.components.custom_distributions.custom_scipy_dists.explomax`
     - :py:obj:`~scistanpy.model.components.custom_distributions.custom_scipy_dists.multinomial`
     - :py:obj:`~scistanpy.model.components.custom_distributions.custom_scipy_dists.multinomial_logit`
@@ -64,6 +65,18 @@ Other distributions are implemented as transforms of existing SciPy distribution
    :undoc-members:
    :show-inheritance:
 
+The log-gamma and log-Lomax distributions override the density (and, for log-gamma,
+the sampler) with closed forms on the log scale, which stay finite where the
+generic transform under- or overflows:
+
+.. autoclass:: scistanpy.model.components.custom_distributions.custom_scipy_dists.ExpGamma
+   :members: logpdf, pdf, rvs
+   :show-inheritance:
+
+.. autoclass:: scistanpy.model.components.custom_distributions.custom_scipy_dists.ExpLomax
+   :members: logpdf, pdf
+   :show-inheritance:
+
 Distribution Instances
 ----------------------
 The above classes are used to create the following distribution instances that can be used directly in SciStanPy models:
@@ -75,6 +88,9 @@ The above classes are used to create the following distribution instances that c
    :no-value:
 
 .. autodata:: scistanpy.model.components.custom_distributions.custom_scipy_dists.expexponential
+   :no-value:
+
+.. autodata:: scistanpy.model.components.custom_distributions.custom_scipy_dists.expgamma
    :no-value:
 
 .. autodata:: scistanpy.model.components.custom_distributions.custom_scipy_dists.explomax

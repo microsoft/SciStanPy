@@ -48,8 +48,8 @@ like this:
        method to evaluate and set values for model hyperparameters.
     3. **Compilation**: Compilation to either Stan code or a PyTorch ``nn.Module``.
     4. **Sampling**: Fit a model using either Hamiltonian Monte Carlo (HMC) via Stan
-       or Maximum Likelihood Estimation (MLE) via PyTorch. Draw samples from the
-       resulting likelihood/posterior.
+       or maximum a posteriori (MAP) estimation via PyTorch. Draw samples from the
+       resulting posterior.
     5. **Analysis**: Process results using built-in diagnostic tools.
 
 Example:
@@ -67,6 +67,6 @@ Example:
     >>> model.prior_predictive()
     >>> # Run mcmc using Stan
     >>> res = model.mcmc(data = {"y": data})
-    >>> # Run maximum likelihood estimation with PyTorch
-    >>> mle = model.mle(data = {"y": data})
+    >>> # Run maximum a posteriori estimation with PyTorch
+    >>> map_result = model.map(data = {"y": data})
 """

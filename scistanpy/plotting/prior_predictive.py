@@ -226,7 +226,7 @@ class PriorPredictiveCheck:
             # Get the parameter name and the indices
             paramname, indices = _INDEX_EXTRACTOR.match(paramname).groups()
             if indices:
-                tuple(map(int, indices.split(",")))
+                indices = tuple(map(int, indices.split(",")))
             else:
                 indices = ...
 

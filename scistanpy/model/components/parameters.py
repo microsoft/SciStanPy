@@ -64,6 +64,7 @@ import torch.nn as nn
 from scipy import stats
 
 import scistanpy
+from scistanpy import utils
 from scistanpy.model.components import abstract_model_component
 from scistanpy.model.components.custom_distributions import (
     custom_scipy_dists,
@@ -304,8 +305,6 @@ class Parameter(
 
     :cvar STAN_DIST: Stan distribution name for code generation
     :type STAN_DIST: str
-    :cvar HAS_RAW_VARNAME: Whether parameter uses a raw/transformed parameterization
-    :type HAS_RAW_VARNAME: bool
     :cvar SCIPY_DIST: Corresponding SciPy distribution class
     :type SCIPY_DIST: Optional[Union[type[stats.rv_continuous], type[stats.rv_discrete]]]
     :cvar TORCH_DIST: Corresponding PyTorch distribution class
@@ -335,8 +334,9 @@ class Parameter(
     STAN_DIST: str = ""
     """Name of the distribution in Stan code (e.g. "normal", "binomial")."""
 
-    HAS_RAW_VARNAME: bool = False
-    """Whether the parameter intrinsically uses a raw/transformed parameterization."""
+    IS_MULTIVARIATE: bool = False
+    """Whether the distribution is defined jointly over the last dimension (e.g.,
+    Dirichlet), so that its Stan random number generator returns a whole vector."""
 
     CDF: type[cdfs.CDF]
     """
@@ -373,6 +373,13 @@ class Parameter(
     CUSTOM_LSF_STANFILE: str = ""
     """
     Same purpose as ``CUSTOM_LCDF_STANFILE``, but for log survival functions.
+    """
+
+    CDF_FUNCTION_BASE: str = ""
+    """
+    Base name of the Stan wrapper functions generated for CDF-like transformations
+    (e.g., ``normal`` gives ``normal_lcdf_custom``). Defaults to ``STAN_DIST`` when
+    empty. Must be unique among distributions whose CDF-like functions differ.
     """
 
     SCIPY_DIST: type[stats.rv_continuous] | type[stats.rv_discrete] | None = None
@@ -445,7 +452,7 @@ class Parameter(
     def init_pytorch(
         self,
         init_val: Optional[Union[npt.NDArray, torch.Tensor]] = None,
-        seed: Optional[custom_types.Integer] = None,
+        seed: "custom_types.SeedType" = None,
     ) -> None:
         """Initialize PyTorch parameter on *unconstrained* space for gradient-based
         optimization.
@@ -453,8 +460,9 @@ class Parameter(
         :param init_val: Initial parameter values on *unconstrained* space. Uniform
             between -1 and 1 if None. Defaults to None.
         :type init_val: Optional[Union[npt.NDArray, torch.Tensor]]
-        :param seed: Random seed for initialization. Defaults to None.
-        :type seed: Optional[custom_types.Integer]
+        :param seed: Source of randomness for initialization (see
+            :py:func:`scistanpy.utils.get_rng`). Defaults to None.
+        :type seed: custom_types.SeedType
 
         :raises ValueError: If called on observable parameters
         :raises ValueError: If ``init_val`` shape doesn't match parameter shape
@@ -481,7 +489,7 @@ class Parameter(
         # of -1 to 1.
         if init_val is None:
             init_val = np.squeeze(
-                self.get_rng(seed=seed).uniform(
+                utils.get_rng(seed).uniform(
                     low=-1.0, high=1.0, size=(1,) + self.shape
                 ),
                 axis=0,
@@ -505,14 +513,14 @@ class Parameter(
     def _draw(
         self,
         level_draws: dict[str, Union[npt.NDArray, "custom_types.Float"]],
-        seed: Optional[custom_types.Integer],
+        seed: np.random.Generator,
     ) -> Union[npt.NDArray, "custom_types.Float", "custom_types.Integer"]:
         """Draw samples from the parameter's distribution using SciPy backend.
 
         :param level_draws: Parameter values from parent components
         :type level_draws: dict[str, Union[npt.NDArray, custom_types.Float]]
-        :param seed: Random seed for reproducible sampling
-        :type seed: Optional[custom_types.Integer]
+        :param seed: Random generator shared by the whole draw
+        :type seed: np.random.Generator
 
         :returns: Sampled values from the distribution
         :rtype: Union[npt.NDArray, custom_types.Float, custom_types.Integer]
@@ -597,9 +605,27 @@ class Parameter(
         This method creates Stan code for the generated quantities block,
         enabling posterior predictive sampling.
         """
+        right_side = self.get_right_side(index_opts, dist_suffix="rng")
+
+        # Stan rng functions only return containers when an argument is a container,
+        # so loop explicitly over the last dimension if no parent provides it
+        if (
+            not self.IS_MULTIVARIATE
+            and self.ndim > 0
+            and self.shape[-1] > 1
+            and all(parent.ndim == 0 or parent.shape[-1] == 1 for parent in self.parents)
+        ):
+            loop_index = index_opts[self.ndim - 1]
+            left_side = self.get_indexed_varname(
+                index_opts, end_dim=None, _name_override=self.generated_varname
+            )
+            return (
+                f"for ({loop_index} in 1:{self.shape[-1]}) {left_side} = {right_side}"
+            )
+
         return (
             self.get_indexed_varname(index_opts, _name_override=self.generated_varname)
-            + f" = {self.get_right_side(index_opts, dist_suffix='rng')}"
+            + f" = {right_side}"
         )
 
     def get_torch_logprob(
@@ -634,26 +660,6 @@ class Parameter(
             observed if self.observable else self.torch_parametrization
         ).sum()
 
-    def get_rng(
-        self, seed: Optional[custom_types.Integer] = None
-    ) -> np.random.Generator:
-        """Get random number generator for sampling operations.
-
-        :param seed: Optional seed for reproducible generation. Defaults to None.
-        :type seed: Optional[custom_types.Integer]
-
-        :returns: NumPy random number generator
-        :rtype: np.random.Generator
-
-        Returns the global :py:obj:`scistanpy.RNG` if no seed is provided, otherwise
-        creates a new generator with the specified seed.
-        """
-        # Return the global random number generator if no seed is provided. Otherwise,
-        # return a new random number generator with the provided seed.
-        if seed is None:
-            return scistanpy.RNG
-        return np.random.default_rng(seed)
-
     def write_dist_args(self, **to_format: str) -> str:
         """Format distribution arguments for Stan code generation.
 
@@ -673,6 +679,28 @@ class Parameter(
             'mean, stddev'
         """
         return ", ".join(to_format[name] for name in self.STAN_TO_SCIPY_NAMES)
+
+    @classmethod
+    def get_stan_cdf_call(cls, suffix: str, x: str, **params: str) -> str:
+        """Stan expression for one element of a CDF-like function.
+
+        :param suffix: Stan suffix of the function (``cdf``, ``ccdf``, ``lcdf``,
+            or ``lccdf``)
+        :type suffix: str
+        :param x: Stan expression for the (scalar) evaluation point
+        :type x: str
+        :param params: Stan expressions for the (scalar) distribution parameters
+        :type params: str
+
+        :returns: Stan expression evaluating the function
+        :rtype: str
+
+        The default calls the Stan function of the same name as the distribution.
+        Distributions whose Stan signature differs from their SciStanPy parameters
+        override this method.
+        """
+        args = ", ".join(params[name] for name in cls.STAN_TO_SCIPY_NAMES)
+        return f"{cls.STAN_DIST}_{suffix}({x} | {args})"
 
     def get_right_side(  # pylint: disable=arguments-differ
         self,
@@ -723,45 +751,53 @@ class Parameter(
 
         return code
 
-    def get_transformed_data_declaration(self) -> str:
-        """Generate the ``transformed data`` block of Stan code.
-
-        :returns: Stan code for transformed data declarations (empty by default)
-        :rtype: str
-
-        Most parameters don't require transformed data declarations. This method
-        can be overridden by subclasses that need to declare transformed data variables.
-        """
-        # None by default
-        return ""
-
-    def get_generated_quantity_declaration(self, force_basetype: bool = True) -> str:
+    def get_generated_quantity_declaration(self) -> str:
         """Generate Stan variable declaration for generated quantities.
-
-        :param force_basetype: Whether to force base type declaration. For example,
-            if ``True`` and the parameter is defined as a multidimensional float,
-            the returned stan dtype will not be ``array[...Ndim - 1...] vector``,
-            but ``array[...NDim...] float``. Defaults to ``True``, as this is the
-            format expected by generated quantities blocks.
-        :type force_basetype: bool
 
         :returns: Stan variable declaration for posterior predictive sampling
         :rtype: str
 
-        Creates appropriate variable declarations for the generated quantities
-        block, enabling posterior predictive sampling with correct variable
-        types and constraints.
+        The declaration matches the type returned by the Stan random number
+        generator. Univariate generators return reals or integers, so a float
+        parameter of shape ``(..., K)`` is declared as ``array[..., K] real``.
+        Multivariate generators (e.g., ``dirichlet_rng``) return a vector over
+        the last dimension, so it is declared as ``array[...] vector[K]``.
         """
         return self.declare_stan_variable(
-            self.generated_varname, force_basetype=force_basetype
+            self.generated_varname, force_basetype=not self.IS_MULTIVARIATE
         )
+
+    def _squeeze_for_stan(self, value: npt.NDArray) -> npt.NDArray:
+        """Drop the dimensions that are singletons in this parameter's shape, as
+        is done in Stan declarations."""
+        return np.squeeze(
+            value, axis=tuple(i for i, dimsize in enumerate(self.shape) if dimsize == 1)
+        )
+
+    def get_stan_inits(
+        self,
+        value: npt.NDArray,
+        parent_values: dict[str, npt.NDArray],  # pylint: disable=unused-argument
+    ) -> dict[str, npt.NDArray]:
+        """Initial values for the Stan variables that define this parameter.
+
+        :param value: Value of this parameter (with its SciStanPy shape)
+        :type value: npt.NDArray
+        :param parent_values: Values of the parents of this parameter, keyed by
+            parameter name
+        :type parent_values: dict[str, npt.NDArray]
+
+        :returns: Mapping from Stan variable names to initial values
+        :rtype: dict[str, npt.NDArray]
+        """
+        return {self.stan_model_varname: self._squeeze_for_stan(np.asarray(value))}
 
     def get_raw_stan_parameter_declaration(self, force_basetype: bool = False) -> str:
         """Generate Stan parameter declaration for raw (untransformed) variables.
 
-        :param force_basetype: Whether to force base type declaration. See
-            ``get_generated_quantity_declaration`` for more information. Defaults
-            to ``False``.
+        :param force_basetype: Whether to declare the variable as an array of the
+            base type (e.g., ``array[..., K] real``) rather than an array of vectors
+            over the last dimension (``array[...] vector[K]``). Defaults to ``False``.
         :type force_basetype: bool
 
         :returns: Stan parameter declaration for raw variables
@@ -773,7 +809,7 @@ class Parameter(
         return Stan code that converts this raw parameter to the desired parameter.
         For parameters that do not use a raw variable, this returns an empty string.
         """
-        if self.HAS_RAW_VARNAME:
+        if self.has_raw_varname:
             return self.declare_stan_variable(
                 self.raw_varname, force_basetype=force_basetype
             )
@@ -1027,6 +1063,21 @@ class Parameter(
         )
 
     @property
+    def has_raw_varname(self) -> bool:
+        """Whether this parameter is defined in Stan through a raw (unconstrained or
+        standardized) variable.
+
+        :returns: ``True`` if Stan's ``parameters`` block holds a raw variable
+            for this parameter. ``False`` by default.
+        :rtype: bool
+
+        This depends on the parameter's role in the model (e.g., observed variables
+        are data and have no raw variable), so it is evaluated when accessed rather
+        than fixed when the parameter is created.
+        """
+        return False
+
+    @property
     def raw_varname(self) -> str:
         """Get raw variable name for reparameterized parameters.
 
@@ -1038,7 +1089,7 @@ class Parameter(
         parameterization) that require separate raw variables in Stan code. This
         property returns the appropriate raw variable name when needed.
         """
-        return f"{self.stan_model_varname}_raw" if self.HAS_RAW_VARNAME else ""
+        return f"{self.stan_model_varname}_raw" if self.has_raw_varname else ""
 
 
 class ContinuousDistribution(Parameter, transformed_parameters.TransformableParameter):
@@ -1255,7 +1306,20 @@ class Normal(ContinuousDistribution):
         """
         return self._noncentered and not self.is_hyperparameter and not self.observable
 
-    HAS_RAW_VARNAME = is_noncentered
+    @property
+    def has_raw_varname(self) -> bool:
+        """Non-centered parameters are defined through a standardized raw variable."""
+        return self.is_noncentered
+
+    def get_stan_inits(
+        self, value: npt.NDArray, parent_values: dict[str, npt.NDArray]
+    ) -> dict[str, npt.NDArray]:
+        """Non-centered parameters are initialized through their standardized raw
+        variable, ``(value - mu) / sigma``."""
+        if not self.is_noncentered:
+            return super().get_stan_inits(value, parent_values)
+        raw = (np.asarray(value) - parent_values["mu"]) / parent_values["sigma"]
+        return {self.raw_varname: self._squeeze_for_stan(np.broadcast_to(raw, self.shape))}
 
 
 class HalfNormal(ContinuousDistribution):
@@ -1291,6 +1355,7 @@ class HalfNormal(ContinuousDistribution):
 
     LOWER_BOUND: custom_types.Float = 0.0
     STAN_DIST = "normal"
+    CDF_FUNCTION_BASE = "halfnormal"
     SCIPY_DIST = stats.halfnorm
     TORCH_DIST = dist.half_normal.HalfNormal
     STAN_TO_SCIPY_NAMES = {"sigma": "scale"}
@@ -1306,6 +1371,37 @@ class HalfNormal(ContinuousDistribution):
         :rtype: str
         """
         return f"0, {sigma}"
+
+    def get_right_side(
+        self,
+        index_opts: tuple[str, ...] | None,
+        start_dims: dict[str, custom_types.Integer] | None = None,
+        end_dims: dict[str, custom_types.Integer] | None = None,
+        offset_adjustment: int = 0,
+        dist_suffix: str = "",
+    ) -> str:
+        """Generate the distribution call. Random draws are folded onto the
+        positive half-line, as Stan's ``normal_rng`` is not truncated."""
+        right_side = super().get_right_side(
+            index_opts,
+            start_dims=start_dims,
+            end_dims=end_dims,
+            offset_adjustment=offset_adjustment,
+            dist_suffix=dist_suffix,
+        )
+        return f"abs({right_side})" if dist_suffix == "rng" else right_side
+
+    @classmethod
+    def get_stan_cdf_call(  # pylint: disable=arguments-differ
+        cls, suffix: str, x: str, sigma: str
+    ) -> str:
+        """The half-normal CDF is erf(x / (sigma * sqrt(2)))."""
+        z = f"{x} / ({sigma} * sqrt2())"
+        return {
+            "cdf": f"erf({z})",
+            "lcdf": f"log(erf({z}))",
+            "lccdf": f"log2() + normal_lccdf({x} | 0, {sigma})",
+        }[suffix]
 
 
 class UnitNormal(Normal):
@@ -1337,12 +1433,18 @@ class UnitNormal(Normal):
     """
 
     STAN_DIST = "std_normal"
+    CDF_FUNCTION_BASE = "normal"
 
     def __init__(self, **kwargs):
         super().__init__(mu=0.0, sigma=1.0, noncentered=False, **kwargs)
 
         # Sigma is not togglable
         self.sigma.is_togglable = False
+
+    @classmethod
+    def get_stan_cdf_call(cls, suffix: str, x: str, **params: str) -> str:
+        """Uses the normal distribution functions with mu = 0 and sigma = 1."""
+        return Normal.get_stan_cdf_call(suffix, x, **params)
 
     def write_dist_args(  # pylint: disable=arguments-differ, unused-argument
         self, mu: str, sigma: str
@@ -1559,6 +1661,13 @@ class ExpGamma(Gamma):
         """
         return super().get_supporting_functions() + ["#include expgamma.stanfunctions"]
 
+    @classmethod
+    def get_stan_cdf_call(  # pylint: disable=arguments-differ
+        cls, suffix: str, x: str, alpha: str, beta: str
+    ) -> str:
+        """Evaluates the gamma function at exp(x)."""
+        return f"gamma_{suffix}(exp({x}) | {alpha}, {beta})"
+
 
 class InverseGamma(ContinuousDistribution):
     r"""Inverse gamma distribution parameter.
@@ -1700,6 +1809,13 @@ class ExpExponential(Exponential):
             "#include expexponential.stanfunctions"
         ]
 
+    @classmethod
+    def get_stan_cdf_call(  # pylint: disable=arguments-differ
+        cls, suffix: str, x: str, beta: str
+    ) -> str:
+        """Evaluates the exponential function at exp(x)."""
+        return f"exponential_{suffix}(exp({x}) | {beta})"
+
 
 class Lomax(ContinuousDistribution):
     r"""Lomax distribution (Pareto Type II with location=0).
@@ -1768,6 +1884,13 @@ class Lomax(ContinuousDistribution):
         """
         return f"0.0, {lambda_}, {alpha}"
 
+    @classmethod
+    def get_stan_cdf_call(  # pylint: disable=arguments-differ
+        cls, suffix: str, x: str, lambda_: str, alpha: str
+    ) -> str:
+        """Pareto type II functions with location 0."""
+        return f"pareto_type_2_{suffix}({x} | 0.0, {lambda_}, {alpha})"
+
 
 class ExpLomax(ContinuousDistribution):
     r"""Exp-Lomax distribution (log of Lomax random variable).
@@ -1816,6 +1939,13 @@ class ExpLomax(ContinuousDistribution):
         # We need to extend the set of supporting functions to include the custom
         # Stan functions for the Exp-Lomax distribution
         return super().get_supporting_functions() + ["#include explomax.stanfunctions"]
+
+    @classmethod
+    def get_stan_cdf_call(  # pylint: disable=arguments-differ
+        cls, suffix: str, x: str, lambda_: str, alpha: str
+    ) -> str:
+        """Evaluates the Lomax (Pareto type II) function at exp(x)."""
+        return f"pareto_type_2_{suffix}(exp({x}) | 0.0, {lambda_}, {alpha})"
 
 
 class Dirichlet(ContinuousDistribution):
@@ -1875,12 +2005,20 @@ class Dirichlet(ContinuousDistribution):
 
     BASE_STAN_DTYPE = "simplex"
     IS_SIMPLEX = True
+    IS_MULTIVARIATE = True
     STAN_DIST = "dirichlet"
     POSITIVE_PARAMS = {"alpha"}
     SCIPY_DIST = custom_scipy_dists.dirichlet
     TORCH_DIST = dist.dirichlet.Dirichlet
     STAN_TO_SCIPY_NAMES = {"alpha": "alpha"}
     STAN_TO_TORCH_NAMES = {"alpha": "concentration"}
+
+    @classmethod
+    def get_stan_cdf_call(cls, suffix: str, x: str, **params: str) -> str:
+        """CDF-like functions are not defined for multivariate distributions."""
+        raise NotImplementedError(
+            f"CDF-like functions are not available for {cls.__name__} in Stan."
+        )
 
     def __init__(
         self,
@@ -1922,6 +2060,19 @@ class Dirichlet(ContinuousDistribution):
         # Set `enforce_uniformity` appropriately
         self.alpha.enforce_uniformity = enforce_uniformity  # pylint: disable=no-member
 
+    def write_dist_args(self, alpha: str) -> str:  # pylint: disable=arguments-differ
+        """Format the concentration for Stan, which requires a vector.
+
+        :param alpha: Formatted alpha parameter string
+        :type alpha: str
+
+        :returns: The concentration, replicated to a vector if it is a scalar
+        :rtype: str
+        """
+        if self.alpha.ndim == 0 or self.alpha.shape[-1] == 1:  # pylint: disable=no-member
+            return f"rep_vector({alpha}, {self.shape[-1]})"
+        return alpha
+
 
 class ExpDirichlet(Dirichlet):
     r"""Exp-Dirichlet distribution (log of Dirichlet random variable).
@@ -1940,7 +2091,7 @@ class ExpDirichlet(Dirichlet):
             \begin{align*}
             \text{If } X &\sim \text{Dirichlet}(\alpha), \text{then } \\ \\
             Y &= \log(X) \sim \text{ExpDirichlet}(\alpha), \text{where } \\ \\
-            P(y | \alpha) &= \frac{\sqrt{K}}{\exp{(y_K)}}\frac{\Gamma(\sum_{i=1}^K \alpha_i)}{\prod_{i=1}^K
+            P(y_{1:K-1} | \alpha) &= \frac{1}{\exp{(y_K)}}\frac{\Gamma(\sum_{i=1}^K \alpha_i)}{\prod_{i=1}^K
             \Gamma(\alpha_i)} \prod_{i=1}^K \exp(y_i \alpha_i) \text{ for }
             y_i \in (-\infty, \infty),
             \sum_{i=1}^K \exp(y_i) = 1 \\
@@ -1974,6 +2125,21 @@ class ExpDirichlet(Dirichlet):
         hyperparameter and switches to the unnormalized version of the distribution
         in such cases. If :math:`\alpha` is not constant, the normalized version
         is used.
+
+    .. note::
+        Only :math:`K-1` components of :math:`y` are free, because they must satisfy
+        :math:`\sum_i \exp(y_i) = 1`. The density above treats the last component
+        as the dependent one. The change of variables from the Dirichlet has only
+        :math:`K-1` Jacobian terms, so the dependent component enters with
+        coefficient :math:`\alpha_K - 1` rather than :math:`\alpha_K`. HMC is
+        unaffected: Stan samples in isometric log-ratio coordinates, whose Jacobian
+        cancels the :math:`-y_K` term. :py:meth:`Model.map
+        <scistanpy.model.model.Model.map>` adds no Jacobian, so its estimate
+        depends on which component is dependent and thus on the order of the
+        categories. If :math:`\alpha_K \le 1` and nothing downstream penalizes
+        :math:`y_K \to -\infty` (e.g., no counts of the last category in a
+        downstream multinomial), the MAP objective has no maximum. See the
+        supplementary information of the SciStanPy manuscript for derivations.
     """
 
     BASE_STAN_DTYPE = "real"
@@ -1982,11 +2148,93 @@ class ExpDirichlet(Dirichlet):
     LOWER_BOUND = None
     UPPER_BOUND = 0.0
     STAN_DIST = "expdirichlet"
-    HAS_RAW_VARNAME = True
     SCIPY_DIST = custom_scipy_dists.expdirichlet
     TORCH_DIST = custom_torch_dists.ExpDirichlet
     STAN_TO_SCIPY_NAMES = {"alpha": "alpha"}
     STAN_TO_TORCH_NAMES = {"alpha": "concentration"}
+
+    @property
+    def has_raw_varname(self) -> bool:
+        """Latent Exp-Dirichlet variables are defined from a raw unconstrained
+        variable. Observed ones are data."""
+        return not self.observable
+
+    def get_stan_inits(
+        self, value: npt.NDArray, parent_values: dict[str, npt.NDArray]
+    ) -> dict[str, npt.NDArray]:
+        r"""Latent Exp-Dirichlet variables are initialized through their raw
+        variable, which is obtained by inverting the isometric log-ratio transform
+        used in Stan (``inv_ilr_log_simplex_constrain_jacobian``).
+
+        **Proof of inversion.** For :math:`K` categories, the Stan transform maps
+        :math:`y \in \mathbb{R}^{K-1}` to
+
+        .. math::
+            \log x = z - \operatorname{logsumexp}(z)\,\mathbf{1}, \qquad
+            z_i = \sum_{j=i}^{K-1} w_j - (i-1)\,w_{i-1}, \qquad
+            w_j = \frac{y_j}{\sqrt{j(j+1)}}.
+
+        This gives :math:`z = Vy`, where column :math:`j` of :math:`V` is
+
+        .. math::
+            V_{ij} = \begin{cases}
+                1/\sqrt{j(j+1)} & i \le j \\
+                -j/\sqrt{j(j+1)} & i = j + 1 \\
+                0 & i > j + 1
+            \end{cases}
+
+        This matrix is ``basis`` below. Each column of :math:`V` sums to zero
+        (:math:`j/\sqrt{j(j+1)} - j/\sqrt{j(j+1)} = 0`) and has squared norm
+        :math:`(j + j^2)/(j(j+1)) = 1`. For :math:`j < k`, column :math:`k` is
+        constant on rows :math:`1, \dots, k`, which hold every nonzero entry of
+        column :math:`j`. Their dot product is therefore a multiple of the sum of
+        column :math:`j`, which is zero. So :math:`V^\top V = I_{K-1}` and
+        :math:`V^\top \mathbf{1} = 0`. The :math:`K-1` orthonormal columns span
+        the :math:`(K-1)`-dimensional complement of :math:`\mathbf{1}`, so
+        :math:`VV^\top` is the centering projection
+        :math:`I_K - \tfrac{1}{K}\mathbf{1}\mathbf{1}^\top`.
+
+        Let :math:`v` be a log-simplex value (:math:`\operatorname{logsumexp}(v)
+        = 0`) with mean :math:`\bar{v}`, and set
+        :math:`y = V^\top (v - \bar{v}\mathbf{1})`. ``value @ basis`` computes
+        this, applying :math:`V^\top` along the last dimension. Then:
+
+        .. math::
+            \begin{align*}
+            z &= VV^\top (v - \bar{v}\mathbf{1}) = v - \bar{v}\mathbf{1}, \\
+            \operatorname{logsumexp}(z) &= \operatorname{logsumexp}(v) - \bar{v}
+                = -\bar{v}, \\
+            \log x &= v - \bar{v}\mathbf{1} + \bar{v}\mathbf{1} = v.
+            \end{align*}
+
+        So the transform maps :math:`y` back to :math:`v`. Applying
+        :math:`V^\top` to the output :math:`Vy - r\mathbf{1}` of the transform
+        returns :math:`y`, so no other raw value maps to :math:`v`. Centering
+        :math:`v` does not change :math:`y`, because :math:`V^\top \mathbf{1} = 0`,
+        but it reduces round-off.
+        """
+        if not self.has_raw_varname:
+            return super().get_stan_inits(value, parent_values)
+
+        # Basis whose columns map the raw variable onto the centered log-simplex
+        n_categories = self.shape[-1]
+        basis = np.zeros((n_categories, n_categories - 1))
+        for col in range(n_categories - 1):
+            norm = np.sqrt((col + 1) * (col + 2))
+            basis[: col + 1, col] = 1 / norm
+            basis[col + 1, col] = -(col + 1) / norm
+
+        # The raw variable is the projection of the centered log-simplex
+        value = np.asarray(value)
+        raw = (value - value.mean(axis=-1, keepdims=True)) @ basis
+
+        # Drop leading singleton dimensions. The last dimension is always a vector.
+        return {
+            self.raw_varname: np.squeeze(
+                raw,
+                axis=tuple(i for i, dimsize in enumerate(self.shape[:-1]) if dimsize == 1),
+            )
+        }
 
     def get_supporting_functions(self) -> list[str]:
         """Return list of required Stan function includes.
@@ -2014,8 +2262,12 @@ class ExpDirichlet(Dirichlet):
 
         Applies the inverse ILR (isometric log-ratio) transformation to
         convert from unconstrained K-1 dimensional space to log-simplex
-        while automatically handling the Jacobian adjustment.
+        while automatically handling the Jacobian adjustment. Observed
+        Exp-Dirichlet variables are data and need no transformation.
         """
+        if not self.has_raw_varname:
+            return ""
+
         # We constrain and adjust the Jacobian for the transformation
         raw_varname = self.get_indexed_varname(
             index_opts, _name_override=self.raw_varname
@@ -2192,9 +2444,14 @@ class _MultinomialBase(DiscreteDistribution):
     distribution calls since it's implicit in the multinomial definition.
     """
 
-    STAN_TO_NP_TRANSFORMS = {
-        "N": functools.partial(np.squeeze, axis=-1)
-    }  # Squeeze the N parameter to match the numpy distribution's expected shape
+    IS_MULTIVARIATE = True
+
+    @classmethod
+    def get_stan_cdf_call(cls, suffix: str, x: str, **params: str) -> str:
+        """CDF-like functions are not defined for multivariate distributions."""
+        raise NotImplementedError(
+            f"CDF-like functions are not available for {cls.__name__} in Stan."
+        )
 
     def get_target_incrementation(self, index_opts: tuple[str, ...]) -> str:
         """Generate target increment with N parameter removed.
@@ -2391,11 +2648,11 @@ class MultinomialLogTheta(_MultinomialBase):
         an observable.
         """
         # If this is not a multinomial coefficient, then we have to remove that
-        # coefficient from the children.
+        # coefficient from the children (if it has not been removed already).
         if not isinstance(child, transformed_data.LogMultinomialCoefficient):
-            assert len(self._children) == 1
-            del self._children[0]
-            self._coefficient = None
+            if self._coefficient is not None:
+                self._children.remove(self._coefficient)
+                self._coefficient = None
 
         # Otherwise, the list of children must be empty, as the coefficient will
         # be the first child added.

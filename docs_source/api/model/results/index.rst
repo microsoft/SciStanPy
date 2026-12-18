@@ -9,5 +9,5 @@ This module is further broken down into the following submodules, each holding r
    :maxdepth: 1
 
    base_classes
-   mle
+   map
    hmc

@@ -24,6 +24,7 @@ instance or (2) use this module implicitly when fitting a SciStanPy model via th
 from __future__ import annotations
 
 import functools
+import inspect
 import json
 import os.path
 import warnings
@@ -70,6 +71,19 @@ if TYPE_CHECKING:
 
 # Function for combining a list of Stan code lines
 DEFAULT_INDENTATION = 4
+
+# Identifiers rejected by stanc 2.36 as variable names. Names containing a double
+# underscore are reserved as well but are already rejected by `Model`.
+STAN_RESERVED_WORDS = frozenset("""
+    for in while repeat until if then else true false target functions model data
+    parameters quantities transformed generated lower upper offset multiplier
+    print reject fatal_error return break continue profile array tuple int real
+    complex vector row_vector matrix complex_vector complex_row_vector
+    complex_matrix ordered positive_ordered simplex unit_vector sum_to_zero_vector
+    cholesky_factor_corr cholesky_factor_cov corr_matrix cov_matrix
+    column_stochastic_matrix row_stochastic_matrix void auto struct typedef export
+    extern static var
+    """.split())
 
 # Parameter and return types for decorated functions
 P = ParamSpec("P")
@@ -875,6 +889,15 @@ class StanProgram(StanCodeBase):
         # Note the model
         self.model = model
 
+        # Report all names that Stan would reject at once
+        if reserved := sorted(
+            STAN_RESERVED_WORDS.intersection(model.named_model_components_dict)
+        ):
+            raise ValueError(
+                "The following model variable names are reserved words in Stan and "
+                f"must be renamed to build a Stan program: {', '.join(reserved)}"
+            )
+
         # Build the map from model node to depth in the tree of nodes
         self.node_to_depth: dict[
             abstract_model_component.AbstractModelComponent, int
@@ -1017,9 +1040,6 @@ class StanProgram(StanCodeBase):
             )
         )
 
-        # The first component in the order of operations must be at definition depth 0
-        assert order_of_operations[0].assign_depth == 0
-
         # Set up for compilation. We define the `target_loop`, which is the loop
         # to which components will be actively added. We also defined the `previous_component`,
         # which is the component one operation back.
@@ -1027,39 +1047,49 @@ class StanProgram(StanCodeBase):
         previous_component = None  # Item one operation back
         for component in order_of_operations:
 
-            # If the current or previous component is defined a depth 0, then the
-            # program is the target loop. We will need to add as many for-loops
-            # as we have levels of indentation in the current component.
+            # If there is no previous component or the current or previous component
+            # is defined at depth 0, then the program is the target loop. We will
+            # need to add as many for-loops as we have levels of indentation in the
+            # current component.
             if (
-                component.assign_depth == 0
+                previous_component is None
+                or component.assign_depth == 0
                 or previous_component.assign_depth == 0
                 or component.FORCE_LOOP_RESET
             ):
                 target_loop = self
                 n_loops = component.assign_depth
 
-            # In any other case, we need to determine which dimensions of the current
-            # component are compatible with the previous component and find the
-            # appropriate parent loop.
+            # In any other case, we need to determine which loops of the previous
+            # component can be reused by the current component.
             else:
 
-                # We need to determine the extent to which the shapes of the current
-                # and previous components are compatible. This is the number of
-                # shared leading dimensions between the two components' shapes.
-                compat_level = previous_component.get_shared_leading(component)
-                assert compat_level >= 0
+                # Loops can only be shared over leading dimensions that have identical
+                # sizes in both components. A singleton dimension is not compatible
+                # with a larger one here: the singleton component's statement would
+                # be repeated on every iteration (e.g., counting a prior repeatedly).
+                # Components must also have the same number of dimensions. Otherwise,
+                # left-aligned loop dimensions do not correspond to the right-aligned
+                # (broadcast) dimensions used for indexing, and a component could
+                # read elements of a loop-mate that are not computed yet. Finally,
+                # we cannot share more loops than the current component needs.
+                compat_level = (
+                    min(
+                        previous_component.get_shared_leading(component),
+                        component.assign_depth,
+                    )
+                    if previous_component.ndim == component.ndim
+                    else 0
+                )
 
                 # Get the parent loop of the current component that is compatible
-                # with the the current component. Note that we also update our referenced
-                # loop in this step. Note that the target loop must be a for-loop
-                # at this point as the previous `if` block handles all cases where
-                # the target loop is the program.
+                # with the the current component. Note that the target loop must be
+                # a for-loop at this point as the previous `if` block handles all
+                # cases where the target loop is the program.
                 assert isinstance(target_loop, StanForLoop)
                 target_loop = target_loop.get_parent_loop(compat_level)
 
-                # How many for-loops do we need to add? The definition depth of
-                # the current component must be greater than or equal to the depth
-                # of the current loop
+                # How many for-loops do we need to add?
                 n_loops = component.assign_depth - target_loop.depth
                 assert n_loops >= 0
 
@@ -1246,7 +1276,7 @@ class StanProgram(StanCodeBase):
 
             # If the component is defined in raw form, we declare the raw variable.
             # The true variable will be defined in the transformed parameters block.
-            if component.HAS_RAW_VARNAME:
+            if component.has_raw_varname:
                 declarations.append(component.get_raw_stan_parameter_declaration())
 
             # Otherwise, add regular declarations for parameters.
@@ -1295,7 +1325,7 @@ class StanProgram(StanCodeBase):
             )
             or (
                 isinstance(component, scistanpy.parameters.Parameter)
-                and component.HAS_RAW_VARNAME
+                and component.has_raw_varname
             )
         ]
 
@@ -1441,9 +1471,9 @@ def _update_cmdstanpy_func(func: Callable[P, R], warn: bool = False) -> Callable
         kwargs.update(dict(zip(func.__code__.co_varnames[1:], args[1:])))
 
         # If a seed is not provided, use the global random number generator to get
-        # one
-        if kwargs.get("seed") is None:
-            kwargs["seed"] = scistanpy.RNG.integers(0, 2**32 - 1)
+        # one. Not all CmdStanPy methods take a seed (e.g., `log_prob`).
+        if "seed" in inspect.signature(func).parameters and kwargs.get("seed") is None:
+            kwargs["seed"] = int(scistanpy.RNG.integers(0, 2**32 - 1))
 
         # `data` must be a key in the kwargs
         if "data" not in kwargs:
@@ -1461,7 +1491,7 @@ def _update_cmdstanpy_func(func: Callable[P, R], warn: bool = False) -> Callable
         with open(json_path, "w", encoding="utf-8") as f:
             json.dump(
                 {
-                    k: (v.tolist() if isinstance(v, np.ndarray) else v)
+                    k: (v.tolist() if isinstance(v, (np.ndarray, np.generic)) else v)
                     for k, v in kwargs["data"].items()
                 },
                 f,
@@ -1527,14 +1557,16 @@ class StanModel(CmdStanModel):
         user_header: Optional[str] = DEFAULT_USER_HEADER,
         model_name: str = DEFAULT_MODEL_NAME,
     ):
-        # Set default options
-        self._stanc_options = stanc_options or DEFAULT_STANC_OPTIONS
-        cpp_options = cpp_options or DEFAULT_CPP_OPTIONS
+        # Set default options. Copies are made so that neither the defaults nor
+        # the caller's dictionaries are modified.
+        self._stanc_options = dict(stanc_options or DEFAULT_STANC_OPTIONS)
+        cpp_options = dict(cpp_options or DEFAULT_CPP_OPTIONS)
 
         # Add the "include_paths" kwarg
-        self._stanc_options["include-paths"] = (
-            self._stanc_options.get("include-paths", []) + stan.STAN_INCLUDE_PATHS
-        )
+        include_paths = list(self._stanc_options.get("include-paths", []))
+        self._stanc_options["include-paths"] = include_paths + [
+            path for path in stan.STAN_INCLUDE_PATHS if path not in include_paths
+        ]
 
         # Note the underlying SciStanPy model
         self.model = model
@@ -1551,14 +1583,10 @@ class StanModel(CmdStanModel):
         # Write the Stan program
         self.write_stan_program()
 
-        # Initialize the CmdStanModel
+        # Initialize the CmdStanModel. CmdStanPy reuses an existing executable only
+        # if it is newer than the Stan program and all included function files.
         super().__init__(
             stan_file=self.stan_program_path,
-            exe_file=(
-                self.stan_executable_path
-                if os.path.exists(self.stan_executable_path) and not force_compile
-                else None
-            ),
             force_compile=force_compile,
             stanc_options=self._stanc_options,
             cpp_options=cpp_options,
@@ -1598,19 +1626,32 @@ class StanModel(CmdStanModel):
         consistency and readability.
 
         The written file can be inspected, modified, or used independently
-        of SciStanPy for debugging or optimization purposes.
+        of SciStanPy for debugging or optimization purposes. An existing file with
+        identical contents is left untouched so that its timestamp (and therefore
+        any executable compiled from it) remains valid.
         """
-        # Write the raw code
-        with open(self.stan_program_path, "w", encoding="utf-8") as f:
+        # Write and format the code in a temporary file
+        tmp_path = f"{self.stan_executable_path}-tmp.stan"
+        with open(tmp_path, "w", encoding="utf-8") as f:
             f.write(self.code())
 
         # Format the code
         format_stan_file(
-            self.stan_program_path,
+            tmp_path,
             overwrite_file=True,
             canonicalize=True,
             stanc_options=self._stanc_options,
         )
+
+        # Replace the program only if it changed
+        with open(tmp_path, "r", encoding="utf-8") as f:
+            new_code = f.read()
+        if os.path.exists(self.stan_program_path):
+            with open(self.stan_program_path, "r", encoding="utf-8") as f:
+                if f.read() == new_code:
+                    os.remove(tmp_path)
+                    return
+        os.replace(tmp_path, self.stan_program_path)
 
     def gather_inputs(
         self, **observables: "custom_types.SampleType"
@@ -1696,51 +1737,33 @@ class StanModel(CmdStanModel):
 
         This method draws samples from the model's prior distribution to
         provide reasonable starting values for MCMC sampling, which can
-        improve convergence and sampling efficiency.
+        improve convergence and sampling efficiency. Values are given for the
+        variables declared in the Stan ``parameters`` block, which are raw
+        variables for non-centered and log-simplex parameters.
         """
-        # Draw from the prior distribution of the model, keeping only the draws
-        # for the non-observable parameters
-        draws = {
-            component.model_varname: draw
-            for component, draw in self.model.draw(
-                n=chains, named_only=False, seed=seed
-            ).items()
-            if isinstance(component, scistanpy.parameters.Parameter)
-            and not component.observable
-        }
+        # Draw from the prior distribution of the model, keeping all components
+        # so that the parents of every parameter are available
+        draws = self.model.draw(n=chains, named_only=False, seed=seed)
 
-        # The draws should overlap perfectly with the parameters of the model
-        assert set(draws.keys()) == self.program.all_paramnames
-
-        # Separate the draws into one dictionary per chain
-        return [{name: draw[i] for name, draw in draws.items()} for i in range(chains)]
-
-    def get_varnames_to_dimnames(self) -> dict[str, list[str]]:
-        """Create mapping from variable names to dimension names for ArviZ.
-
-        :returns: Dictionary mapping variable names to their dimension names
-        :rtype: dict[str, list[str]]
-
-        This mapping is essential for creating properly structured ArviZ
-        InferenceData objects with appropriate coordinate information.
-        """
-        # Get the mapping from level and size of a dimension to the name of the
-        # dimension
-        name_mapper = self.model.get_dimname_map()
-
-        # Loop over all variables and create a mapping of dimension names
-        return {
-            varname.replace(".", "__"): tuple(
-                reversed(
-                    [
-                        name_mapper[k]
-                        for k in enumerate(self.model[varname].shape[::-1])
-                        if k[-1] > 1
-                    ]
+        # Build the initial values for each chain
+        inits = [{} for _ in range(chains)]
+        for param in self.model.parameters:
+            parent_draws = {
+                name: draws[parent]
+                for name, parent in param._parents.items()  # pylint: disable=protected-access
+            }
+            for chain, chain_inits in enumerate(inits):
+                chain_inits.update(
+                    param.get_stan_inits(
+                        np.asarray(draws[param][chain]),
+                        {
+                            name: np.asarray(draw[chain])
+                            for name, draw in parent_draws.items()
+                        },
+                    )
                 )
-            )
-            for varname in self.program.all_varnames
-        }
+
+        return inits
 
     def sample(  # pylint: disable=arguments-differ
         self,
@@ -1796,10 +1819,12 @@ class StanModel(CmdStanModel):
         # Run the sample function
         fit = updated_parent_sample(self, **kwargs)
 
-        # Build the results object
+        # Build the results object. The observed data are the data used for
+        # sampling, not the model's default data.
         return scistanpy.results.SampleResults(
             model=self.model,
             results=fit,
+            data=kwargs.get("data"),
             precision=precision,
             mib_per_chunk=mib_per_chunk,
             use_dask=use_dask,

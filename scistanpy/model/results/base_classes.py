@@ -4,7 +4,7 @@
 """Base classes for converting SciStanPy results to NetCDF format and analysis.
 
 This module provides the foundational classes for converting SciStanPy modeling results
-(from HMC or MLE methods) into structured NetCDF format and conducting posterior predictive
+(from HMC or MAP methods) into structured NetCDF format and conducting posterior predictive
 checking analysis. The module includes:
 
 - :class:`SciStanPyToNetCDFConverter`: Abstract base class for NetCDF conversion
@@ -43,13 +43,13 @@ class SciStanPyToNetCDFConverter(ABC):
     """Abstract base class for converting SciStanPy inference results to NetCDF format.
 
     This class provides the foundational structure for converting various types of
-    SciStanPy inference results (HMC, MLE, etc.) into standardized NetCDF files
+    SciStanPy inference results (HMC, MAP, etc.) into standardized NetCDF files
     with proper chunking, data type optimization, and group organization.
 
     This class serves as the base for method-specific converters:
 
     - :class:`~scistanpy.model.results.hmc.CmdStanMCMCToNetCDFConverter`
-    - :class:`~scistanpy.model.results.mle.MLEToNetCDFConverter`
+    - :class:`~scistanpy.model.results.map.MAPToNetCDFConverter`
 
     :param results: Raw inference results object from SciStanPy methods
     :type results: Any
@@ -440,7 +440,7 @@ class SciStanPyToNetCDFConverter(ABC):
                 if varname.endswith("_ppc") and self.data is not None:
                     groups["observed_group"].create_variable(
                         name=recorded_varname,
-                        data=self.data[recorded_varname].squeeze(),
+                        data=np.asarray(self.data[recorded_varname]).squeeze(),
                         dimensions=named_shape,
                         dtype=dtype,
                         chunks=chunk_shape[2:],
@@ -684,7 +684,7 @@ class InferenceRes(ABC):
 
     Provides comprehensive tools for posterior predictive checking, model validation,
     calibration assessment, and interactive visualization of results from SciStanPy
-    inference methods (HMC, MLE, etc.).
+    inference methods (HMC, MAP, etc.).
 
     This class wraps ArviZ InferenceData objects with specialized methods tailored
     for SciStanPy workflows, enabling seamless analysis and visualization of
@@ -750,11 +750,11 @@ class InferenceRes(ABC):
         import scistanpy as ssp
         import numpy as np
 
-        # Fit model using MLE
-        mle_result = model.mle(data=observed_data)
+        # Fit model using MAP estimation
+        map_result = model.map(data=observed_data)
 
         # Create analysis object
-        analysis = mle_result.get_inference_obj()
+        analysis = map_result.get_inference_obj()
 
         # Run comprehensive posterior predictive checking
         dashboard = analysis.run_ppc()
@@ -763,15 +763,15 @@ class InferenceRes(ABC):
         stats = analysis.calculate_summaries()
 
         # Save for later analysis
-        analysis.save_netcdf('mle_analysis.nc')
+        analysis.save_netcdf('map_analysis.nc')
 
         # Load saved analysis
-        loaded_analysis = MLEInferenceRes.from_disk('mle_analysis.nc')
+        loaded_analysis = MAPInferenceRes.from_disk('map_analysis.nc')
 
     See Also
     --------
     scistanpy.model.results.hmc.SampleResults : HMC-specific implementation
-    scistanpy.model.results.mle.MLEInferenceRes : MLE-specific implementation
+    scistanpy.model.results.map.MAPInferenceRes : MAP-specific implementation
     """
 
     # Child classes must set this to the appropriate converter class
@@ -847,10 +847,15 @@ class InferenceRes(ABC):
                 "inference_obj must be either a string or an InferenceData object"
             )
 
-        # The arviz object must have a posterior and a posterior_predictive group
-        if missing_groups := (
-            {"posterior", "posterior_predictive"} - set(self.inference_obj.groups())
+        # The arviz object must have a posterior_predictive group, and a posterior
+        # group unless the model has no latent variables (e.g., a model used only
+        # to simulate data)
+        required_groups = {"posterior_predictive"}
+        if self.model is None or (
+            self.model.parameters or self.model.transformed_parameters
         ):
+            required_groups.add("posterior")
+        if missing_groups := (required_groups - set(self.inference_obj.groups())):
             raise ValueError(
                 f"ArviZ object is missing the following groups: {', '.join(missing_groups)}"
             )
@@ -931,8 +936,8 @@ class InferenceRes(ABC):
         This method provides persistent storage of analysis results.
 
         Example:
-            >>> mle_analysis.save_netcdf('my_mle_results.nc')
-            >>> # Later: reload with MLEInferenceRes('my_mle_results.nc')
+            >>> map_analysis.save_netcdf('my_map_results.nc')
+            >>> # Later: reload with MAPInferenceRes('my_map_results.nc')
         """
         self.inference_obj.to_netcdf(filename)
 
@@ -1256,9 +1261,9 @@ class InferenceRes(ABC):
 
         Example:
             >>> # Visual assessment
-            >>> cal_layout = mle_analysis.check_calibration()
+            >>> cal_layout = map_analysis.check_calibration()
             >>> # Quantitative assessment
-            >>> plots, deviances = mle_analysis.check_calibration(
+            >>> plots, deviances = map_analysis.check_calibration(
             ...     return_deviance=True, display=False
             ... )
             >>> print(f"Mean deviance: {np.mean(list(deviances.values())):.3f}")
@@ -1381,9 +1386,9 @@ class InferenceRes(ABC):
 
         Example:
             >>> # Standard posterior predictive plot
-            >>> pp_layout = mle_analysis.plot_posterior_predictive_samples()
+            >>> pp_layout = map_analysis.plot_posterior_predictive_samples()
             >>> # Custom quantiles with logarithmic scaling
-            >>> pp_plots = mle_analysis.plot_posterior_predictive_samples(
+            >>> pp_plots = map_analysis.plot_posterior_predictive_samples(
             ...     quantiles=(0.05, 0.5, 0.95), logy=True, display=False
             ... )
         """
@@ -1506,9 +1511,9 @@ class InferenceRes(ABC):
 
         Example:
             >>> # Standard quantile analysis
-            >>> quant_layout = mle_analysis.plot_observed_quantiles()
+            >>> quant_layout = map_analysis.plot_observed_quantiles()
             >>> # Custom window size for trend analysis
-            >>> quant_plots = mle_analysis.plot_observed_quantiles(
+            >>> quant_plots = map_analysis.plot_observed_quantiles(
             ...     windowsize=50, use_ranks=False, display=False
             ... )
         """
@@ -1587,9 +1592,9 @@ class InferenceRes(ABC):
         This method provides a complete posterior predictive checking workflow by
         combining multiple diagnostic approaches into a unified analysis. It runs
         the methods
-        :py:meth:`~scistanpy.model.results.mle.MLEInferenceRes.plot_posterior_predictive_samples`,
-        :py:meth:`~scistanpy.model.results.mle.MLEInferenceRes.plot_observed_quantiles`,
-        and :py:meth:`~scistanpy.model.results.mle.MLEInferenceRes.check_calibration`,
+        :py:meth:`~scistanpy.model.results.map.MAPInferenceRes.plot_posterior_predictive_samples`,
+        :py:meth:`~scistanpy.model.results.map.MAPInferenceRes.plot_observed_quantiles`,
+        and :py:meth:`~scistanpy.model.results.map.MAPInferenceRes.check_calibration`,
         combining their outputs into either an interactive dashboard or a list of
         individual plot dictionaries.
 
@@ -1694,7 +1699,9 @@ class InferenceRes(ABC):
         return pn.Column(widget, plots)
 
     @classmethod
-    def from_disk(cls, path: str, use_dask: bool = False) -> "InferenceRes":
+    def from_disk(
+        cls, path: str, use_dask: bool = False, **kwargs: Any
+    ) -> "InferenceRes":
         """Load InferenceRes object from saved NetCDF file with full analysis capabilities.
 
         Reconstructs a complete analysis object from a previously saved NetCDF
@@ -1706,6 +1713,9 @@ class InferenceRes(ABC):
         :param use_dask: Whether to enable Dask for memory-efficient processing
             of loaded data
         :type use_dask: bool, default False
+        :param kwargs: Additional keyword arguments passed to the constructor
+            (e.g., ``legacy_mle_group`` for
+            :py:class:`~scistanpy.model.results.map.MAPInferenceRes`)
 
         :returns: Reconstructed InferenceRes object with all methods available
         :rtype: InferenceRes
@@ -1730,4 +1740,4 @@ class InferenceRes(ABC):
         - Creating reproducible analysis pipelines
         - Separating computation from visualization/reporting
         """
-        return cls(inference_obj=path, use_dask=use_dask)
+        return cls(inference_obj=path, use_dask=use_dask, **kwargs)

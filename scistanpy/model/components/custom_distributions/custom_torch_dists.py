@@ -22,12 +22,45 @@ from typing import TYPE_CHECKING, Optional, ParamSpec
 
 import torch
 import torch.distributions as dist
+from torch.distributions import constraints
 
 if TYPE_CHECKING:
     from scistanpy import custom_types
 
 # Define a type variable for the parameters of a distribution
 P = ParamSpec("P")
+
+
+def _log_gamma_variates(alpha: torch.Tensor) -> torch.Tensor:
+    r"""Log of :math:`\text{Gamma}(\alpha, 1)` draws that stays finite for small
+    :math:`\alpha`, using :math:`G = G' U^{1/\alpha}` with
+    :math:`G' \sim \text{Gamma}(\alpha + 1, 1)` and :math:`U \sim \text{Uniform}(0, 1)`.
+    """
+    return (
+        torch.log(dist.Gamma(alpha + 1, torch.ones_like(alpha)).rsample())
+        + torch.log1p(-torch.rand_like(alpha)) / alpha  # 1 - U is never 0
+    )
+
+
+class _LogSimplex(constraints.Constraint):
+    """Vectors of log-probabilities: non-positive entries whose exponentials sum
+    to one. The tolerance allows for rounding in single precision with many
+    categories."""
+
+    event_dim = 1
+
+    def __init__(self, atol: float = 1e-3):
+        super().__init__()
+        self.atol = atol
+
+    def check(self, value: torch.Tensor) -> torch.Tensor:
+        return (value <= self.atol).all(-1) & (
+            torch.logsumexp(value, -1).abs() <= self.atol
+        )
+
+
+log_simplex = _LogSimplex()
+"""Constraint for log-probability vectors (see :py:class:`ExpDirichlet`)."""
 
 
 class CustomDistribution:
@@ -193,51 +226,6 @@ class Multinomial(CustomDistribution):
         return torch.stack(
             [d.sample(sample_shape=sample_shape) for d in self.distributions], dim=-2
         ).reshape((*sample_shape, *self._batch_shape, self._n_categories))
-
-
-class MultinomialProb(Multinomial, CustomDistribution):
-    """Multinomial distribution parameterized by probabilities.
-
-    This class provides a specialized interface for multinomial distributions
-    where the parameters are specified as probabilities rather than logits. It's
-    a convenience wrapper around the base
-    :py:class:`~scistanpy.model.components.custom_distributions.custom_torch_dists.Multinomial`
-    class.
-
-    :param total_count: Total number of trials for each batch element. Defaults to 1.
-    :type total_count: Union[custom_types.Integer, torch.Tensor]
-    :param probs: Event probabilities (must sum to 1)
-    :type probs: Optional[torch.Tensor]
-    :param validate_args: Whether to validate arguments. Defaults to None.
-    :type validate_args: Optional[bool]
-
-    This parameterization is natural when working with probability vectors
-    that are already normalized, such as output from softmax functions or
-    empirical frequency estimates.
-
-    Example:
-        >>> # Probability parameterization
-        >>> probs = torch.softmax(torch.randn(3, 4), dim=-1)
-        >>> total_counts = torch.tensor([[100], [200], [150]])
-        >>> dist = MultinomialProb(total_count=total_counts, probs=probs)
-    """
-
-    def __init__(
-        self,
-        total_count: "custom_types.Integer" | torch.Tensor = 1,
-        probs: Optional[torch.Tensor] = None,
-        validate_args: Optional[bool] = None,
-    ) -> None:
-        """Initialize probability-parameterized multinomial distribution.
-
-        :param total_count: Total trials per batch element
-        :param probs: Probability parameters (must be provided)
-        :param validate_args: Validation flag
-        """
-        # Call the parent class with probs
-        super().__init__(
-            total_count=total_count, probs=probs, validate_args=validate_args
-        )
 
 
 class MultinomialLogit(Multinomial, CustomDistribution):
@@ -512,9 +500,7 @@ class Lomax(dist.transformed_distribution.TransformedDistribution, CustomDistrib
         super().__init__(base_dist, transforms, *args, **kwargs)
 
 
-class ExpLomax(
-    dist.transformed_distribution.TransformedDistribution, CustomDistribution
-):
+class ExpLomax(dist.Distribution, CustomDistribution):
     r"""Exponential-Lomax distribution implementation.
 
     This distribution is created by taking the logarithm of a Lomax-distributed
@@ -525,8 +511,8 @@ class ExpLomax(
     :type lambda_: torch.Tensor
     :param alpha: Shape parameter for the underlying Lomax distribution
     :type alpha: torch.Tensor
-    :param args: Additional arguments for the base distribution
-    :param kwargs: Additional keyword arguments for the base distribution
+    :param validate_args: Whether to validate arguments. Defaults to None.
+    :type validate_args: Optional[bool]
 
     Mathematical Definition:
         .. math::
@@ -534,20 +520,71 @@ class ExpLomax(
             \text{If } X &\sim \text{Lomax}(\lambda, \alpha), \text{then } \\ \\
                 Y &= \log(X) \sim \text{ExpLomax}(\lambda, \alpha)
             \end{align*}
+
+    The density and sampler are written on the log scale, so they stay finite
+    where :math:`\exp(y)` would overflow or underflow.
     """
 
-    def __init__(self, lambda_: torch.Tensor, alpha: torch.Tensor, *args, **kwargs):
+    arg_constraints = {"lambda_": constraints.positive, "alpha": constraints.positive}
+    support = constraints.real
+    has_rsample = True
+
+    def __init__(
+        self,
+        lambda_: torch.Tensor,
+        alpha: torch.Tensor,
+        validate_args: Optional[bool] = None,
+    ):
         """Initialize Exponential-Lomax distribution.
 
         :param lambda_: Scale parameter
         :param alpha: Shape parameter
-        :param args: Additional arguments
-        :param kwargs: Additional keyword arguments
+        :param validate_args: Validation flag
         """
-        # Build the base distribution (Lomax) and transforms (log)
-        base_dist = Lomax(lambda_=lambda_, alpha=alpha)
-        transforms = [dist.transforms.ExpTransform().inv]
-        super().__init__(base_dist, transforms, *args, **kwargs)
+        self.lambda_, self.alpha = dist.utils.broadcast_all(lambda_, alpha)
+        super().__init__(self.alpha.shape, validate_args=validate_args)
+
+    def expand(self, batch_shape, _instance=None):
+        new = self._get_checked_instance(ExpLomax, _instance)
+        batch_shape = torch.Size(batch_shape)
+        new.lambda_ = self.lambda_.expand(batch_shape)
+        new.alpha = self.alpha.expand(batch_shape)
+        super(ExpLomax, new).__init__(batch_shape, validate_args=False)
+        new._validate_args = self._validate_args  # pylint: disable=protected-access
+        return new
+
+    def log_prob(self, value: torch.Tensor) -> torch.Tensor:
+        r"""With :math:`t = y - \log\lambda`,
+        :math:`\log p(y) = \log\alpha + t - (\alpha + 1)\log(1 + e^t)`."""
+        if self._validate_args:
+            self._validate_sample(value)
+        t = value - torch.log(self.lambda_)
+        return (
+            torch.log(self.alpha)
+            + t
+            - (self.alpha + 1) * torch.logaddexp(t, torch.zeros_like(t))
+        )
+
+    def cdf(self, value: torch.Tensor) -> torch.Tensor:
+        r""":math:`1 - (1 + e^t)^{-\alpha}` with :math:`t = y - \log\lambda`."""
+        if self._validate_args:
+            self._validate_sample(value)
+        t = value - torch.log(self.lambda_)
+        return -torch.expm1(-self.alpha * torch.logaddexp(t, torch.zeros_like(t)))
+
+    def rsample(self, sample_shape: torch.Size = torch.Size()) -> torch.Tensor:
+        r"""Draw :math:`\log\lambda + \log(e^{E/\alpha} - 1)` with
+        :math:`E \sim \text{Exponential}(1)`, evaluating
+        :math:`\log(e^t - 1)` stably for both small and large :math:`t`."""
+        shape = self._extended_shape(sample_shape)
+        alpha = self.alpha.expand(shape)
+        t = torch.empty_like(alpha).exponential_() / alpha
+        log_expm1 = torch.where(
+            t < 1,
+            torch.log(torch.expm1(t.clamp(max=1))),
+            t + torch.log1p(-torch.exp(-t.clamp(min=1))),
+        )
+        return torch.log(self.lambda_.expand(shape)) + log_expm1
 
 
 class ExpExponential(
@@ -585,9 +622,7 @@ class ExpExponential(
         super().__init__(base_dist, transforms, *args, **kwargs)
 
 
-class ExpGamma(
-    dist.transformed_distribution.TransformedDistribution, CustomDistribution
-):
+class ExpGamma(dist.Distribution, CustomDistribution):
     r"""Exponential-Gamma distribution implementation.
 
     This distribution is created by taking the logarithm of a Gamma-distributed
@@ -598,8 +633,8 @@ class ExpGamma(
     :type concentration: torch.Tensor
     :param rate: Rate parameter for the underlying Gamma distribution
     :type rate: torch.Tensor
-    :param args: Additional arguments for the base distribution
-    :param kwargs: Additional keyword arguments for the base distribution
+    :param validate_args: Whether to validate arguments. Defaults to None.
+    :type validate_args: Optional[bool]
 
     Mathematical Definition:
         .. math::
@@ -607,27 +642,68 @@ class ExpGamma(
             \text{If } X &\sim \text{Gamma}(\text{concentration}, \text{rate}), \text{then } \\ \\
                 Y &= \log(X) \sim \text{ExpGamma}(\text{concentration}, \text{rate})
             \end{align*}
+
+    The density and sampler are written on the log scale. Computing them through
+    :math:`\exp(y)` fails for small concentrations, where gamma variates and
+    :math:`\exp(y)` underflow to zero.
     """
 
+    arg_constraints = {
+        "concentration": constraints.positive,
+        "rate": constraints.positive,
+    }
+    support = constraints.real
+    has_rsample = True
+
     def __init__(
-        self, concentration: torch.Tensor, rate: torch.Tensor, *args, **kwargs
+        self,
+        concentration: torch.Tensor,
+        rate: torch.Tensor,
+        validate_args: Optional[bool] = None,
     ):
         """Initialize Exponential-Gamma distribution.
 
         :param concentration: Shape parameter for base Gamma distribution
         :param rate: Rate parameter for base Gamma distribution
-        :param args: Additional arguments
-        :param kwargs: Additional keyword arguments
+        :param validate_args: Validation flag
         """
-        # Build the base distribution (Gamma) and transforms (log)
-        base_dist = dist.Gamma(concentration=concentration, rate=rate)
-        transforms = [dist.transforms.ExpTransform().inv]
-        super().__init__(base_dist, transforms, *args, **kwargs)
+        self.concentration, self.rate = dist.utils.broadcast_all(concentration, rate)
+        super().__init__(self.concentration.shape, validate_args=validate_args)
+
+    def expand(self, batch_shape, _instance=None):
+        new = self._get_checked_instance(ExpGamma, _instance)
+        batch_shape = torch.Size(batch_shape)
+        new.concentration = self.concentration.expand(batch_shape)
+        new.rate = self.rate.expand(batch_shape)
+        super(ExpGamma, new).__init__(batch_shape, validate_args=False)
+        new._validate_args = self._validate_args  # pylint: disable=protected-access
+        return new
+
+    def log_prob(self, value: torch.Tensor) -> torch.Tensor:
+        r""":math:`\log p(y) = \alpha(\log\beta + y) - \beta e^y - \log\Gamma(\alpha)`."""
+        if self._validate_args:
+            self._validate_sample(value)
+        return (
+            self.concentration * (torch.log(self.rate) + value)
+            - self.rate * torch.exp(value)
+            - torch.lgamma(self.concentration)
+        )
+
+    def cdf(self, value: torch.Tensor) -> torch.Tensor:
+        """Regularized lower incomplete gamma function at ``rate * exp(value)``."""
+        if self._validate_args:
+            self._validate_sample(value)
+        return torch.special.gammainc(self.concentration, self.rate * torch.exp(value))
+
+    def rsample(self, sample_shape: torch.Size = torch.Size()) -> torch.Tensor:
+        """Draw log-gamma variates that stay finite for small concentrations."""
+        shape = self._extended_shape(sample_shape)
+        return _log_gamma_variates(self.concentration.expand(shape)) - torch.log(
+            self.rate.expand(shape)
+        )
 
 
-class ExpDirichlet(
-    dist.transformed_distribution.TransformedDistribution, CustomDistribution
-):
+class ExpDirichlet(dist.Distribution, CustomDistribution):
     r"""Exponential-Dirichlet distribution implementation.
 
     This distribution is created by taking the element-wise logarithm of a
@@ -636,8 +712,8 @@ class ExpDirichlet(
 
     :param concentration: Concentration parameters for the underlying Dirichlet
     :type concentration: torch.Tensor
-    :param args: Additional arguments for the base distribution
-    :param kwargs: Additional keyword arguments for the base distribution
+    :param validate_args: Whether to validate arguments. Defaults to None.
+    :type validate_args: Optional[bool]
 
     Mathematical Definition:
         .. math::
@@ -646,42 +722,83 @@ class ExpDirichlet(
             Y &= \log(X) \sim \text{ExpDirichlet}(\alpha)
             \end{align*}
 
-    This distribution is particularly valuable when working with probability
-    vectors in log-space, where it maintains the simplex constraint through
-    the exponential transformation.
+    The support is the log-simplex (:py:data:`log_simplex`): non-positive vectors
+    whose exponentials sum to one.
     """
 
-    def __init__(self, concentration: torch.Tensor, *args, **kwargs):
+    arg_constraints = {
+        "concentration": constraints.independent(constraints.positive, 1)
+    }
+    support = log_simplex
+    has_rsample = True
+
+    def __init__(
+        self,
+        concentration: torch.Tensor,
+        validate_args: Optional[bool] = None,
+    ):
         """Initialize Exponential-Dirichlet distribution.
 
         :param concentration: Concentration parameter vector
-        :param args: Additional arguments
-        :param kwargs: Additional keyword arguments
+        :param validate_args: Validation flag
         """
-        # Build the base distribution (Dirichlet) and transforms (log)
-        base_dist = dist.Dirichlet(concentration=concentration)
-        transforms = [dist.transforms.ExpTransform().inv]
-        super().__init__(base_dist, transforms, *args, **kwargs)
+        if concentration.dim() < 1:
+            raise ValueError("`concentration` must be at least one-dimensional.")
+        self.concentration = concentration
+        super().__init__(
+            concentration.shape[:-1],
+            concentration.shape[-1:],
+            validate_args=validate_args,
+        )
+
+    def expand(self, batch_shape, _instance=None):
+        new = self._get_checked_instance(ExpDirichlet, _instance)
+        batch_shape = torch.Size(batch_shape)
+        new.concentration = self.concentration.expand(batch_shape + self.event_shape)
+        super(ExpDirichlet, new).__init__(
+            batch_shape, self.event_shape, validate_args=False
+        )
+        new._validate_args = self._validate_args  # pylint: disable=protected-access
+        return new
 
     def log_prob(self, value: torch.Tensor) -> torch.Tensor:
-        """
-        Compute log-probabilities for Exponential-Dirichlet outcomes. The PyTorch
-        implementation applies a Jacobian correction element-wise, neglecting the
-        simplex constraint. This method adjusts the elementwise log probability to
-        correct for this.
+        r"""Log density of the first :math:`K-1` components of ``value``.
 
-        See `discussion <https://discourse.mc-stan.org/t/log-simplex-constraints/39782/5>`_
-        on the Stan forums.
-        """
-        # Get the base log probability from the parent class
-        base_log_prob = super().log_prob(value)
+        Because :math:`\sum_i \exp(y_i) = 1`, the last component is determined by
+        the others. With :math:`x = \exp(y)`, the Dirichlet density of the first
+        :math:`K-1` components of :math:`x` times the Jacobian
+        :math:`\prod_{i < K} x_i` of the change of variables is
 
-        # Make adjustments
+        .. math::
+            \log p(y_{1:K-1}) = \sum_{i=1}^{K} (\alpha_i - 1) y_i + \sum_{i < K} y_i
+            - \log B(\alpha) = \sum_{i=1}^{K} \alpha_i y_i - y_K - \log B(\alpha).
+
+        The :math:`-y_K` remains because the Dirichlet kernel has :math:`K` factors
+        but the Jacobian has only :math:`K-1`.
+        """
+        if self._validate_args:
+            self._validate_sample(value)
+        alpha = self.concentration
         return (
-            base_log_prob
-            + 0.5 * torch.log(torch.tensor(value.size(-1), device=value.device))
-            - value[..., torch.tensor([-1], device=value.device)]
+            (alpha * value).sum(-1)
+            - value[..., -1]
+            + torch.lgamma(alpha.sum(-1))
+            - torch.lgamma(alpha).sum(-1)
         )
+
+    def rsample(self, sample_shape: torch.Size = torch.Size()) -> torch.Tensor:
+        """Draw reparameterized samples as normalized log-gamma variates, which
+        stay finite for small concentrations (unlike the log of a Dirichlet draw).
+        """
+        log_gamma = _log_gamma_variates(
+            self.concentration.expand(self._extended_shape(sample_shape))
+        )
+        return log_gamma - torch.logsumexp(log_gamma, dim=-1, keepdim=True)
+
+    def sample(self, sample_shape: torch.Size = torch.Size()) -> torch.Tensor:
+        """Draw samples (without gradients) using :py:meth:`rsample`."""
+        with torch.no_grad():
+            return self.rsample(sample_shape)
 
 
 # pylint: enable=abstract-method

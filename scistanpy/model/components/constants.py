@@ -146,17 +146,14 @@ class Constant(abstract_model_component.AbstractModelComponent):
         4. Sets up PyTorch tensor representations
         5. Configures interactive properties
         """
-        # If the value is a numpy array, get the shape
-        if isinstance(value, np.ndarray):
-            self.BASE_STAN_DTYPE = (  # pylint: disable=invalid-name
-                "real" if np.issubdtype(value.dtype, np.floating) else "int"
-            )
-            kwargs["shape"] = value.shape
-
-        # Otherwise, convert to a numpy array
-        else:
-            self.BASE_STAN_DTYPE = "real" if isinstance(value, float) else "int"
-            value = np.array(value, dtype=type(value))
+        # Convert to a numpy array and infer the Stan data type from the dtype.
+        # This also covers NumPy scalars such as np.float32, which are not Python
+        # floats.
+        value = np.asarray(value)
+        self.BASE_STAN_DTYPE = (  # pylint: disable=invalid-name
+            "real" if np.issubdtype(value.dtype, np.floating) else "int"
+        )
+        kwargs["shape"] = value.shape
 
         # Check bounds if provided
         if lower_bound is not None and (minimum := value.min()) < lower_bound:
@@ -193,14 +190,14 @@ class Constant(abstract_model_component.AbstractModelComponent):
     def _draw(
         self,
         level_draws: dict[str, Union[npt.NDArray, "custom_types.Float"]],
-        seed: Optional["custom_types.Integer"],
+        seed: np.random.Generator,  # pylint: disable=unused-argument
     ) -> Union[npt.NDArray, "custom_types.Float", "custom_types.Integer"]:
         """Draw values for this constant component (returns the fixed value).
 
         :param level_draws: Parent component draws (should be empty for constants)
         :type level_draws: dict[str, Union[npt.NDArray, custom_types.Float]]
-        :param seed: Random seed (unused for constants)
-        :type seed: Optional[custom_types.Integer]
+        :param seed: Random generator (unused for constants)
+        :type seed: np.random.Generator
 
         :returns: The constant value
         :rtype: Union[npt.NDArray, custom_types.Float, custom_types.Integer]

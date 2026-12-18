@@ -298,7 +298,11 @@ class TestExpDirichlet:
 
     def test_has_raw_varname(self):
         p = parameters.ExpDirichlet(alpha=1.0, shape=(4,))
-        assert p.HAS_RAW_VARNAME is True
+        child = parameters.MultinomialLogTheta(log_theta=p, N=10)
+        assert p.has_raw_varname is True
+        # Observed Exp-Dirichlet variables are data and have no raw variable
+        assert child.observable
+        assert parameters.ExpDirichlet(alpha=1.0, shape=(4,)).has_raw_varname is False
 
 
 # ---------------------------------------------------------------------------

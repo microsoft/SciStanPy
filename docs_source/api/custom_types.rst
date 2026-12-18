@@ -11,6 +11,8 @@ These types combine both NumPy and PyTorch scalar types for convenience.
 
 .. autodata:: scistanpy.custom_types.Float
 
+.. autodata:: scistanpy.custom_types.SeedType
+
 Parameter Types
 ~~~~~~~~~~~~~~~
 These types represent different groupings of objects that can be used within SciStanPy models.

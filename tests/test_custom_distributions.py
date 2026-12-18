@@ -5,9 +5,18 @@
 
 # pylint: disable=missing-function-docstring
 
+import warnings
+
 import numpy as np
+import pytest
+import torch
+from scipy import special, stats
 
 from scistanpy.model.components.constants import Constant
+from scistanpy.model.components.custom_distributions import (
+    custom_scipy_dists,
+    custom_torch_dists,
+)
 from scistanpy.model.components.parameters import (
     ExpDirichlet,
     ExpExponential,
@@ -58,7 +67,31 @@ class TestExpDirichletDistribution:
 
     def test_has_raw_varname(self):
         p = ExpDirichlet(alpha=np.ones(3), shape=(3,))
-        assert p.HAS_RAW_VARNAME is True
+        assert p.has_raw_varname is False  # Observable (no children)
+        MultinomialLogTheta(log_theta=p, N=10)
+        assert p.has_raw_varname is True  # Latent
+
+    def test_log_density_matches_closed_form(self):
+        """Torch and SciPy densities match the density of the first K-1
+        components, including for batched inputs."""
+        alpha = np.array([[0.5, 2.0, 3.0, 7.0], [1.0, 1.5, 0.3, 4.0]])
+        rng = np.random.default_rng(0)
+        y = np.log(np.stack([rng.dirichlet(a, size=6) for a in alpha], axis=1))
+        assert y.shape == (6, 2, 4)
+        expected = (
+            (alpha * y).sum(-1)
+            - y[..., -1]
+            + special.gammaln(alpha.sum(-1))
+            - special.gammaln(alpha).sum(-1)
+        )
+        torch_lp = custom_torch_dists.ExpDirichlet(
+            torch.tensor(alpha, dtype=torch.float64)
+        ).log_prob(torch.tensor(y, dtype=torch.float64))
+        assert torch_lp.shape == (6, 2)
+        np.testing.assert_allclose(torch_lp.numpy(), expected, rtol=1e-10)
+        np.testing.assert_allclose(
+            custom_scipy_dists.expdirichlet.logpdf(y, alpha), expected, rtol=1e-10
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -83,10 +116,9 @@ class TestExpGammaDistribution:
         assert p.STAN_DIST == "expgamma"
 
     def test_has_raw_varname_property(self):
-        """ExpGamma HAS_RAW_VARNAME is based on is_noncentered property."""
+        """ExpGamma has no raw variable."""
         p = ExpGamma(alpha=2.0, beta=1.0)
-        # For a hyperparameter (no non-constant parents), is_noncentered is False
-        assert p.HAS_RAW_VARNAME is False or isinstance(p.HAS_RAW_VARNAME, bool)
+        assert p.has_raw_varname is False
 
 
 # ---------------------------------------------------------------------------
@@ -232,3 +264,177 @@ class TestDistributionCDFs:
             x=np.array(1.5), mu=np.array(0.0), sigma=np.array(1.0)
         )
         np.testing.assert_allclose(cdf_result + sf_result, 1.0, atol=1e-10)
+
+
+# ---------------------------------------------------------------------------
+# Batched SciPy distributions
+# ---------------------------------------------------------------------------
+class TestBatchedScipyDistributions:
+    """Batched SciPy distributions draw each row independently."""
+
+    @pytest.mark.parametrize(
+        "rvs",
+        [
+            lambda seed: custom_scipy_dists.dirichlet.rvs(
+                np.ones((3, 4)), size=(3, 4), random_state=seed
+            ),
+            lambda seed: custom_scipy_dists.expdirichlet.rvs(
+                np.ones((3, 4)), size=(3, 4), random_state=seed
+            ),
+            lambda seed: custom_scipy_dists.multinomial.rvs(
+                n=np.full((3, 1), 50),
+                p=np.full((3, 4), 0.25),
+                size=(3, 4),
+                random_state=seed,
+            ),
+        ],
+    )
+    def test_integer_seed_does_not_repeat_rows(self, rvs):
+        draws = rvs(5)
+        assert not np.array_equal(draws[0], draws[1])
+        np.testing.assert_array_equal(draws, rvs(5))  # Still reproducible
+
+    def test_multinomial_rvs_has_no_deprecation_warning(self):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", DeprecationWarning)
+            draws = custom_scipy_dists.multinomial.rvs(
+                n=np.array([[10], [20]]), p=np.full((2, 3), 1 / 3), size=(2, 3)
+            )
+        np.testing.assert_array_equal(draws.sum(-1), [10, 20])
+
+    def test_dirichlet_batched_methods(self):
+        alpha = np.array([[1.0, 2.0, 3.0], [2.0, 2.0, 2.0]])
+        x = np.array([[0.2, 0.3, 0.5], [0.1, 0.1, 0.8]])
+        logpdf = custom_scipy_dists.dirichlet.logpdf(x, alpha)
+        assert logpdf.shape == (2,)
+        np.testing.assert_allclose(
+            logpdf, [stats.dirichlet(a).logpdf(xi) for a, xi in zip(alpha, x)]
+        )
+        np.testing.assert_allclose(
+            custom_scipy_dists.dirichlet.mean(alpha),
+            alpha / alpha.sum(-1, keepdims=True),
+        )
+        assert custom_scipy_dists.dirichlet.cov(alpha).shape == (2, 3, 3)
+
+    def test_log_transform_logcdf(self):
+        y = np.array([-1.0, 0.0, 1.5])
+        np.testing.assert_allclose(
+            custom_scipy_dists.expgamma.logcdf(y, a=2.0, scale=0.5),
+            stats.gamma(2.0, scale=0.5).logcdf(np.exp(y)),
+        )
+
+
+# ---------------------------------------------------------------------------
+# Log-scale distributions at extreme values
+# ---------------------------------------------------------------------------
+F64 = torch.float64
+Y_EXTREME = np.array([-800.0, -110.0, -3.0, 0.0, 2.0, 50.0, 800.0])
+
+
+def _t(x):
+    return torch.as_tensor(x, dtype=F64)
+
+
+class TestLogScaleNumerics:
+    """Exp-Gamma, Exp-Lomax, and Exp-Dirichlet densities and samplers stay finite
+    where exp(y) or the underlying draws underflow or overflow."""
+
+    @pytest.mark.parametrize("alpha, beta", [(0.01, 2.0), (2.0, 0.5)])
+    def test_expgamma_log_density(self, alpha, beta):
+        expected = (
+            alpha * (np.log(beta) + Y_EXTREME)
+            - beta * np.exp(Y_EXTREME)
+            - special.gammaln(alpha)
+        )
+        torch_lp = custom_torch_dists.ExpGamma(_t(alpha), _t(beta)).log_prob(
+            _t(Y_EXTREME)
+        )
+        np.testing.assert_allclose(torch_lp.numpy(), expected, rtol=1e-12)
+        np.testing.assert_allclose(
+            custom_scipy_dists.expgamma.logpdf(Y_EXTREME, alpha, scale=1 / beta),
+            expected,
+            rtol=1e-12,
+        )
+        finite = np.isfinite(expected)
+        np.testing.assert_allclose(
+            expected[finite],
+            stats.loggamma(alpha, loc=-np.log(beta)).logpdf(Y_EXTREME[finite]),
+            rtol=1e-10,
+        )
+
+    def test_expgamma_draws_small_concentration(self):
+        alpha, beta = 1e-3, 2.0
+        reference = stats.loggamma(alpha, loc=-np.log(beta))
+        torch_draws = custom_torch_dists.ExpGamma(_t(alpha), _t(beta)).sample((20000,))
+        scipy_draws = custom_scipy_dists.expgamma.rvs(
+            alpha, scale=1 / beta, size=20000, random_state=0
+        )
+        for draws in (torch_draws.numpy(), scipy_draws):
+            assert np.isfinite(draws).all()
+            assert stats.kstest(draws, reference.cdf).pvalue > 1e-4
+
+    def test_explomax_log_density(self):
+        lambda_, alpha = 1.5, 2.0
+        t = Y_EXTREME - np.log(lambda_)
+        expected = np.log(alpha) + t - (alpha + 1) * np.logaddexp(0.0, t)
+        assert np.isfinite(expected).all()
+        torch_lp = custom_torch_dists.ExpLomax(_t(lambda_), _t(alpha)).log_prob(
+            _t(Y_EXTREME)
+        )
+        np.testing.assert_allclose(torch_lp.numpy(), expected, rtol=1e-12)
+        np.testing.assert_allclose(
+            custom_scipy_dists.explomax.logpdf(Y_EXTREME, alpha, scale=lambda_),
+            expected,
+            rtol=1e-12,
+        )
+        moderate = np.abs(Y_EXTREME) < 100
+        np.testing.assert_allclose(
+            expected[moderate],
+            stats.lomax(alpha, scale=lambda_).logpdf(np.exp(Y_EXTREME[moderate]))
+            + Y_EXTREME[moderate],
+            rtol=1e-10,
+        )
+
+    @pytest.mark.parametrize("alpha", [0.5, 1000.0])
+    def test_explomax_draws(self, alpha):
+        lambda_ = 1.5
+        draws = custom_torch_dists.ExpLomax(
+            torch.tensor(lambda_), torch.tensor(alpha)
+        ).sample((20000,))
+        assert torch.isfinite(draws).all()
+        cdf = lambda y: stats.lomax(alpha, scale=lambda_).cdf(np.exp(y))
+        assert stats.kstest(draws.double().numpy(), cdf).pvalue > 1e-4
+
+    @pytest.mark.parametrize(
+        "torch_dist",
+        [
+            lambda: custom_torch_dists.ExpGamma(_t([1.0, 2.0]), _t(3.0)),
+            lambda: custom_torch_dists.ExpLomax(_t([1.0, 2.0]), _t(3.0)),
+            lambda: custom_torch_dists.ExpDirichlet(_t([1.0, 2.0, 3.0])),
+        ],
+    )
+    def test_expand(self, torch_dist):
+        d = torch_dist()
+        expanded = d.expand((4,) + d.batch_shape)
+        assert expanded.batch_shape == (4,) + d.batch_shape
+        value = d.sample()
+        np.testing.assert_allclose(
+            expanded.log_prob(
+                value.expand(expanded.batch_shape + d.event_shape)
+            ).numpy(),
+            np.broadcast_to(d.log_prob(value).numpy(), expanded.batch_shape),
+        )
+
+    def test_expdirichlet_support(self):
+        d = custom_torch_dists.ExpDirichlet(torch.ones(194361))
+        # Single-precision log-softmax output with many categories is accepted
+        y = torch.log_softmax(
+            5 * torch.randn(194361, generator=torch.Generator().manual_seed(0)), -1
+        )
+        assert torch.isfinite(d.log_prob(y))
+        with pytest.raises(ValueError):
+            d.log_prob(y + 0.1)  # Exponentials do not sum to one
+        with pytest.raises(ValueError):
+            custom_torch_dists.ExpDirichlet(torch.ones(3)).log_prob(
+                torch.tensor([0.5, -1.0, -2.0])
+            )

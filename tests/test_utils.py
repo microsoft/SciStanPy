@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 import torch
 
+import scistanpy as ssp
 from scistanpy import utils
 
 
@@ -71,6 +72,31 @@ class TestLazyObjectProxy:
 
 
 # ---------------------------------------------------------------------------
+# get_rng
+# ---------------------------------------------------------------------------
+class TestGetRng:
+    """Tests for get_rng."""
+
+    def test_none_is_global_rng(self):
+        assert utils.get_rng(None) is ssp.RNG
+
+    def test_generator_passes_through(self):
+        rng = np.random.default_rng(0)
+        assert utils.get_rng(rng) is rng
+
+    def test_integer_seeds_new_generator(self):
+        assert utils.get_rng(3).random() == np.random.default_rng(3).random()
+
+    def test_manual_seed_controls_unseeded_draws(self):
+        x = ssp.parameters.Normal(mu=0.0, sigma=1.0, shape=(3,))
+        ssp.manual_seed(7)
+        first, _ = x.draw(5)
+        ssp.manual_seed(7)
+        second, _ = x.draw(5)
+        np.testing.assert_array_equal(first, second)
+
+
+# ---------------------------------------------------------------------------
 # choose_module
 # ---------------------------------------------------------------------------
 class TestChooseModule:
@@ -88,9 +114,11 @@ class TestChooseModule:
         with pytest.raises(TypeError, match="Unsupported type"):
             utils.choose_module([1, 2, 3])
 
-    def test_unsupported_type_int_raises(self):
-        with pytest.raises(TypeError, match="Unsupported type"):
-            utils.choose_module(42)
+    def test_python_and_numpy_scalars_use_numpy(self):
+        assert utils.choose_module(42) is np
+        assert utils.choose_module(4.2) is np
+        assert utils.choose_module(np.float64(4.2)) is np
+        assert utils.choose_module(np.int64(4)) is np
 
 
 # ---------------------------------------------------------------------------

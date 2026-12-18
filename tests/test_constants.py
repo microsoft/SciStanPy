@@ -2,6 +2,7 @@
 # Licensed under the MIT license.
 
 """Tests for scistanpy.model.components.constants module."""
+
 # pylint: disable=missing-function-docstring, protected-access
 
 import numpy as np
@@ -25,6 +26,21 @@ class TestConstantInit:
         assert c.value == 42
         assert c.shape == ()
         assert c.BASE_STAN_DTYPE == "int"
+
+    @pytest.mark.parametrize(
+        "value, dtype",
+        [
+            (np.float32(0.5), "real"),
+            (np.float64(0.5), "real"),
+            (np.int64(3), "int"),
+            (np.int32(3), "int"),
+        ],
+    )
+    def test_numpy_scalar_dtype(self, value, dtype):
+        c = Constant(value)
+        assert c.BASE_STAN_DTYPE == dtype
+        assert c.shape == ()
+        assert c.value == value
 
     def test_numpy_array_float(self):
         arr = np.array([1.0, 2.0, 3.0])
@@ -89,21 +105,21 @@ class TestConstantDraw:
     def test_draw_returns_value(self):
         c = Constant(5.0)
         c.model_varname = "test_const"
-        result = c._draw({}, None)
+        result = c._draw({}, np.random.default_rng(0))
         assert result == pytest.approx(5.0)
 
     def test_draw_array(self):
         arr = np.array([1.0, 2.0, 3.0])
         c = Constant(arr)
         c.model_varname = "test_const"
-        result = c._draw({}, None)
+        result = c._draw({}, np.random.default_rng(0))
         np.testing.assert_array_equal(result, arr)
 
     def test_draw_with_nonempty_parents_asserts(self):
         c = Constant(1.0)
         c.model_varname = "test_const"
         with pytest.raises(AssertionError):
-            c._draw({"x": 1.0}, None)
+            c._draw({"x": 1.0}, np.random.default_rng(0))
 
 
 class TestConstantRightSide:

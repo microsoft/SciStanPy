@@ -2,7 +2,7 @@
 # Licensed under the MIT license.
 
 
-"""Same layout as `mcmc_flip.py` but with the `mle` pipeline."""
+"""Same layout as `mcmc_flip.py` but with the `map` pipeline."""
 
 import argparse
 import os.path
@@ -17,7 +17,7 @@ def parse_args() -> argparse.Namespace:
     """Parse command line arguments."""
     # Build the parser specifically for this pipeline
     parser = argparse.ArgumentParser(
-        description="Maximum likelihood estimation for FLIP datasets.",
+        description="Maximum a posteriori (MAP) estimation for FLIP datasets.",
         parents=[define_base_parser()],
     )
 
@@ -51,7 +51,7 @@ def parse_args() -> argparse.Namespace:
     optional_group.add_argument(
         "--device",
         type=str,
-        default=0 if torch.cuda.is_available() else "cpu",
+        default="0" if torch.cuda.is_available() else "cpu",
         choices=["cpu"]
         + (
             list(map(str, range(torch.cuda.device_count())))
@@ -84,17 +84,17 @@ def check_args(args: argparse.Namespace) -> None:
             raise ValueError(f"{attr} must be greater than 0.")
 
 
-def run_mle(args: argparse.Namespace) -> None:
-    """Run the approximate MLE pipeline."""
+def run_map(args: argparse.Namespace) -> None:
+    """Run the MAP pipeline."""
     # Prepare the run
     model = prep_run(args)
 
-    # Run mle approximation
-    mle = model.mle(
+    # Run MAP estimation. CUDA device indices are passed to torch as integers.
+    map_result = model.map(
         epochs=args.n_epochs,
         early_stop=args.early_stopping,
         lr=args.lr,
-        device=args.device,
+        device=int(args.device) if args.device.isdigit() else args.device,
         seed=args.seed,
     )
 
@@ -102,11 +102,11 @@ def run_mle(args: argparse.Namespace) -> None:
     base_outfile = (
         f"{args.dataset}_{args.subset}_{args.fitness_dist}_{args.growth_curve}"
     )
-    mle.losses.to_csv(
+    map_result.losses.to_csv(
         os.path.join(args.output_dir, f"{base_outfile}_loss-curve.csv"), index=False
     )
 
-    # Draw samples from the MLE
+    # Draw samples from the MAP fit
     nc_filename = os.path.join(args.output_dir, f"{base_outfile}_samples.nc")
     inference_kwargs = {
         "seed": args.seed,
@@ -115,7 +115,7 @@ def run_mle(args: argparse.Namespace) -> None:
     }
     if args.use_dask:
         inference_kwargs["netcdf_filename"] = nc_filename
-    samples = mle.get_inference_obj(**inference_kwargs)
+    samples = map_result.get_inference_obj(**inference_kwargs)
 
     # The sample has already been saved if using Dask. Otherwise, save it here.
     if not args.use_dask:
@@ -131,7 +131,7 @@ def main():
     check_args(args)
 
     # Run the pipeline
-    run_mle(args)
+    run_map(args)
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ automatic differentiation capabilities and Stan code generation.
 
 from __future__ import annotations
 
+import inspect
 from abc import abstractmethod
 from typing import TYPE_CHECKING, Callable, Optional, Union, overload
 
@@ -286,17 +287,37 @@ class TransformedParameter(Transformation, TransformableParameter):
     # The transformation is renamed to be more specific in the child classes
     get_transformation_assignment = Transformation._transformation
 
+    def _validate_parameters(
+        self,
+        model_params: dict[str, "custom_types.CombinableParameterType"],
+    ) -> None:
+        """Validate parameters, including that the operation accepts all of them.
+
+        :raises TypeError: If ``run_np_torch_op`` does not accept a parameter name.
+            All parents are passed to it by name when drawing and in PyTorch, so
+            an unexpected name would otherwise fail only later.
+        """
+        signature = inspect.signature(self.run_np_torch_op).parameters.values()
+        if not any(arg.kind is inspect.Parameter.VAR_KEYWORD for arg in signature):
+            accepted = {arg.name for arg in signature}
+            if unexpected := sorted(set(model_params) - accepted):
+                raise TypeError(
+                    f"{self.__class__.__name__} got unexpected argument(s): "
+                    f"{', '.join(unexpected)}. Accepted: {', '.join(sorted(accepted))}"
+                )
+        super()._validate_parameters(model_params)
+
     def _draw(
         self,
         level_draws: dict[str, Union[npt.NDArray, "custom_types.Float"]],
-        seed: Optional["custom_types.Integer"],  # pylint: disable=unused-argument
+        seed: np.random.Generator,  # pylint: disable=unused-argument
     ) -> Union[npt.NDArray, "custom_types.Float"]:
         """Draw samples by applying transformation to parent samples.
 
         :param level_draws: Samples from parent parameters
         :type level_draws: dict[str, Union[npt.NDArray, custom_types.Float]]
-        :param seed: Random seed (unused for deterministic transformations)
-        :type seed: Optional[custom_types.Integer]
+        :param seed: Random generator (unused for deterministic transformations)
+        :type seed: np.random.Generator
 
         :returns: Transformed samples
         :rtype: Union[npt.NDArray, custom_types.Float]
@@ -853,7 +874,7 @@ class NormalizeParameter(UnaryTransformedParameter):
 
         :returns: Normalized values that sum to 1 along last dimension
         """
-        if isinstance(dist1, np.ndarray):
+        if isinstance(dist1, (np.ndarray, np.generic)):
             return dist1 / np.sum(dist1, keepdims=True, axis=-1)
         elif isinstance(dist1, torch.Tensor):
             return dist1 / dist1.sum(dim=-1, keepdim=True)
@@ -919,7 +940,7 @@ class NormalizeLogParameter(UnaryTransformedParameter):
         """
         if isinstance(dist1, torch.Tensor):
             return dist1 - torch.logsumexp(dist1, keepdims=True, dim=-1)
-        elif isinstance(dist1, np.ndarray):
+        elif isinstance(dist1, (np.ndarray, np.generic)):
             return dist1 - sp.logsumexp(dist1, keepdims=True, axis=-1)
         else:
             raise TypeError(
@@ -1053,9 +1074,24 @@ class Reduction(UnaryTransformedParameter):
     def get_assign_depth(self) -> int:
         """Reductions require one additional level of loop nesting to properly
         iterate over the dimension being reduced. Thus, the assignment depth
-        is always one greater than the parent class.
+        is always one greater than the parent class. A reduction to a scalar is
+        assigned directly.
         """
+        if self.ndim == 0:
+            return 0
         return super().get_assign_depth() + 1
+
+    @property
+    def force_name(self) -> bool:
+        """Reductions are always assigned to their own variable.
+
+        :returns: Always True
+        :rtype: bool
+
+        Each element of a reduction is computed inside its own loop, so the reduction
+        cannot be written inline in a vectorized statement of another component.
+        """
+        return True
 
     def get_transformation_assignment(self, index_opts: tuple[str, ...] | None):
         """
@@ -1163,7 +1199,7 @@ class Log1pExpParameter(UnaryTransformedParameter):
         if isinstance(dist1, torch.Tensor):
             return torch.logaddexp(torch.tensor(0.0, device=dist1.device), dist1)
         # If using numpy, use the logaddexp function from scipy.
-        elif isinstance(dist1, np.ndarray):
+        elif isinstance(dist1, (np.ndarray, np.generic)):
             return np.logaddexp(0.0, dist1)
         # Error if the type is not supported
         else:
@@ -1232,7 +1268,7 @@ class SigmoidParameter(UnaryTransformedParameter):
 
         # If using numpy, we manually calculate the sigmoid function using a more
         # numerically stable approach.
-        elif isinstance(dist1, np.ndarray):
+        elif isinstance(dist1, (np.ndarray, np.generic)):
             return utils.stable_sigmoid(dist1)
 
         # If using a different type, raise an error.
@@ -1270,8 +1306,8 @@ class LogSigmoidParameter(UnaryTransformedParameter):
     def run_np_torch_op(self, dist1):
         if isinstance(dist1, torch.Tensor):
             return F.logsigmoid(dist1)  # pylint: disable=not-callable
-        elif isinstance(dist1, np.ndarray):
-            return np.log(utils.stable_sigmoid(dist1))
+        elif isinstance(dist1, (np.ndarray, np.generic)):
+            return -np.logaddexp(0.0, -dist1)
         else:
             raise TypeError(
                 "Unsupported type for dist1. Expected torch.Tensor or np.ndarray."
@@ -1279,6 +1315,35 @@ class LogSigmoidParameter(UnaryTransformedParameter):
 
     def write_stan_operation(self, dist1: str) -> str:
         return f"log_inv_logit({dist1})"
+
+
+class _NonNegativeIfParent:
+    """Lower bound of zero for a component that is non-negative only when one of
+    its parents is (e.g., the amplitude of a growth curve).
+
+    :param parent_name: Name of the parent that must be non-negative
+    :type parent_name: str
+
+    Accessed on an instance, this gives ``0.0`` when the parent is a constant with
+    non-negative values, a simplex, or a component with a non-negative lower
+    bound, and ``None`` otherwise (including before parents are set and when
+    accessed on the class).
+    """
+
+    def __init__(self, parent_name: str):
+        self.parent_name = parent_name
+
+    def __get__(self, instance, owner=None) -> Optional[float]:
+        parent = getattr(instance, "_parents", {}).get(self.parent_name)
+        if parent is None:
+            return None
+        if isinstance(parent, scistanpy.Constant):
+            nonnegative = bool(np.all(parent.value >= 0))
+        else:
+            nonnegative = parent.IS_SIMPLEX or (
+                parent.LOWER_BOUND is not None and parent.LOWER_BOUND >= 0
+            )
+        return 0.0 if nonnegative else None
 
 
 class ExponentialGrowth(ExpParameter):
@@ -1298,6 +1363,8 @@ class ExponentialGrowth(ExpParameter):
         >>> rate = Exponential(beta = 1.0)
         >>> growth = ssp.operations.exponential_growth(t=time, A=baseline, r=rate)
     """
+
+    LOWER_BOUND = _NonNegativeIfParent("A")
 
     def __init__(
         self,
@@ -1361,6 +1428,8 @@ class BinaryExponentialGrowth(ExpParameter):
     This transformation is accessed through the
     :py:func:`~scistanpy.operations.binary_exponential_growth` function.
     """
+
+    LOWER_BOUND = _NonNegativeIfParent("A")
 
     def __init__(
         self,
@@ -1590,7 +1659,7 @@ class SigmoidGrowth(SigmoidParameter):
     :py:func:`~scistanpy.operations.sigmoid_growth` function.
     """
 
-    LOWER_BOUND: "custom_types.Float" = 0.0
+    LOWER_BOUND = _NonNegativeIfParent("A")
     UPPER_BOUND: None = None
 
     def __init__(
@@ -1770,7 +1839,7 @@ class SigmoidGrowthInitParametrization(TransformedParameter):
     :py:func:`~scistanpy.operations.sigmoid_growth_init_param` function.
     """
 
-    LOWER_BOUND: "custom_types.Float" = 0.0
+    LOWER_BOUND = _NonNegativeIfParent("x0")
     UPPER_BOUND: None = None
 
     def __init__(
@@ -2054,10 +2123,11 @@ class ConvolveSequence(TransformedParameter):
             output_arr = output_arr.to(weights.device)
 
         # Loop over the different weights
-        for weights_inds in np.ndindex(weights.shape[:-2]):
+        for raw_weights_inds in np.ndindex(weights.shape[:-2]):
 
-            # Prepend `None` to the weight indices if needed
-            weights_inds = (None,) * weights_n_prepends + weights_inds
+            # Prepend `None` to the weight indices if needed to align them with
+            # the batch dimensions
+            weights_inds = (None,) * weights_n_prepends + raw_weights_inds
 
             # Determine the ordinal and output indices. If weights or ordinals
             # are a singleton, slice all for the ordinal indices.
@@ -2100,7 +2170,7 @@ class ConvolveSequence(TransformedParameter):
             assert len(output_inds) == len(self.shape) - 1
 
             # Get the matrix and set of sequences to which it will be applied
-            weights_matrix = weights[weights_inds]
+            weights_matrix = weights[raw_weights_inds]
             ordinal_matrix = ordinals[ordinal_inds]
             assert weights_matrix.ndim == 2
 
@@ -2207,7 +2277,7 @@ class IndexParameter(TransformedParameter):
     :type indices: custom_types.IndexType
 
     Supported Index Types:
-        - **slice**: Standard Python slicing with start:stop (step=1 only)
+        - **slice**: Standard Python slicing with start:stop:step (positive steps only)
         - **int**: Single element selection
         - **np.ndarray**: Advanced indexing with integer arrays. 1D only.
           Follows numpy convention.
@@ -2257,32 +2327,58 @@ class IndexParameter(TransformedParameter):
         :param dist: Parameter to index
         :param indices: Indexing specifications
 
-        The initialization processes all index types, converts negative
-        indices to positive, validates array dimensions, and creates
-        appropriate constant parameters for array indices.
+        :raises IndexError: If too many indices are provided
+        :raises ValueError: If indices are out of bounds or the result is empty
+        :raises NotImplementedError: For patterns that cannot be reproduced by
+            positional indexing in Stan (more than one integer array; integers
+            separated from an integer array by a slice, ellipsis, or new axis;
+            an integer array with several entries on a singleton dimension) and
+            for slices with negative steps, which PyTorch does not support
+
+        The initialization normalizes all index types, converts negative indices
+        to positive, validates the indexing pattern, and creates constant parameters
+        for array indices.
         """
         # We need the shape of what we're indexing to prep for parent init
         self._dist_shape = dist.shape
 
-        # We need the input indices for torch and numpy operations
-        self._python_indices = indices
+        # Normalize the indices. These are used directly for NumPy and PyTorch
+        # operations.
+        self._python_indices = tuple(self._normalize_index(ind) for ind in indices)
 
         # Process and unify the different index types
-        shape, self._stan_indices, parents = self._process_indices(indices)
+        shape, self._stan_items, parents = self._process_indices(self._python_indices)
 
-        # Init using parent method. Provide the shape with `None` values removed --
-        # these are the dimensions that are removed by indexing
+        # The output shape must match the shape NumPy produces
+        expected_shape = np.broadcast_to(np.empty((), dtype=np.int8), dist.shape)[
+            self._python_indices
+        ].shape
+        assert shape == expected_shape, f"{shape} != {expected_shape}"
+
         super().__init__(dist=dist, shape=shape, **parents)
 
-    @overload
-    def neg_to_pos(
-        self, neg_ind: "custom_types.Integer", dim: "custom_types.Integer"
-    ) -> "custom_types.Integer": ...
-
-    @overload
-    def neg_to_pos(
-        self, neg_ind: npt.NDArray[np.int64], dim: "custom_types.Integer"
-    ) -> npt.NDArray[np.int64]: ...
+    @staticmethod
+    def _normalize_index(ind):
+        """Convert integer-like indices to Python integers and integer arrays to
+        int64 arrays. Other index types are returned unchanged."""
+        if isinstance(ind, (bool, np.bool_)):
+            raise TypeError("Boolean indexing is not supported.")
+        if isinstance(ind, np.integer):
+            return int(ind)
+        if isinstance(ind, np.ndarray):
+            if not np.issubdtype(ind.dtype, np.integer):
+                raise TypeError(
+                    f"Indexing with non-integer arrays is not supported. Got dtype "
+                    f"{ind.dtype}."
+                )
+            if ind.ndim == 0:
+                return int(ind)
+            if ind.ndim > 1:
+                raise IndexError(
+                    "Cannot index with numpy array with more than 1 dimension"
+                )
+            return ind.astype(np.int64)
+        return ind
 
     def neg_to_pos(self, neg_ind, dim):
         """Convert negative indices to positive indices.
@@ -2297,199 +2393,145 @@ class IndexParameter(TransformedParameter):
         Handles both scalar and array indices, performing bounds checking
         and conversion from Python's negative indexing convention.
         """
-        # If a numpy array, we update negative positions only
-        if isinstance(neg_ind, np.ndarray):
-            out = neg_ind.copy()
-            out[out < 0] += self._dist_shape[dim]
-
-            # There should be no negatives
-            if np.any(out < 0):
-                raise ValueError(
-                    f"Negative indices {neg_ind} cannot be converted to positive "
-                    f"indices for dimension {dim} with shape {self._dist_shape[dim]}."
-                )
-
-            # The max should be less than the dimension size
-            if np.any(out >= self._dist_shape[dim]):
-                raise ValueError(
-                    f"Indices {neg_ind} exceed the size of dimension {dim} "
-                    f"with shape {self._dist_shape[dim]}."
-                )
-
-            return out
-
-        # If a single integer, we convert it directly.
-        elif isinstance(neg_ind, int):
-            out = neg_ind + self._dist_shape[dim] if neg_ind < 0 else neg_ind
-
-            # Check that the index is within bounds
-            if out < 0:
-                raise ValueError(
-                    f"Negative index {neg_ind} cannot be converted to positive "
-                    f"index for dimension {dim} with shape {self._dist_shape[dim]}."
-                )
-            if out >= self._dist_shape[dim]:
-                raise ValueError(
-                    f"Index {neg_ind} exceeds the size of dimension {dim} "
-                    f"with shape {self._dist_shape[dim]}."
-                )
-
-            return out
-
-        # Error if the type is not supported
-        raise TypeError(
-            f"Unsupported index type {type(neg_ind)}. Expected int or numpy array."
-        )
+        size = self._dist_shape[dim]
+        out = np.where(neg_ind < 0, neg_ind + size, neg_ind)
+        if np.any(out < 0) or np.any(out >= size):
+            raise ValueError(
+                f"Index {neg_ind} is out of bounds for dimension {dim} with size {size}."
+            )
+        return int(out) if np.ndim(out) == 0 else out
 
     def _process_indices(
         self,
         indices: tuple["custom_types.IndexType", ...],
     ) -> tuple[
         tuple[int, ...],
-        tuple["custom_types.IndexType", ...],
+        list[Union[str, scistanpy.Constant, None]],
         dict[str, scistanpy.Constant],
     ]:
         """Process and validate all indexing specifications.
 
-        :param indices: Raw indexing specifications
+        :param indices: Normalized indexing specifications
 
-        :returns: Tuple of (output_shape, processed_indices, constant_parents)
-
-        This method handles the complex logic of:
-        - Processing different index types (slices, integers, arrays, ellipsis)
-        - Calculating output shapes
-        - Converting to Stan-compatible 1-based indexing
-        - Creating constant parameters for array indices
-        - Validating consistency across multiple array indices
+        :returns: Tuple of (output_shape, stan_items, constant_parents). The Stan
+            items give, for each dimension of the indexed parameter, either a
+            Stan index string (an integer, ``"a:b"``, or ``":"``), a constant
+            holding a 1-based integer array, or ``None`` if the dimension is a
+            singleton (singleton dimensions do not exist in Stan declarations).
         """
+        # Only one ellipsis is allowed
+        if sum(1 for ind in indices if ind is Ellipsis) > 1:
+            raise ValueError("Only one ellipsis is allowed in indexing.")
 
-        def process_ellipsis() -> "custom_types.Integer":
-            """Helper function to process Ellipses"""
-            # We can only have one ellipsis
-            if sum(1 for ind in indices if ind is Ellipsis) > 1:
-                raise ValueError("Only one ellipsis is allowed in indexing.")
-
-            # Add slices to the processed dimensions
-            n_real_dims = sum(
-                1 for ind in indices if ind is not Ellipsis and ind is not None
+        # Expand the ellipsis (or add trailing full slices) so that there is one
+        # entry for every dimension of the indexed parameter (plus new axes)
+        n_real_dims = sum(1 for ind in indices if ind is not Ellipsis and ind is not None)
+        if n_real_dims > len(self._dist_shape):
+            raise IndexError(
+                f"Too many indices for parameter with shape {self._dist_shape}."
             )
-            n_to_add = len(self._dist_shape) - n_real_dims
-            processed_inds.extend([slice(None) for _ in range(n_to_add)])
-
-            # The shape is extended by the number added
-            shape.extend(self._dist_shape[shape_ind : shape_ind + n_to_add])
-
-            # Return the number of added dimensions
-            return n_to_add
-
-        def process_slice() -> None:
-            """Helper function to process slices."""
-            # Step cannot be set
-            if ind.step is not None and ind.step != 1:
-                raise ValueError(
-                    f"Step size {ind.step} is not supported in IndexParameter transformation."
-                )
-
-            # Get the size of the output shape (stop - start after converting negatives
-            # to positives)
-            start = 0 if ind.start is None else self.neg_to_pos(ind.start, shape_ind)
-            stop = (
-                self._dist_shape[shape_ind]
-                if ind.stop is None
-                else self.neg_to_pos(ind.stop, shape_ind)
-            )
-
-            # Update outputs. Note that processed outputs are a new slice and that
-            # we do not add 1 to stop because Stan slices are inclusive while Python
-            # are exclusive
-            shape.append(stop - start)
-            processed_inds.append(slice(start + 1, stop))
-
-        def process_array() -> "custom_types.Integer":
-            """Helper function to process numpy arrays and constants."""
-
-            # Must be a 1D array
-            if ind.ndim > 1:
-                raise IndexError(
-                    "Cannot index with numpy array with more than 1 dimension"
-                )
-            elif ind.ndim == 0:
-                raise AssertionError("Should not get here")
-
-            # Ensure the array contains integers
-            if ind.dtype != np.int64:
-                raise TypeError(
-                    f"Indexing with non-integer arrays is not supported. Got dtype "
-                    f"{ind.dtype}."
-                )
-
-            # Must be the same as previous 1-d arrays
-            arrlen = len(ind)
-            if int_arr_len > 0 and int_arr_len != arrlen:
-                raise ValueError(
-                    f"All 1-dimensional integer arrays must have the same length. "
-                    f"Got lengths {int_arr_len} and {arrlen}."
-                )
-
-            # Build a constant for the index. This involves adjusting the indices
-            # to be Stan-compatible (1-indexed, no negative indices).
-            constant_arr = scistanpy.Constant(
-                self.neg_to_pos(ind, shape_ind) + 1, togglable=False
-            )
-
-            # Record
-            shape.append(arrlen)
-            parents[f"idx_{len(parents)}"] = constant_arr
-            processed_inds.append(constant_arr)
-
-            return arrlen
-
-        # Set up for recording
-        shape = []  # This parameter's shape
-        processed_inds = []  # Indices processed for use in Stan
-        shape_ind = 0  # Current dimension in the indexed parameter
-        parents: dict[str, scistanpy.Constant] = {}  # Constants for arrays
-        int_arr_len = 0  # Length of integer arrays
-
-        # Process indices
+        fill = [slice(None)] * (len(self._dist_shape) - n_real_dims)
+        expanded = []
         for ind in indices:
+            expanded.extend(fill if ind is Ellipsis else [ind])
+        if not any(ind is Ellipsis for ind in indices):
+            expanded.extend(fill)
 
-            # Process ellipses
-            if ind is Ellipsis:
-                shape_ind += process_ellipsis()
+        # NumPy pairs multiple integer arrays and moves advanced-index dimensions
+        # to the front when integers and arrays are separated in the index (by a
+        # slice, new axis, or ellipsis, even an empty one). Stan indexing is
+        # positional, so these patterns are not supported.
+        array_positions = [
+            i for i, ind in enumerate(indices) if isinstance(ind, np.ndarray)
+        ]
+        if len(array_positions) > 1:
+            raise NotImplementedError(
+                "Indexing with more than one integer array is not supported."
+            )
+        if array_positions:
+            advanced = [
+                i for i, ind in enumerate(indices) if isinstance(ind, (int, np.ndarray))
+            ]
+            if advanced != list(range(advanced[0], advanced[-1] + 1)):
+                raise NotImplementedError(
+                    "Integer indices must be adjacent to an integer array index."
+                )
 
-            # Process slices
-            elif isinstance(ind, slice):
-                process_slice()
-                shape_ind += 1
+        # Process each entry
+        shape = []
+        stan_items = []
+        parents: dict[str, scistanpy.Constant] = {}
+        for ind in expanded:
 
-            # Numpy arrays are also processed by their own function
-            elif isinstance(ind, np.ndarray):
-                int_arr_len = max(int_arr_len, process_array())
-                shape_ind += 1
-
-            # Integers must be made positive
-            elif isinstance(ind, int):
-                processed_inds.append(self.neg_to_pos(ind, shape_ind) + 1)
-                shape_ind += 1
-
-            # `None` values add a new dimension to the output but does not advance
-            # the shape index
-            elif ind is None:
+            # New axes add a singleton dimension to the output only
+            if ind is None:
                 shape.append(1)
+                continue
+
+            # All other entries consume a dimension of the indexed parameter
+            dim = len(stan_items)
+            size = self._dist_shape[dim]
+
+            # Slices follow Python semantics, including clamping of out-of-range
+            # bounds. Length-one slices are written as integers in Stan so that
+            # the dimension is dropped, matching the output declaration. Stepped
+            # slices select their elements with an integer array.
+            if isinstance(ind, slice):
+                if ind.step is not None and ind.step < 0:
+                    raise NotImplementedError(
+                        "Slices with negative steps are not supported (PyTorch "
+                        "does not support them)."
+                    )
+                positions = np.arange(*ind.indices(size))
+                if len(positions) == 0:
+                    raise ValueError(f"Empty slice {ind} for dimension of size {size}.")
+                shape.append(len(positions))
+                if size == 1:
+                    stan_items.append(None)
+                elif len(positions) == 1:
+                    stan_items.append(str(positions[0] + 1))
+                elif ind.step not in (None, 1):
+                    constant_arr = scistanpy.Constant(positions + 1, togglable=False)
+                    parents[f"idx_{len(parents)}"] = constant_arr
+                    stan_items.append(constant_arr)
+                elif len(positions) == size:
+                    stan_items.append(":")
+                else:
+                    stan_items.append(f"{positions[0] + 1}:{positions[-1] + 1}")
+
+            # Integers select a single element
+            elif isinstance(ind, int):
+                pos = self.neg_to_pos(ind, dim)
+                stan_items.append(None if size == 1 else str(pos + 1))
+
+            # Integer arrays are stored as constants with 1-based indices
+            elif isinstance(ind, np.ndarray):
+                if len(ind) == 0:
+                    raise ValueError("Empty index arrays are not supported.")
+                if size == 1 and len(ind) > 1:
+                    raise NotImplementedError(
+                        "Repeating a singleton dimension with an integer array is "
+                        "not supported."
+                    )
+                positions = self.neg_to_pos(ind, dim)
+                shape.append(len(ind))
+                if size == 1:
+                    stan_items.append(None)
+                elif len(ind) == 1:
+                    stan_items.append(str(positions[0] + 1))
+                else:
+                    constant_arr = scistanpy.Constant(positions + 1, togglable=False)
+                    parents[f"idx_{len(parents)}"] = constant_arr
+                    stan_items.append(constant_arr)
 
             # Nothing else is legal
             else:
                 raise TypeError(
-                    "Indexing supported by slicing, numpy arrays, and integers only."
+                    "Indexing supported by slicing, numpy arrays, and integers only. "
                     f"Got {type(ind)}"
                 )
 
-        # Extend shape by remaining dimensions
-        shape.extend(self._dist_shape[shape_ind:])
-
-        # Remove None values from the shape
-        return tuple(shape), tuple(processed_inds), parents
+        return tuple(shape), stan_items, parents
 
     # Note that parents are ignored here as their indices have been adjusted to
     # reflect Stan's 1-indexing and no negative indices. We use the Python indices
@@ -2517,6 +2559,72 @@ class IndexParameter(TransformedParameter):
 
         return indexed
 
+    def _get_stan_expression(self, loop_vars: tuple[str, ...] = ()) -> str:
+        """Build the Stan indexing expression.
+
+        :param loop_vars: Loop variables replacing the leading multi-element
+            indices (one per looped output dimension). Defaults to ().
+
+        :returns: Stan expression indexing the parent variable
+        :rtype: str
+        """
+        remaining_vars = list(loop_vars)
+        strings = []
+        for item in self._stan_items:
+
+            # Singleton dimensions do not exist in Stan
+            if item is None:
+                continue
+
+            # Integer arrays select elements via their constant
+            if isinstance(item, scistanpy.Constant):
+                name = item.get_indexed_varname(None)
+                strings.append(
+                    f"{name}[{remaining_vars.pop(0)}]" if remaining_vars else name
+                )
+
+            # Full slices and ranges are replaced by loop variables if needed
+            elif item == ":" or ":" in item:
+                if remaining_vars:
+                    offset = 0 if item == ":" else int(item.split(":")[0]) - 1
+                    var = remaining_vars.pop(0)
+                    strings.append(var if offset == 0 else f"{offset} + {var}")
+                else:
+                    strings.append(item)
+
+            # Integers are written as is
+            else:
+                strings.append(item)
+
+        # Trailing full slices are implicit in Stan
+        while strings and strings[-1] == ":":
+            strings.pop()
+
+        # Build the expression
+        name = self.dist.get_indexed_varname(None)
+        return f"{name}[{', '.join(strings)}]" if strings else name
+
+    @property
+    def _needs_conversion(self) -> bool:
+        """Whether the Stan expression is an array that must be converted to the
+        vector type used to declare this parameter.
+
+        Indexing a vector-typed (real or simplex) parameter keeps the vector type
+        unless its last dimension is selected with an integer, in which case Stan
+        returns an array of reals. Integer-valued parents are always arrays.
+        """
+        # Scalars need no conversion
+        if all(dimsize == 1 for dimsize in self.shape):
+            return False
+
+        # Integer-valued parents are arrays
+        if self.dist.BASE_STAN_DTYPE == "int":
+            return True
+
+        # Otherwise, check how the last Stan dimension of the parent is indexed
+        last_item = [item for item in self._stan_items if item is not None][-1]
+        return isinstance(last_item, str) and ":" not in last_item
+
     def get_right_side(
         self,
         index_opts: tuple[str, ...] | None,
@@ -2529,95 +2637,56 @@ class IndexParameter(TransformedParameter):
         :returns: Stan indexing expression
         :rtype: str
 
-        Gets the name of the variable that is being indexed, then passes it to
-        the `write_stan_operation` method to get the full Stan code for the transformation
+        Gets the name of the variable that is being indexed and builds the full
+        Stan indexing expression for the transformation.
         """
-        return self.write_stan_operation(dist=self.dist.model_varname)
+        expression = self._get_stan_expression()
+        if self._needs_conversion:
+            return f"to_vector({expression})"
+        return expression
 
     def write_stan_operation(  # pylint: disable=arguments-differ
         self, dist: str
     ) -> str:
         """Generate complete Stan indexing expression.
 
-        :param dist: Variable name to index
+        :param dist: Variable name to index (unused; the parent variable name is
+            always used)
         :type dist: str
 
         :returns: Stan indexing expression with bracket notation
         :rtype: str
-
-        Handles complex indexing patterns including:
-            - Multiple array indices (creates separate bracket groups)
-            - Mixed slicing and array indexing
-            - Proper 1-based index conversion for Stan
-            - Colon notation for full dimension slicing
         """
-        # Compile all indices. Every time we encounter an array index, we start
-        # a new indexing operation. This allows us to mimic numpy behavior in Stan.
-        components = []
-        current_component = []
-        index_pos = 0
-        array_counter = 0
-        for ind in self._stan_indices:
-
-            # Handle slices
-            if isinstance(ind, slice):
-                start = "" if ind.start is None else str(ind.start)
-                end = "" if ind.stop is None else str(ind.stop)
-                index_pos += 1  # We keep a dimension with this operation
-                current_component.append(f"{start}:{end}")
-
-            # Handle integers
-            elif isinstance(ind, int):
-                current_component.append(str(ind))
-
-            # If an array, we need to use the constant that we defined
-            elif isinstance(ind, scistanpy.Constant):
-
-                # Must be a 1D array
-                assert isinstance(ind.value, np.ndarray)
-                assert ind.value.ndim == 1
-
-                # If we have already encountered an array, start a new component,
-                # padding out the current component with colons.
-                if array_counter > 0:
-                    components.append(current_component)
-                    current_component = [":"] * (index_pos + 1)
-
-                # Record the array as a component
-                current_component.append(
-                    self._parents[f"idx_{array_counter}"].get_indexed_varname(None)
-                )
-
-                # Update counters
-                index_pos += 1  # We keep a dimension with this operation
-                array_counter += 1  # Note finding another array
-
-            # Error with anything else
-            else:
-                raise ValueError(f"Unsupported index type: {type(ind)}")
-
-        # Record the last component
-        components.append(current_component)
-
-        # Join all components
-        return dist + "[" + "][".join(",".join(c) for c in components) + "]"
+        return self.get_right_side(None)
 
     def get_transformation_assignment(  # pylint: disable=unused-argument
         self, index_opts: tuple[str, ...] | None
     ) -> str:
-        """Generate transformation assignment without index options.
+        """Generate the transformation assignment.
 
-        :param index_opts: Index options (ignored for direct assignment)
+        :param index_opts: Index variable names available for loops
 
         :returns: Stan assignment statement
         :rtype: str
 
-        Indexing parameters are assigned directly without loop indexing
-        since they represent specific element selection rather than
-        computed transformations.
+        Indexing parameters are usually assigned directly. If the indexed values
+        must be converted from an array to vectors and the output has more than
+        one (non-singleton) dimension, rows are assigned in loops.
         """
-        # pylint: disable=no-value-for-parameter
-        return super().get_transformation_assignment(None)  # Assigned directly
+        out_dims = [dimsize for dimsize in self.shape if dimsize > 1]
+        varname = self.get_indexed_varname(None)
+        if not self._needs_conversion or len(out_dims) < 2:
+            return f"{varname} = {self.get_right_side(None)}"
+
+        # Loop over all but the last output dimension
+        loop_vars = tuple(index_opts[: len(out_dims) - 1])
+        code = (
+            f"{varname}[{', '.join(loop_vars)}] = "
+            f"to_vector({self._get_stan_expression(loop_vars)});"
+        )
+        for var, dimsize in reversed(list(zip(loop_vars, out_dims))):
+            code = f"for ({var} in 1:{dimsize}) {{\n{code}\n}}"
+        return code
 
     # The definition depth is always 0 for this transformation
     def get_assign_depth(self) -> "custom_types.Integer":  # pylint: disable=C0116

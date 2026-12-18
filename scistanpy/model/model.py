@@ -15,11 +15,10 @@ that define the probabilistic structure of the model.
 The :py:class:`~scistanpy.model.model.Model` class uses a metaclass pattern to automatically
 register model components defined as instance attributes, enabling intuitive model
 construction through simple attribute assignment. It supports multiple backends
-including Stan for Hamiltonai Monte Carlo sampling and PyTorch for maximum likelihood
-estimation.
+including Stan for Hamiltonian Monte Carlo sampling and PyTorch for maximum a
+posteriori (MAP) estimation.
 """
-# TODO: Revert to best parameters once early stopping is triggered in MLE
-# TODO: Save batches of posterior samples to disk during MLE to reduce memory usage
+# TODO: Save batches of posterior samples to disk during MAP to reduce memory usage
 
 # pylint: disable=too-many-lines
 
@@ -27,6 +26,7 @@ from __future__ import annotations
 
 import os.path
 import pickle
+import warnings
 from typing import TYPE_CHECKING, Any, Iterable, Literal, Optional, Union, overload
 
 import numpy as np
@@ -36,6 +36,7 @@ import torch
 import xarray as xr
 
 import scistanpy
+from scistanpy import utils
 from scistanpy.defaults import (
     DEFAULT_CPP_OPTIONS,
     DEFAULT_DIM_NAMES,
@@ -53,7 +54,7 @@ from scistanpy.model.components.transformations import (
     transformed_data,
     transformed_parameters,
 )
-from scistanpy.model.results import mle as mle_module
+from scistanpy.model.results import map as map_module
 from scistanpy.model.stan import stan_model
 from scistanpy.plotting import prior_predictive as prior_predictive_module
 
@@ -157,7 +158,7 @@ class Model:
         >>> model = MyModel()
         >>> prior_samples = model.draw(n=1000)
         >>> model.prior_predictive()  # Interactive dashboard for prior exploration
-        >>> mle_result = model.mle() # Maximum likelihood estimation
+        >>> map_result = model.map() # Maximum a posteriori estimation
         >>> mcmc_result = model.mcmc() # Hamiltonian Monte Carlo sampling in Stan
 
     .. note::
@@ -187,7 +188,7 @@ class Model:
         2. Set ``default_data`` for models with fixed datasets to streamline workflows
         3. Start with prior predictive checks before fitting to real data
         4. Use simulation methods to validate model implementation
-        5. Choose appropriate backends for different tasks (PyTorch for MLE, Stan for MCMC)
+        5. Choose appropriate backends for different tasks (PyTorch for MAP, Stan for MCMC)
         6. Validate models incrementally by building from simple to complex
 
     """
@@ -282,9 +283,28 @@ class Model:
                         f"{attr} is invalid."
                     )
 
+                # The "_ppc" suffix is reserved for posterior predictive variables
+                if attr.endswith("_ppc"):
+                    raise ValueError(
+                        "Model variable names cannot end with '_ppc', which is "
+                        f"reserved for posterior predictive variables: {attr} is "
+                        "invalid."
+                    )
+
                 # Set the model variable name and record the model component
                 retrieved.model_varname = attr
                 named_model_components[attr] = retrieved
+
+            # Raw variables of reparameterized parameters cannot clash with names
+            for attr, component in named_model_components.items():
+                if (
+                    isinstance(component, scistanpy.parameters.Parameter)
+                    and component.raw_varname in named_model_components
+                ):
+                    raise ValueError(
+                        f"The name {component.raw_varname} is reserved for the "
+                        f"raw variable of {attr} in Stan code."
+                    )
 
             # Set the named parameters attribute
             self._named_model_components = tuple(named_model_components.values())
@@ -332,7 +352,7 @@ class Model:
         ):
             """Builds an initial mapping of model varnames to objects."""
 
-            # Start from each observable and walk up the tree to the root
+            # Walk up the tree from each observable, recording every ancestor
             model_varname_to_object: dict[
                 str, abstract_model_component.AbstractModelComponent
             ] = {}
@@ -371,6 +391,17 @@ class Model:
         model_varname_to_object = build_initial_mapping()
         record_transformed_data()
 
+        # Every named component must contribute to the model
+        if unused := [
+            comp.model_varname
+            for comp in self._named_model_components
+            if comp.model_varname not in model_varname_to_object
+        ]:
+            raise ValueError(
+                f"The following named components do not feed an observable: "
+                f"{unused}. Compute derived quantities from the fit results instead."
+            )
+
         # There can be no duplicate values in the mapping
         assert len(model_varname_to_object) == len(
             set(model_varname_to_object.values())
@@ -407,12 +438,17 @@ class Model:
             if name not in self.named_model_components_dict
         ]
 
-        # Check sizes of all observables and record the dimension names. Dimensions
-        # of size '1' are not named as we do not need to distinguish them in an xarray
-        for observable in self.named_model_components:
-            for dimkey in enumerate(observable.shape[::-1]):
+        # Check sizes of all named components (the only ones that go into an
+        # xarray) and record the dimension names. Dimensions of size '1' are not
+        # named as we do not need to distinguish them in an xarray
+        for component in self.named_model_components:
+            for dimkey in enumerate(component.shape[::-1]):
                 if dimkey not in dims and dimkey[1] > 1:
-                    dims[dimkey] = allowed_dim_names[len(dims)]
+                    dims[dimkey] = (
+                        allowed_dim_names[len(dims)]
+                        if len(dims) < len(allowed_dim_names)
+                        else f"dim_{len(dims)}"
+                    )
 
         return dims
 
@@ -500,7 +536,7 @@ class Model:
 
         The resulting dataset includes:
         - Data variables for all non-constant components
-        - Coordinates for multi-dimensional constants
+        - Coordinates for named multi-dimensional constants
         - Proper dimension naming and alignment
         """
         # Split into components and draws and components and values
@@ -514,11 +550,9 @@ class Model:
         coordinates = list(
             zip(
                 *[
-                    [parent, parent.value]
-                    for component in self.all_model_components
-                    for parent in component.parents
-                    if isinstance(parent, scistanpy.Constant)
-                    and np.prod(parent.shape) > 1
+                    [constant, constant.value]
+                    for constant in self.constants
+                    if np.prod(constant.shape) > 1
                 ]
             )
         )
@@ -554,7 +588,7 @@ class Model:
         *,
         named_only: Literal[True],
         as_xarray: Literal[False],
-        seed: Optional["custom_types.Integer"],
+        seed: "custom_types.SeedType",
     ) -> dict[str, npt.NDArray]: ...
 
     @overload
@@ -564,7 +598,7 @@ class Model:
         *,
         named_only: Literal[False],
         as_xarray: Literal[False],
-        seed: Optional["custom_types.Integer"],
+        seed: "custom_types.SeedType",
     ) -> dict[abstract_model_component.AbstractModelComponent, npt.NDArray]: ...
 
     @overload
@@ -574,17 +608,7 @@ class Model:
         *,
         named_only: Literal[True],
         as_xarray: Literal[True],
-        seed: Optional["custom_types.Integer"],
-    ) -> xr.Dataset: ...
-
-    @overload
-    def draw(
-        self,
-        n: "custom_types.Integer",
-        *,
-        named_only: Literal[False],
-        as_xarray: Literal[True],
-        seed: Optional["custom_types.Integer"],
+        seed: "custom_types.SeedType",
     ) -> xr.Dataset: ...
 
     def draw(self, n, *, named_only=True, as_xarray=False, seed=None):
@@ -598,10 +622,12 @@ class Model:
         :type n: custom_types.Integer
         :param named_only: Whether to return only named components. Defaults to True.
         :type named_only: bool
-        :param as_xarray: Whether to return results as xarray Dataset. Defaults to False.
+        :param as_xarray: Whether to return results as xarray Dataset. Requires
+            ``named_only=True``. Defaults to False.
         :type as_xarray: bool
-        :param seed: Random seed for reproducible sampling. Defaults to None.
-        :type seed: Optional[custom_types.Integer]
+        :param seed: Source of randomness (see :py:func:`scistanpy.utils.get_rng`).
+            Defaults to None.
+        :type seed: custom_types.SeedType
 
         :returns: Sampled values in requested format
         :rtype: Union[dict[str, npt.NDArray], dict[AbstractModelComponent, npt.NDArray], xr.Dataset]
@@ -612,7 +638,12 @@ class Model:
             >>> # Draw 1000 samples as an xarray Dataset
             >>> dataset = model.draw(1000, as_xarray=True)
         """
-        # Draw from all observables
+        if as_xarray and not named_only:
+            raise ValueError("Only named components can be returned as an xarray.")
+
+        # Draw from all observables. One generator is shared by all observables
+        # so that they do not reuse the same random stream.
+        seed = utils.get_rng(seed)
         draws: dict[abstract_model_component.AbstractModelComponent, npt.NDArray] = {}
         for observable in self.observables:
             _, draws = observable.draw(n, _drawn=draws, seed=seed)
@@ -638,7 +669,7 @@ class Model:
 
         This method converts the SciStanPy model into a PyTorch module that
         can be optimized using standard PyTorch training procedures for
-        maximum likelihood estimation or variational inference. The inputs to this
+        maximum a posteriori estimation or variational inference. The inputs to this
         module (i.e., keyword arguments to its ``forward`` method) are all observed
         data; the output is the likelihood of that data given the current model
         parameters.
@@ -651,7 +682,7 @@ class Model:
 
         The compiled model preserves the probabilistic structure while
         enabling gradient-based optimization of model parameters. It's
-        particularly useful for maximum likelihood estimation and can
+        particularly useful for maximum a posteriori estimation and can
         leverage GPU acceleration for large models.
         """
         return nn_module.PyTorchModel(self, seed=seed)
@@ -670,7 +701,7 @@ class Model:
         """
         return stan_model.StanModel(self, **kwargs)
 
-    def mle(
+    def map(
         self,
         epochs: "custom_types.Integer" = DEFAULT_N_EPOCHS,
         early_stop: "custom_types.Integer" = DEFAULT_EARLY_STOP,
@@ -679,12 +710,16 @@ class Model:
         device: "custom_types.Integer" | str = "cpu",
         seed: Optional["custom_types.Integer"] = None,
         mixed_precision: bool = False,
-    ) -> "mle_module.MLE":
-        """Compute maximum likelihood estimates of model parameters.
+    ) -> "map_module.MAP":
+        """Compute maximum a posteriori (MAP) estimates of model parameters.
 
-        This method fits a PyTorch model to observed data by minimizing
-        the negative log-likelihood, providing point estimates of all
-        model parameters along with optimization diagnostics.
+        This method fits a PyTorch model to observed data by minimizing the
+        negative log joint density (log-likelihood plus the log prior densities
+        of all latent parameters), providing point estimates of all model parameters
+        along with optimization diagnostics.
+        Densities are evaluated on the constrained scale (no change-of-variables
+        adjustment), so this is the mode of the posterior density of the
+        constrained parameters.
 
         :param epochs: Maximum number of training epochs. Note that one step is one
             epoch as the model must be evaluated over all observable data to calculate
@@ -706,8 +741,8 @@ class Model:
         :param mixed_precision: Whether to use mixed precision training. Defaults to False.
         :type mixed_precision: bool
 
-        :returns: MLE results with parameter estimates and diagnostics
-        :rtype: mle_module.MLE
+        :returns: MAP results with parameter estimates and diagnostics
+        :rtype: map_module.MAP
 
         The optimization process:
 
@@ -718,16 +753,16 @@ class Model:
         - Returns parameter estimates and fitted distributions
 
         Example:
-            >>> # Basic MLE with default settings
-            >>> mle_result = model.mle(data=observed_data)
+            >>> # Basic MAP estimation with default settings
+            >>> map_result = model.map(data=observed_data)
             >>> # GPU-accelerated with custom settings
-            >>> mle_result = model.mle(data=obs, device='cuda', epochs=50000, lr=0.01)
+            >>> map_result = model.map(data=obs, device='cuda', epochs=50000, lr=0.01)
 
 
         .. note::
-            The ``mle`` method is much cheaper to run than ``mcmc`` and can be a
+            The ``map`` method is much cheaper to run than ``mcmc`` and can be a
             useful first step for model validation and debugging. Also note that,
-            via the :py:class:`scistanpy.model.results.mle.MLE` object returned,
+            via the :py:class:`scistanpy.model.results.map.MAP` object returned,
             you can bootstrap observed data to obtain uncertainty estimates about
             the observed data.
         """
@@ -757,8 +792,8 @@ class Model:
             mixed_precision=mixed_precision,
         )
 
-        # Get the MLE estimate for all model parameters
-        max_likelihood = {
+        # Get the MAP estimate for all model parameters
+        map_estimate = {
             k: v.detach().cpu().numpy()
             for k, v in pytorch_model.export_params().items()
         }
@@ -766,14 +801,23 @@ class Model:
         # Get the distributions of the parameters
         distributions = pytorch_model.export_distributions()
 
-        # Return the MLE estimate, the distributions, and the loss trajectory
-        return mle_module.MLE(
+        # Return the MAP estimate, the distributions, and the loss trajectory
+        return map_module.MAP(
             model=self,
-            mle_estimate=max_likelihood,
+            map_estimate=map_estimate,
             distributions=distributions,
             losses=loss_trajectory.detach().cpu().numpy(),
             data={k: v.detach().cpu().numpy() for k, v in data.items()},
         )
+
+    def mle(self, *args, **kwargs) -> "map_module.MAP":
+        """Deprecated alias of :py:meth:`map`."""
+        warnings.warn(
+            "`Model.mle` is deprecated; use `Model.map` instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.map(*args, **kwargs)
 
     def _get_simulation_data(
         self, seed: Optional["custom_types.Integer"]
@@ -796,17 +840,18 @@ class Model:
             for observable in self.observables
         }
 
-    def simulate_mle(self, **kwargs) -> tuple[dict[str, npt.NDArray], "mle_module.MLE"]:
-        """Simulate data from model prior and fit via maximum likelihood.
+    def simulate_map(self, **kwargs) -> tuple[dict[str, npt.NDArray], "map_module.MAP"]:
+        """Simulate data from model prior and fit via MAP estimation.
 
         This method performs a complete simulation study by first generating
         synthetic data from the model's prior distribution, then fitting
-        the model to this simulated data using maximum likelihood estimation.
+        the model to this simulated data using :py:meth:`map` (a maximum a
+        posteriori estimate).
 
-        :param kwargs: Keyword arguments passed to mle() method (except 'data')
+        :param kwargs: Keyword arguments passed to map() method (except 'data')
 
-        :returns: Tuple of (simulated_data, mle_results)
-        :rtype: tuple[dict[str, npt.NDArray], mle_module.MLE]
+        :returns: Tuple of (simulated_data, map_results)
+        :rtype: tuple[dict[str, npt.NDArray], map_module.MAP]
 
         This is particularly useful for:
 
@@ -814,20 +859,31 @@ class Model:
         - Assessing parameter identifiability (e.g. by running multiple simulations)
         - Verifying implementation correctness
 
-        The simulated data is automatically passed to the MLE fitting
+        The simulated data is automatically passed to the MAP fitting
         procedure, overriding any data specification in kwargs.
 
         Example:
             >>> # Simulate and fit with custom settings
-            >>> sim_data, mle_fit = model.simulate_mle(epochs=10000, lr=0.01)
+            >>> sim_data, map_fit = model.simulate_map(epochs=10000, lr=0.01)
         """
         # TODO: This and the other simulate method should include non-observables
-        # in the returned MLE as well.
+        # in the returned MAP as well.
         # Get the data
         kwargs["data"] = self._get_simulation_data(seed=kwargs.get("seed"))
 
         # Fit the model
-        return kwargs["data"], self.mle(**kwargs)
+        return kwargs["data"], self.map(**kwargs)
+
+    def simulate_mle(
+        self, **kwargs
+    ) -> tuple[dict[str, npt.NDArray], "map_module.MAP"]:
+        """Deprecated alias of :py:meth:`simulate_map`."""
+        warnings.warn(
+            "`Model.simulate_mle` is deprecated; use `Model.simulate_map` instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.simulate_map(**kwargs)
 
     @overload
     def mcmc(
@@ -1015,7 +1071,7 @@ class Model:
             >>> sim_data, mcmc_results = model.simulate_mcmc(chains=4, iter_sampling=1000)
         """
         # Update the model name
-        if kwargs.get("model_name") == DEFAULT_MODEL_NAME:
+        if kwargs.get("model_name", DEFAULT_MODEL_NAME) == DEFAULT_MODEL_NAME:
             kwargs["model_name"] = f"{DEFAULT_MODEL_NAME}-simulated"
 
         # Get the data
@@ -1170,7 +1226,7 @@ class Model:
 
         :raises ValueError: If default data has not been set
 
-        Default data is used automatically by methods like mle() and mcmc()
+        Default data is used automatically by methods like map() and mcmc()
         when no explicit data is provided, streamlining common workflows.
         """
         if getattr(self, "_default_data", None) is None:
@@ -1296,7 +1352,7 @@ class Model:
         :rtype: tuple[scistanpy.parameters.Parameter, ...]
 
         These are the latent variables and hyperparameters that will be
-        inferred during MCMC sampling or optimized during MLE fitting.
+        inferred during MCMC sampling or optimized during MAP fitting.
         """
         return tuple(
             filter(

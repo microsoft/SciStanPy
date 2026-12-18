@@ -59,6 +59,7 @@ class TestInit:
         assert hasattr(ssp, "Constant")
         assert hasattr(ssp, "parameters")
         assert hasattr(ssp, "results")
+        assert hasattr(ssp, "operations")
 
 
 # ---------------------------------------------------------------------------

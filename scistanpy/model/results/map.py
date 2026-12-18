@@ -1,26 +1,29 @@
 # Copyright (c) Microsoft Corporation.
 # Licensed under the MIT license.
 
-"""Maximum likelihood estimation results analysis and visualization for SciStanPy
-models.
+"""Results analysis and visualization for maximum a posteriori (MAP) estimates
+from :py:meth:`Model.map <scistanpy.model.model.Model.map>`.
 
-This module provides analysis tools for maximum likelihood estimation
+The optimized objective includes the log prior densities of all latent parameters
+as well as the log-likelihood.
+
+This module provides analysis tools for these point-estimate
 results from SciStanPy models. It offers diagnostic plots, calibration
-checks, and posterior predictive analysis tools designed specifically for MLE-based
+checks, and posterior predictive analysis tools designed specifically for MAP-based
 inference workflows.
 
-The module centers around three main classes: MLEParam for individual parameter
-estimates, MLE for complete model results, and MLEInferenceRes class, which wraps
-ArviZ InferenceData objects with specialized methods for MLE result analysis. Together,
+The module centers around three main classes: MAPParam for individual parameter
+estimates, MAP for complete model results, and MAPInferenceRes class, which wraps
+ArviZ InferenceData objects with specialized methods for MAP result analysis. Together,
 these classes provide the estimated parameter values and the fitted probability
-distributions resulting from MLE analysis, and allow for downstream analysis including
+distributions resulting from MAP estimation, and allow for downstream analysis including
 uncertainty quantification and posterior predictive sampling. It provides both individual
 diagnostic tools and analysis workflows that combine multiple checks
 into unified reporting interfaces.
 
 Key Features:
-    - Individual parameter MLE estimates with associated distributions
-    - Complete model MLE results with loss tracking and diagnostics
+    - Individual parameter MAP estimates with associated distributions
+    - Complete model MAP results with loss tracking and diagnostics
     - Posterior predictive checking workflows
     - Model calibration analysis with quantitative metrics
     - Interactive visualization with customizable display options
@@ -39,9 +42,9 @@ Performance Considerations:
     - Batch sampling prevents memory overflow for large sample requests
     - GPU acceleration is preserved through PyTorch distribution objects
 
-The module is designed to work with SciStanPy's MLE estimation workflow,
+The module is designed to work with SciStanPy's MAP estimation workflow,
 providing immediate access to model diagnostics and validation tools
-once MLE fitting is complete. The MLE results can be used for various purposes
+once MAP fitting is complete. The MAP results can be used for various purposes
 including model comparison, uncertainty quantification, and as initialization for
 more sophisticated inference procedures like MCMC sampling.
 """
@@ -50,6 +53,7 @@ more sophisticated inference procedures like MCMC sampling.
 
 from __future__ import annotations
 
+import tempfile
 import warnings
 from typing import TYPE_CHECKING, Any, Generator, Literal, Optional, Union, overload
 
@@ -70,16 +74,16 @@ if TYPE_CHECKING:
     from scistanpy import custom_types
 
 
-class MLEToNetCDFConverter(SciStanPyToNetCDFConverter):
+class MAPToNetCDFConverter(SciStanPyToNetCDFConverter):
     """
-    Used for building inference objects from MLE results where the posterior predictive
+    Used for building inference objects from MAP results where the posterior predictive
     samples are too large to fit into memory at once. In this case, we stream the
     posterior predictive samples into the NetCDF file in batches.
     """
 
     def __init__(
         self,
-        results: "MLE",
+        results: "MAP",
         model: "scistanpy.Model",
         data: dict[str, npt.NDArray],
         n: int,
@@ -123,7 +127,7 @@ class MLEToNetCDFConverter(SciStanPyToNetCDFConverter):
                     batch_size=None,
                 )
 
-                # Process all draws. Chain ind is always 0 for MLE results. Add
+                # Process all draws. Chain ind is always 0 for MAP results. Add
                 # '_ppc' suffix to observables.
                 new_total = total_draws + batch_size
                 for batch_ind, draw_ind in enumerate(range(total_draws, new_total)):
@@ -137,24 +141,24 @@ class MLEToNetCDFConverter(SciStanPyToNetCDFConverter):
                 pbar.update(batch_size)
 
 
-class MLEParam:
-    """Container for maximum likelihood estimate of a single model parameter.
+class MAPParam:
+    """Container for the maximum a posteriori estimate of a single model parameter.
 
-    This class encapsulates the MLE result for an individual parameter,
+    This class encapsulates the MAP result for an individual parameter,
     including the estimated value and the corresponding fitted probability
     distribution. It provides methods for sampling from the fitted distribution
     and accessing parameter properties.
 
     :param name: Name of the parameter in the model
     :type name: str
-    :param value: Maximum likelihood estimate of the parameter value.
+    :param value: Maximum a posteriori estimate of the parameter value.
                  Can be None for some distribution types.
     :type value: Optional[npt.NDArray]
     :param distribution: Fitted probability distribution object
     :type distribution: custom_types.SciStanPyDistribution
 
     :ivar name: Parameter name identifier
-    :ivar mle: Stored maximum likelihood estimate
+    :ivar map: Stored maximum a posteriori estimate
     :ivar distribution: Fitted distribution for sampling and analysis
 
     The class maintains both point estimates and distributional representations,
@@ -164,12 +168,12 @@ class MLEParam:
     Example:
         .. code-block:: python
 
-            # Run MLE fitting
-            mle_result = model.mle(data=observed_data)
+            # Run MAP fitting
+            map_result = model.map(data=observed_data)
 
-            # Access a specific parameter (an instance of `MLEParam`) describing
-            # the MLE results for that parameter
-            mle_param = mle_result.mu
+            # Access a specific parameter (an instance of `MAPParam`) describing
+            # the MAP results for that parameter
+            map_param = map_result.mu
     """
 
     def __init__(
@@ -181,7 +185,7 @@ class MLEParam:
 
         # Store the inputs
         self.name = name
-        self.mle = value
+        self.map = value
         self.distribution = distribution
 
     def draw(
@@ -237,25 +241,25 @@ class MLEParam:
         )
 
 
-class MLEInferenceRes(InferenceRes):
-    """Object that holds results from maximum likelihood estimation.
+class MAPInferenceRes(InferenceRes):
+    """Object that holds results from maximum a posteriori estimation.
 
-    This class extends the base InferenceRes to handle MLE-specific
+    This class extends the base InferenceRes to handle MAP-specific
     functionality, particularly the construction of ArviZ InferenceData
-    objects from MLE results. It supports both in-memory and Dask-based
+    objects from MAP results. It supports both in-memory and Dask-based
     processing for large datasets.
 
     :param model: Original SciStanPy model
     :type model: Union[scistanpy.Model, None]
-    :param results: MLE results object
-    :type results: Union[MLE, None]
+    :param results: MAP results object
+    :type results: Union[MAP, None]
     :param data: Observed data used for parameter estimation
     :type data: dict[str, npt.NDArray]
     :param precision: Numerical precision for stored samples when using Dask.
         Options are "double", "single", or "half". Defaults to "single".
     :type precision: Literal["double", "single", "half"]
     :param inference_obj: Pre-existing ArviZ InferenceData object or filename.
-        If None, it will be built from MLE results. Defaults to None.
+        If None, it will be built from MAP results. Defaults to None.
     :type inference_obj: Optional[az.InferenceData | str]
     :param mib_per_chunk: Memory chunk size in MiB when using Dask. If None,
         defaults to automatic chunk sizing. Defaults to None.
@@ -271,15 +275,22 @@ class MLEInferenceRes(InferenceRes):
     :type seed: Optional[custom_types.Integer]
     :param batch_size: Batch size for memory-efficient sampling. Defaults to None.
     :type batch_size: Optional[custom_types.Integer]
+    :param legacy_mle_group: Whether to accept a loaded ``inference_obj`` that
+        stores the point estimates in an ``mle`` group (written before ``mle``
+        was renamed ``map``). The group is renamed ``map``. Defaults to False.
+    :type legacy_mle_group: bool
+
+    :raises ValueError: If the loaded ``inference_obj`` has an ``mle`` group and
+        ``legacy_mle_group`` is False.
     """
 
-    RESULTS_TO_NETCDF_CONVERTER = MLEToNetCDFConverter
+    RESULTS_TO_NETCDF_CONVERTER = MAPToNetCDFConverter
 
     def __init__(
         self,
         *,
         model: Union["scistanpy.Model", None] = None,
-        results: Union["MLE", None] = None,
+        results: Union["MAP", None] = None,
         data: Optional[dict[str, npt.NDArray]] = None,
         precision: Literal["double", "single", "half"] = "single",
         inference_obj: Optional[az.InferenceData | str] = None,
@@ -289,6 +300,7 @@ class MLEInferenceRes(InferenceRes):
         n: int = 1000,
         seed: Optional["custom_types.Integer"] = None,
         batch_size: Optional["custom_types.Integer"] = None,
+        legacy_mle_group: bool = False,
     ):
         # Store values for 'n', 'seed', and 'batch_size'
         self.n = n
@@ -307,6 +319,17 @@ class MLEInferenceRes(InferenceRes):
             output_filename=output_filename,
         )
 
+        # Files written before the rename store the estimates in an "mle" group
+        if "mle" in self.inference_obj.groups():
+            if not legacy_mle_group:
+                raise ValueError(
+                    "The inference object stores the point estimates in an 'mle' "
+                    "group, which has been renamed 'map'. Pass "
+                    "`legacy_mle_group=True` to load it."
+                )
+            self.inference_obj.add_groups(map=self.inference_obj.mle)
+            del self.inference_obj.mle
+
     def _build_inference_obj(
         self,
         data: dict[str, npt.NDArray],
@@ -315,7 +338,7 @@ class MLEInferenceRes(InferenceRes):
         output_filename: str | None,
         **converter_kwargs: Any,
     ) -> str | az.InferenceData:
-        """Build the ArviZ InferenceData object from MLE results.
+        """Build the ArviZ InferenceData object from MAP results.
 
         This method constructs the InferenceData object by drawing samples
         from the fitted parameter distributions and organizing them into
@@ -335,15 +358,22 @@ class MLEInferenceRes(InferenceRes):
         :param converter_kwargs: Additional keyword arguments for the converter.
         :type converter_kwargs: Any
 
-        :returns: Structured inference data object with all MLE results if not
+        :returns: Structured inference data object with all MAP results if not
             using Dask; otherwise, returns the filename of the saved NetCDF file.
         :rtype: az.InferenceData | str
         """
-        # Build the MLE point-estimate dataset.
-        mle_dataset = self._build_mle_dataset()
+        # Build the MAP point-estimate dataset.
+        map_dataset = self._build_map_dataset()
 
         # We use the parent method if running with dask
         if self.use_dask:
+
+            # Write to a temporary file if no output filename is provided. The
+            # file is kept, as the data are loaded lazily from it.
+            if output_filename is None:
+                with tempfile.NamedTemporaryFile(suffix=".nc", delete=False) as f:
+                    output_filename = f.name
+
             filename = super()._build_inference_obj(
                 data=data,
                 precision=precision,
@@ -355,9 +385,9 @@ class MLEInferenceRes(InferenceRes):
                 **converter_kwargs,
             )
 
-            # Append the MLE group to the NetCDF file *before* it is loaded
+            # Append the MAP group to the NetCDF file *before* it is loaded
             # by the base class, avoiding the file-already-open conflict.
-            mle_dataset.to_netcdf(filename, mode="a", group="mle", engine="h5netcdf")
+            map_dataset.to_netcdf(filename, mode="a", group="map", engine="h5netcdf")
 
             return filename
 
@@ -377,7 +407,7 @@ class MLEInferenceRes(InferenceRes):
             draws[
                 [
                     varname
-                    for varname, mle_param in self.results.model_varname_to_mle.items()
+                    for varname in self.results.model_varname_to_map
                     if not self.model.all_model_components_dict[varname].observable
                 ]
             ]
@@ -394,54 +424,54 @@ class MLEInferenceRes(InferenceRes):
             posterior_predictive=draws[
                 [
                     varname
-                    for varname, mle_param in self.results.model_varname_to_mle.items()
+                    for varname in self.results.model_varname_to_map
                     if self.model.all_model_components_dict[varname].observable
                 ]
             ],
         )
 
-        # Add the MLE group directly to the in-memory inference data
-        inference_data.add_groups(mle=mle_dataset)
+        # Add the MAP group directly to the in-memory inference data
+        inference_data.add_groups(map=map_dataset)
 
         return inference_data
 
-    def _build_mle_dataset(self) -> xr.Dataset:
-        """Build an xarray Dataset of MLE point estimates.
+    def _build_map_dataset(self) -> xr.Dataset:
+        """Build an xarray Dataset of MAP point estimates.
 
-        Constructs a Dataset containing the MLE values for all parameters
+        Constructs a Dataset containing the MAP values for all parameters
         that have non-None estimates. Dimensions match those of the posterior
         draws (minus the sample/draw dimension).
 
-        :returns: Dataset of MLE point estimates.
+        :returns: Dataset of MAP point estimates.
         :rtype: xr.Dataset
         """
-        # Collect MLE values, prepending a dummy sample axis for
+        # Collect MAP values, prepending a dummy sample axis for
         # compatibility with _dict_to_xarray
-        extracted_mle = {
-            self.model.all_model_components_dict[varname]: mle_param.mle[np.newaxis]
-            for varname, mle_param in self.results.model_varname_to_mle.items()
-            if mle_param.mle is not None
+        extracted_map = {
+            self.model.all_model_components_dict[varname]: map_param.map[np.newaxis]
+            for varname, map_param in self.results.model_varname_to_map.items()
+            if map_param.map is not None
         }
-        assert len(extracted_mle) > 0, "No MLE estimates found"
+        assert len(extracted_map) > 0, "No MAP estimates found"
 
         # pylint: disable=protected-access
-        mle_dataset = self.model._dict_to_xarray(extracted_mle)
-        return mle_dataset.squeeze("n", drop=True)
+        map_dataset = self.model._dict_to_xarray(extracted_map)
+        return map_dataset.squeeze("n", drop=True)
 
 
-class MLE:
-    """Complete maximum likelihood estimation results for a SciStanPy model.
+class MAP:
+    """Complete maximum a posteriori estimation results for a SciStanPy model.
 
     This class encapsulates the full results of a call to
-    :py:meth:`Model.mle() <scistanpy.model.model.Model.mle>` for MLE parameter
+    :py:meth:`Model.map() <scistanpy.model.model.Model.map>` for MAP parameter
     estimation, including parameter estimates, fitted distributions, optimization
     diagnostics, and utilities for further analysis. It provides a
-    comprehensive interface for working with MLE results.
+    comprehensive interface for working with MAP results.
 
     :param model: Original SciStanPy model
     :type model: scistanpy.Model
-    :param mle_estimate: Dictionary of parameter names to their MLE values
-    :type mle_estimate: dict[str, npt.NDArray]
+    :param map_estimate: Dictionary of parameter names to their MAP values
+    :type map_estimate: dict[str, npt.NDArray]
     :param distributions: Dictionary of parameter names to fitted distributions
     :type distributions: dict[str, torch.distributions.Distribution]
     :param losses: Array of loss values throughout optimization
@@ -451,18 +481,18 @@ class MLE:
 
     :ivar model: Reference to the original model
     :ivar data: Observed data used for fitting
-    :ivar model_varname_to_mle: Mapping from parameter names to MLEParam objects
+    :ivar model_varname_to_map: Mapping from parameter names to MAPParam objects
     :ivar losses: DataFrame containing loss trajectory and diagnostics
 
-    :raises ValueError: If MLE estimate keys are not subset of distribution keys
+    :raises ValueError: If MAP estimate keys are not subset of distribution keys
     :raises ValueError: If parameter names conflict with existing attributes
 
     The class automatically creates attributes for each parameter, allowing, e.g.,
-    direct access to a parameter named ``mu`` using the syntax ``mle_result.mu``.
+    direct access to a parameter named ``mu`` using the syntax ``map_result.mu``.
     It also exposes a
-    :py:meth:`method for bootstrapping <scistanpy.model.results.mle.MLE.get_inference_obj>`
+    :py:meth:`method for bootstrapping <scistanpy.model.results.map.MAP.get_inference_obj>`
     samples from the fit model, providing a relatively cheap way to quantify uncertainty
-    around MLE estimates.
+    around MAP estimates.
 
     Key Features:
 
@@ -475,55 +505,55 @@ class MLE:
     Example:
         .. code-block:: python
 
-            # Run MLE fitting
-            mle_result = model.mle(data=observed_data)
+            # Run MAP fitting
+            map_result = model.map(data=observed_data)
 
             # Access optimization diagnostics
-            loss_plot = mle_result.plot_loss_curve(logy=True)
+            loss_plot = map_result.plot_loss_curve(logy=True)
 
             # Sample from all fitted distributions
-            parameter_samples = mle_result.draw(n=1000, as_xarray=True)
+            parameter_samples = map_result.draw(n=1000, as_xarray=True)
 
             # Sample from a specific parameter
-            mu_samples = mle_result.mu.draw(1000)
+            mu_samples = map_result.mu.draw(1000)
 
             # Create inference object for detailed analysis
-            inference_obj = mle_result.get_inference_obj(n=2000)
+            inference_obj = map_result.get_inference_obj(n=2000)
     """
 
     def __init__(
         self,
         model: "scistanpy.Model",
-        mle_estimate: dict[str, npt.NDArray],
+        map_estimate: dict[str, npt.NDArray],
         distributions: dict[str, torch.distributions.Distribution],
         losses: npt.NDArray,
         data: dict[str, npt.NDArray],
     ):
 
-        # The keys of the mle estimate should be a subset of the keys of the distributions
-        if not set(mle_estimate.keys()).issubset(distributions.keys()):
+        # The keys of the MAP estimate should be a subset of the keys of the distributions
+        if not set(map_estimate.keys()).issubset(distributions.keys()):
             raise ValueError(
-                "Keys of mle estimate should be a subset of the keys of the distributions"
+                "Keys of MAP estimate should be a subset of the keys of the distributions"
             )
 
         # Record the model and data
         self.model = model
         self.data = data
 
-        # Store inputs. Each key in the mle estimate will be mapped to an instance
+        # Store inputs. Each key in the MAP estimate will be mapped to an instance
         # variable. We only keep named model components here (presumably, unnamed
         # components are not of interest)
-        self.model_varname_to_mle: dict[str, MLEParam] = {
-            key: MLEParam(name=key, value=mle_estimate.get(key), distribution=value)
+        self.model_varname_to_map: dict[str, MAPParam] = {
+            key: MAPParam(name=key, value=map_estimate.get(key), distribution=value)
             for key, value in distributions.items()
             if key in model.named_model_components_dict
         }
 
-        # Set an attribute for all MLE parameters
-        for k, v in self.model_varname_to_mle.items():
+        # Set an attribute for all MAP parameters
+        for k, v in self.model_varname_to_map.items():
             if hasattr(self, k):
                 raise ValueError(
-                    f"MLE parameter {k} already exists in the model. Please rename it."
+                    f"MAP parameter {k} already exists in the model. Please rename it."
                 )
             setattr(self, k, v)
 
@@ -561,9 +591,9 @@ class MLE:
 
         Example:
             >>> # Standard logarithmic loss plot
-            >>> loss_plot = mle_result.plot_loss_curve()
+            >>> loss_plot = map_result.plot_loss_curve()
             >>> # Linear scale loss plot
-            >>> linear_plot = mle_result.plot_loss_curve(logy=False)
+            >>> linear_plot = map_result.plot_loss_curve(logy=False)
         """
         # Get y-label and title
         y = "-log pdf/pmf"
@@ -632,14 +662,14 @@ class MLE:
 
         - Uncertainty propagation through model predictions
         - Bayesian model comparison and validation
-        - Posterior predictive checking with MLE-based approximations
+        - Posterior predictive checking with MAP-based approximations
         - Sensitivity analysis of parameter estimates
 
         Example:
             >>> # Draw samples as dictionary
-            >>> samples = mle_result.draw(1000, seed=42)
+            >>> samples = map_result.draw(1000, seed=42)
             >>> # Draw as structured xarray Dataset
-            >>> dataset = mle_result.draw(1000, as_xarray=True, batch_size=100)
+            >>> dataset = map_result.draw(1000, as_xarray=True, batch_size=100)
         """
         # Set the seed if provided
         if seed is not None:
@@ -648,7 +678,7 @@ class MLE:
         # Draw samples
         draws = {
             self.model.all_model_components_dict[k]: v.draw(n, batch_size=batch_size)
-            for k, v in self.model_varname_to_mle.items()
+            for k, v in self.model_varname_to_map.items()
         }
 
         # If returning as an xarray or InferenceData object, convert the draws to
@@ -671,11 +701,11 @@ class MLE:
         netcdf_filename: str | None = None,
         precision: Literal["double", "single", "half"] = "single",
         mib_per_chunk: custom_types.Integer | None = None,
-    ) -> MLEInferenceRes:
-        """Create ArviZ-compatible inference data object from MLE results.
+    ) -> MAPInferenceRes:
+        """Create ArviZ-compatible inference data object from MAP results.
 
         This method constructs a comprehensive inference data structure that
-        integrates MLE results with the ArviZ ecosystem for Bayesian analysis. Samples
+        integrates MAP results with the ArviZ ecosystem for Bayesian analysis. Samples
         are bootstrapped from the fitted parameter distributions to approximate
         posterior distributions. It organizes parameter samples, observed data,
         and posterior predictive samples into a standardized format.
@@ -699,8 +729,8 @@ class MLE:
             defaults to automatic chunk sizing. Defaults to None.
         :type mib_per_chunk: Optional[custom_types.Integer]
 
-        :returns: Structured inference data object with all MLE results
-        :rtype: results.MLEInferenceRes
+        :returns: Structured inference data object with all MAP results
+        :rtype: results.MAPInferenceRes
 
         The resulting inference object contains:
 
@@ -726,10 +756,10 @@ class MLE:
             Samples are drawn using the optimized value of their parent parameters.
             For example, if a parameter ``y`` is defined in the model as
             ``y ~ Normal(mu, sigma)``, where ``mu`` and ``sigma`` are also parameters
-            in the model, then samples of ``y`` will be drawn using the MLE values
+            in the model, then samples of ``y`` will be drawn using the MAP values
             of ``mu`` and ``sigma``. This means that uncertainty in ``mu`` and
             ``sigma`` is not propagated to ``y``. This is a limitation of the
-            MLE-based approach and should be considered when interpreting results.
+            MAP-based approach and should be considered when interpreting results.
 
         .. important::
             Related to the above, for root-level parameters with constant values
@@ -741,13 +771,13 @@ class MLE:
 
         Example:
             >>> # Create inference object with default settings
-            >>> inference_obj = mle_result.get_inference_obj()
+            >>> inference_obj = map_result.get_inference_obj()
             >>> # Generate larger sample with custom batch size
-            >>> inference_obj = mle_result.get_inference_obj(
+            >>> inference_obj = map_result.get_inference_obj(
             ...     n=5000, batch_size=500, seed=42
             ... )
         """
-        return MLEInferenceRes(
+        return MAPInferenceRes(
             model=self.model,
             results=self,
             data=self.data,

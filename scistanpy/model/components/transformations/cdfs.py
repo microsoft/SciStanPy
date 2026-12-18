@@ -244,74 +244,70 @@ class CDFLike(transformed_parameters.TransformedParameter):
         :returns: List of supporting Stan function names
         :rtype: list[str]
 
-        This method extends the base class implementation to include any
-        additional supporting functions needed for survival function computations.
+        Stan's CDF-like functions sum (or multiply) over vectorized arguments.
+        SciStanPy needs one value per element, so this method defines a wrapper
+        function that loops over the elements of the vectorized arguments.
         """
 
         def get_type(obj: "abstract_model_component.AbstractModelComponent") -> str:
-            return "real" if obj.ndim == 0 or obj.shape[-1] == 1 else "vector"
+            """Stan type of the argument as it appears in the generated statement"""
+            is_scalar = obj.ndim == 0 or obj.shape[-1] == 1
+            if obj.BASE_STAN_DTYPE == "int":
+                return "int" if is_scalar else "array[] int"
+            return "real" if is_scalar else "vector"
 
         # Get base supporting functions
         supporting_funcs = super().get_supporting_functions()
 
-        # Get the typing of inputs and outputs
-        outtype = get_type(self)
-        xtype = get_type(self.x)
-        paramtypes = {
+        # Get the typing of inputs and outputs. The arguments are named after the
+        # transformation's parameters, which are not valid as Stan identifiers in
+        # all cases (e.g., they may clash with Stan functions), so we prefix them.
+        argtypes = {"x": get_type(self.x)} | {
             k: get_type(self[k]) for k in self.__class__.PARAMETER.STAN_TO_SCIPY_NAMES
         }
-
-        # Build the function signature
         signature = (
-            f"{outtype} {self.custom_fname}("
-            + f"{xtype} x, "
-            + ", ".join(f"{v} {k}" for k, v in paramtypes.items())
+            f"{{outtype}} {self.custom_fname}("
+            + ", ".join(f"{v} arg_{k}" for k, v in argtypes.items())
             + ")"
         )
 
-        # Build the function body
-        body = (
-            f"{self.true_fname}(x | "
-            + ", ".join(
-                f"{k}[i]" if v == "vector" else k for k, v in paramtypes.items()
+        # If no argument is vectorized, the output is a scalar
+        vectorized = [k for k, v in argtypes.items() if v in {"vector", "array[] int"}]
+        if not vectorized:
+            assert self.ndim == 0 or self.shape[-1] == 1
+            supporting_funcs.append(
+                signature.format(outtype="real")
+                + "{\n"
+                + f"return {self._get_elementwise_call({k: f'arg_{k}' for k in argtypes})};\n"
+                + "}"
             )
-            + ");"
+            return supporting_funcs
+
+        # Otherwise, all vectorized arguments have the size of the output's last
+        # dimension and we loop over them.
+        assert all(
+            (self[k] if k != "x" else self.x).shape[-1] == self.shape[-1]
+            for k in vectorized
+        )
+        args = {k: f"arg_{k}[i]" if k in vectorized else f"arg_{k}" for k in argtypes}
+        supporting_funcs.append(
+            signature.format(outtype="vector")
+            + "{\n"
+            + f"int N = num_elements(arg_{vectorized[0]});\n"
+            + "vector[N] out;\n"
+            + "for (i in 1:N) {\n"
+            + f"    out[i] = {self._get_elementwise_call(args)};\n"
+            + "    }\n"
+            + "return out;\n}"
         )
 
-        # Define the function
-        if outtype == "real":
-
-            # If output is a scalar, all inputs must be scalars
-            assert xtype == "real" and all(v == "real" for v in paramtypes.values())
-
-            # Add the function definition
-            supporting_funcs.append(f"{signature}{{\nreturn {body}\n}}")
-
-        else:
-
-            # If the output is a vector, at least one input must be a vector
-            assert any(v == "vector" for v in paramtypes.values())
-            assert all(
-                self[k].shape[-1] == self.shape[-1]
-                for k, v in paramtypes.items()
-                if v == "vector"
-            )
-            assert xtype == "real" or (
-                xtype == "vector" and self.x.shape[-1] == self.shape[-1]
-            )
-
-            # We also need a for loop to handle vectorized inputs
-            supporting_funcs.append(
-                signature
-                + "{\n"
-                + f"vector[{self.shape[-1]}] out;\n"
-                + f"for (i in 1:{self.shape[-1]}) {{\n"
-                + f"    out[i] = {body}\n"
-                + "    }\n"
-                + "return out;\n}"
-            )
-
         return supporting_funcs
+
+    def _get_elementwise_call(self, args: dict[str, str]) -> str:
+        """Stan expression for a single element given the argument expressions"""
+        args = args.copy()
+        x = args.pop("x")
+        return self.__class__.PARAMETER.get_stan_cdf_call(self.STAN_SUFFIX, x, **args)
 
     def write_stan_operation(self, **kwargs) -> str:
         """Generate Stan code for the ``CDFLike`` operation.
@@ -339,24 +335,20 @@ class CDFLike(transformed_parameters.TransformedParameter):
 
         return f"{self.custom_fname}({kwargs['x']}, {args})"
 
-    def _get_true_fname(self) -> str:
-        """Helper for `true_fname` property to allow for overriding in child classes"""
-        return f"{self.model_varname}_{self.STAN_SUFFIX}"
-
     @property
     def true_fname(self) -> str:
-        """Get the name of the true Stan distribution function for this CDFLike
-        transformation.
+        """Get the base name of the Stan function for this CDFLike transformation
+        (e.g., ``exponential_lcdf``).
 
-        :returns: True Stan distribution function name
+        :returns: Base Stan function name
         :rtype: str
 
-        This property constructs the name of the true Stan distribution function
-        that performs the actual CDF-like computation. This is used within the
-        custom function to delegate the computation while allowing for custom
-        parameter handling.
+        This is the distribution's ``CDF_FUNCTION_BASE`` (or its Stan distribution
+        name) followed by the suffix of the transformation.
         """
-        return self._get_true_fname()
+        parameter = self.__class__.PARAMETER
+        base = parameter.CDF_FUNCTION_BASE or parameter.STAN_DIST
+        return f"{base}_{self.STAN_SUFFIX}"
 
     @property
     def custom_fname(self) -> str:
@@ -464,6 +456,14 @@ class SurvivalFunction(CDFLike):
     SCIPY_FUNC = "sf"  # The SciPy function for the survival function
     STAN_SUFFIX = "ccdf"  # The suffix for the Stan operation
     TORCH_FUNC = "cdf"
+
+    def _get_elementwise_call(self, args: dict[str, str]) -> str:
+        """Stan has no `_ccdf` functions, so the survival function is computed
+        as the exponential of the log survival function"""
+        args = args.copy()
+        x = args.pop("x")
+        lccdf = self.__class__.PARAMETER.get_stan_cdf_call("lccdf", x, **args)
+        return f"exp({lccdf})"
 
     def run_np_torch_op(self, **draws):
         r"""Execute survival function computation with backend-specific handling.
@@ -581,15 +581,6 @@ class LogCDF(CDFLike):
             return [f"#include {self.__class__.PARAMETER.CUSTOM_LCDF_STANFILE}"]
         return super().get_supporting_functions()
 
-    def _get_true_fname(self) -> str:
-        """
-        If a custom LCDF Stan file is defined, we need to use the function defined
-        in that file rather than the standard one.
-        """
-        if self.__class__.PARAMETER.CUSTOM_LCDF_STANFILE:
-            return f"{self.__class__.PARAMETER.STAN_DIST}_{self.STAN_SUFFIX}"
-        return super()._get_true_fname()
-
 
 class LogSurvivalFunction(CDFLike):
     r"""Logarithmic survival function transformation.
@@ -676,12 +667,3 @@ class LogSurvivalFunction(CDFLike):
         if self.__class__.PARAMETER.CUSTOM_LSF_STANFILE:
             return [f"#include {self.__class__.PARAMETER.CUSTOM_LSF_STANFILE}"]
         return super().get_supporting_functions()
-
-    def _get_true_fname(self) -> str:
-        """
-        If a custom LSF Stan file is defined, we need to use the function defined
-        in that file rather than the standard one.
-        """
-        if self.__class__.PARAMETER.CUSTOM_LSF_STANFILE:
-            return f"{self.__class__.PARAMETER.STAN_DIST}_{self.STAN_SUFFIX}"
-        return super()._get_true_fname()

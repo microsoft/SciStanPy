@@ -5,13 +5,26 @@
 
 # pylint: disable=missing-function-docstring, missing-class-docstring
 
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 import torch
+from scipy import optimize, stats
 
+from scistanpy import operations as ops
 from scistanpy.model.components.constants import Constant
-from scistanpy.model.components.parameters import HalfNormal, Normal, Poisson
+from scistanpy.model.components.parameters import (
+    Dirichlet,
+    ExpDirichlet,
+    HalfNormal,
+    Multinomial,
+    MultinomialLogTheta,
+    Normal,
+    Poisson,
+)
 from scistanpy.model.model import Model
+from scistanpy.plotting.prior_predictive import PriorPredictiveCheck
 
 
 # ---------------------------------------------------------------------------
@@ -55,6 +68,14 @@ class DiscreteModel(Model):
         super().__init__()
         self.rate = HalfNormal(sigma=5.0)
         self.counts = Poisson(lambda_=self.rate, shape=(10,))
+
+
+class TwoParamModel(Model):
+    def __init__(self):
+        super().__init__()
+        self.mu = Normal(mu=0.0, sigma=1.0)
+        self.sigma = HalfNormal(sigma=1.0)
+        self.y = Normal(mu=self.mu, sigma=self.sigma, shape=(20,))
 
 
 # ---------------------------------------------------------------------------
@@ -132,6 +153,38 @@ class TestForbiddenNames:
 
             BadModel()
 
+    def test_ppc_suffix_forbidden(self):
+        # The suffix is used to route posterior predictive draws in results
+        class BadModel(Model):
+            def __init__(self):
+                super().__init__()
+                self.mu_ppc = Normal(mu=0.0, sigma=1.0)
+                self.y = Normal(mu=self.mu_ppc, sigma=1.0, shape=(3,))
+
+        with pytest.raises(ValueError, match="_ppc"):
+            BadModel()
+
+    def test_raw_name_clash_forbidden(self):
+        class BadModel(Model):
+            def __init__(self):
+                super().__init__()
+                self.x_raw = Normal(mu=0.0, sigma=1.0)
+                self.x = Normal(mu=self.x_raw, sigma=1.0, shape=(3,), noncentered=True)
+                self.y = Normal(mu=self.x, sigma=1.0)
+
+        with pytest.raises(ValueError, match="x_raw"):
+            BadModel()
+
+    def test_raw_suffix_allowed_without_clash(self):
+        class OkModel(Model):
+            def __init__(self):
+                super().__init__()
+                self.x_raw = Normal(mu=0.0, sigma=1.0)
+                self.x = Normal(mu=self.x_raw, sigma=1.0, noncentered=False)
+                self.y = Normal(mu=self.x, sigma=1.0)
+
+        assert "x_raw" in OkModel()
+
 
 # ---------------------------------------------------------------------------
 # __contains__ / __getitem__
@@ -188,10 +241,37 @@ class TestModelImmutability:
 class TestModelDraw:
     """Test model-level draw functionality."""
 
+    def test_xarray_with_unnamed_array_constant(self):
+        # The unnamed sequence array has a dimension (size 6) that no named
+        # component has; it is not part of the xarray and needs no name
+        ordinals = np.random.default_rng(0).integers(0, 4, (2, 6))
+
+        class ConvModel(Model):
+            def __init__(self):
+                super().__init__()
+                self.w = Normal(mu=0.0, sigma=1.0, shape=(3, 4))
+                self.y = Normal(
+                    mu=ops.convolve_sequence(weights=self.w, ordinals=ordinals),
+                    sigma=1.0,
+                    shape=(2, 4),
+                )
+
+        m = ConvModel()
+
+        assert m.get_dimname_map() == {(0, 4): "a", (1, 3): "b", (1, 2): "c"}
+        assert dict(m.draw(5, as_xarray=True).sizes) == {"n": 5, "a": 4, "b": 3, "c": 2}
+        result = m.map(data={"y": np.zeros((2, 4))}, epochs=5, seed=0, device="cpu")
+        posterior = result.get_inference_obj(n=5).inference_obj.posterior
+        assert posterior["w"].dims == ("chain", "draw", "b", "a")
+
     def test_draw_returns_dict(self):
         m = SimpleModel()
         result = m.draw(5)
         assert isinstance(result, dict)
+
+    def test_unnamed_xarray_rejected(self):
+        with pytest.raises(ValueError, match="named"):
+            SimpleModel().draw(5, named_only=False, as_xarray=True)
 
     def test_draw_named_only_default(self):
         m = SimpleModel()
@@ -277,38 +357,113 @@ class TestToPyTorch:
 
 
 # ---------------------------------------------------------------------------
-# mle()
+# map()
 # ---------------------------------------------------------------------------
-class TestMLE:
-    """Test MLE fitting."""
+class TestMAP:
+    """Test MAP fitting."""
 
-    def test_mle_runs(self):
+    def test_map_runs(self):
         m = SimpleModel()
         data = {"y": np.random.randn(5)}
-        result = m.mle(data=data, epochs=50, seed=0)
+        result = m.map(data=data, epochs=50, seed=0)
         assert result is not None
 
-    def test_mle_with_default_data(self):
+    def test_map_with_default_data(self):
         m = SimpleModel()
         m.default_data = {"y": np.random.randn(5)}
-        result = m.mle(epochs=50, seed=0)
+        result = m.map(epochs=50, seed=0)
         assert result is not None
 
-    def test_mle_no_data_no_default_raises(self):
+    def test_map_no_data_no_default_raises(self):
         m = SimpleModel()
         with pytest.raises(ValueError):
-            m.mle(epochs=50)
+            m.map(epochs=50)
+
+    def test_map_matches_scipy_optimum(self):
+        # The objective is the log posterior without Jacobian terms
+        y = np.random.default_rng(0).normal(1.5, 0.5, 20)
+
+        def neg_log_post(theta):
+            mu, sigma = theta
+            if sigma <= 0:
+                return np.inf
+            return -(
+                stats.norm.logpdf(y, mu, sigma).sum()
+                + stats.norm.logpdf(mu, 0, 1)
+                + stats.halfnorm.logpdf(sigma, scale=1)
+            )
+
+        expected = optimize.minimize(
+            neg_log_post,
+            [1.0, 1.0],
+            method="Nelder-Mead",
+            options={"xatol": 1e-10, "fatol": 1e-12, "maxiter": 10000},
+        )
+        result = TwoParamModel().map(
+            data={"y": y}, epochs=5000, early_stop=50, lr=0.05, seed=0, device="cpu"
+        )
+        np.testing.assert_allclose(
+            [result.mu.map, result.sigma.map], expected.x, rtol=1e-4
+        )
+        np.testing.assert_allclose(
+            result.losses["-log pdf/pmf"].min(), expected.fun, rtol=1e-5
+        )
+
+    @pytest.mark.parametrize("log_simplex", [False, True])
+    def test_simplex_map_matches_closed_form(self, log_simplex):
+        # Multinomial counts with a Dirichlet prior have a MAP at
+        # (c + alpha - 1) / sum(c + alpha - 1). The ExpDirichlet coordinate
+        # density subtracts 1 only for its dependent (last) category.
+        counts = np.array([[5, 32, 3, 10], [0, 7, 9, 4]])
+        alpha = np.array([2.0, 1.5, 1.0, 3.0])
+        n = counts.sum(-1, keepdims=True)
+
+        class SimplexModel(Model):
+            def __init__(self):
+                super().__init__()
+                if log_simplex:
+                    self.theta = ExpDirichlet(alpha=alpha, shape=(2, 4))
+                    self.counts = MultinomialLogTheta(
+                        log_theta=self.theta, N=n, shape=(2, 4)
+                    )
+                else:
+                    self.theta = Dirichlet(alpha=alpha, shape=(2, 4))
+                    self.counts = Multinomial(theta=self.theta, N=n, shape=(2, 4))
+
+        shifted = counts + alpha - 1.0
+        if log_simplex:
+            shifted = counts + alpha
+            shifted[:, -1] -= 1.0
+        expected = shifted / shifted.sum(-1, keepdims=True)
+
+        result = SimplexModel().map(
+            data={"counts": counts},
+            epochs=5000,
+            early_stop=50,
+            lr=0.05,
+            seed=0,
+            device="cpu",
+        )
+        got = np.exp(result.theta.map) if log_simplex else result.theta.map
+        np.testing.assert_allclose(got, expected, atol=1e-5)
+
+    def test_inference_obj_with_dask_and_no_filename(self):
+        y = np.random.default_rng(0).normal(1.5, 0.5, 20)
+        result = TwoParamModel().map(data={"y": y}, epochs=20, seed=0, device="cpu")
+        inference = result.get_inference_obj(n=10, seed=0, use_dask=True)
+        assert inference.inference_obj.posterior_predictive.y.shape == (1, 10, 20)
+        np.testing.assert_allclose(inference.inference_obj.observed_data.y, y)
 
 
 # ---------------------------------------------------------------------------
-# simulate_mle()
+# simulate_map()
 # ---------------------------------------------------------------------------
-class TestSimulateMLE:
-    """Test simulation-based MLE."""
+class TestSimulateMAP:
+    """Test simulation-based MAP estimation."""
 
-    def test_simulate_mle_returns_data_and_result(self):
+    def test_simulate_map_returns_data_and_result(self):
         m = SimpleModel()
-        sim_data, result = m.simulate_mle(epochs=50, seed=0)
+        sim_data, result = m.simulate_map(epochs=50, seed=0)
         assert isinstance(sim_data, dict)
         assert "y" in sim_data
         assert result is not None
@@ -325,3 +480,58 @@ class TestMCMCValidation:
         data = {"y": np.random.randn(5)}
         with pytest.raises(ValueError, match="output"):
             m.mcmc(data=data, delay_run=True)
+
+    @pytest.mark.parametrize(
+        "kwargs, expected",
+        [
+            ({}, "model-simulated"),
+            ({"model_name": "model"}, "model-simulated"),
+            ({"model_name": "custom"}, "custom"),
+        ],
+    )
+    def test_simulate_mcmc_model_name(self, monkeypatch, kwargs, expected):
+        received = {}
+        monkeypatch.setattr(Model, "mcmc", lambda self, **kw: received.update(kw))
+        SimpleModel().simulate_mcmc(**kwargs)
+        assert received["model_name"] == expected
+
+
+# ---------------------------------------------------------------------------
+# Derived quantities
+# ---------------------------------------------------------------------------
+def test_named_component_must_feed_observable():
+    """Named components that do not feed an observable are rejected."""
+
+    class DerivedModel(Model):
+        def __init__(self):
+            super().__init__()
+            self.a = HalfNormal(sigma=1.0, shape=(3,))
+            self.b = HalfNormal(sigma=1.0, shape=(3,))
+            self.ratio = self.a / self.b
+            self.y = Normal(mu=self.a + self.b, sigma=1.0)
+
+    with pytest.raises(ValueError, match="ratio"):
+        DerivedModel()
+
+
+# ---------------------------------------------------------------------------
+# Prior predictive checks
+# ---------------------------------------------------------------------------
+def test_prior_predictive_updates_array_constants():
+    """Sliders for elements of array constants update those elements."""
+
+    class ArrayModel(Model):
+        def __init__(self):
+            super().__init__()
+            self.y = Normal(mu=np.array([0.0, 1.0, 2.0]), sigma=1.0)
+
+    model = ArrayModel()
+    check = object.__new__(PriorPredictiveCheck)
+    check.model = model
+    check.float_sliders = {
+        "y.mu[1]": SimpleNamespace(value=5.0),
+        "y.sigma": SimpleNamespace(value=2.0),
+    }
+    check._update_model()  # pylint: disable=protected-access
+    np.testing.assert_array_equal(model["y.mu"].value, [0.0, 5.0, 2.0])
+    assert model["y.sigma"].value == 2.0

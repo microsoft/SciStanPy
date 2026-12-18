@@ -1,7 +1,7 @@
 # Copyright (c) Microsoft Corporation.
 # Licensed under the MIT license.
 
-"""Tests for scistanpy.model.results module (MLE results and HMC diagnostics)."""
+"""Tests for scistanpy.model.results module (MAP results and HMC diagnostics)."""
 
 # pylint: disable=missing-function-docstring, missing-class-docstring
 
@@ -16,6 +16,7 @@ import xarray as xr
 from scistanpy.model.components.parameters import HalfNormal, Normal
 from scistanpy.model.model import Model
 from scistanpy.model.results.hmc import SampleResults, get_n_samples, sampling_complete
+from scistanpy.model.results.map import MAPInferenceRes
 
 
 # ---------------------------------------------------------------------------
@@ -37,80 +38,90 @@ class HierarchicalModel(Model):
 
 
 # ---------------------------------------------------------------------------
-# MLE results
+# MAP results
 # ---------------------------------------------------------------------------
-class TestMLEResults:
-    """Test MLE result object."""
+class TestMAPResults:
+    """Test MAP result object."""
 
-    def test_mle_has_loss_trajectory(self):
+    def test_map_has_loss_trajectory(self):
         m = SimpleModel()
         data = {"y": np.random.randn(5)}
-        result = m.mle(data=data, epochs=50, seed=0)
+        result = m.map(data=data, epochs=50, seed=0)
         assert hasattr(result, "losses")
         assert len(result.losses) > 0
 
-    def test_mle_has_parameter_attributes(self):
+    def test_map_has_parameter_attributes(self):
         m = SimpleModel()
         data = {"y": np.random.randn(5)}
-        result = m.mle(data=data, epochs=50, seed=0)
+        result = m.map(data=data, epochs=50, seed=0)
         assert hasattr(result, "mu")
 
-    def test_mle_param_has_mle_estimate(self):
+    def test_map_param_has_map_estimate(self):
         m = SimpleModel()
         data = {"y": np.random.randn(5)}
-        result = m.mle(data=data, epochs=50, seed=0)
+        result = m.map(data=data, epochs=50, seed=0)
         param = result.mu  # pylint: disable=no-member
-        assert param.mle is not None
+        assert param.map is not None
 
-    def test_mle_param_draw(self):
+    def test_map_param_draw(self):
         m = SimpleModel()
         data = {"y": np.random.randn(5)}
-        result = m.mle(data=data, epochs=50, seed=0)
+        result = m.map(data=data, epochs=50, seed=0)
         param = result.mu  # pylint: disable=no-member
         draws = param.draw(10)
         assert draws.shape[0] == 10
 
-    def test_mle_draw_all(self):
+    def test_map_draw_all(self):
         m = SimpleModel()
         data = {"y": np.random.randn(5)}
-        result = m.mle(data=data, epochs=50, seed=0)
+        result = m.map(data=data, epochs=50, seed=0)
         all_draws = result.draw(10)
         assert isinstance(all_draws, dict)
         assert "mu" in all_draws
 
+    def test_deprecated_mle_alias(self):
+        m = SimpleModel()
+        data = {"y": np.random.randn(5)}
+        with pytest.warns(DeprecationWarning, match="Model.map"):
+            result = m.mle(data=data, epochs=5, seed=0)
+        assert hasattr(result, "mu")
+        with pytest.warns(DeprecationWarning, match="Model.simulate_map"):
+            sim_data, _ = m.simulate_mle(epochs=5, seed=0)
+        assert "y" in sim_data
+
 
 # ---------------------------------------------------------------------------
-# MLE with simulate
+# MAP with simulate
 # ---------------------------------------------------------------------------
-class TestMLESimulate:
-    """Test MLE via simulation."""
+class TestMAPSimulate:
+    """Test MAP via simulation."""
 
-    def test_simulate_mle_converges_on_simple_model(self):
+    def test_simulate_map_converges_on_simple_model(self):
         """Simulated data from the model should allow recovery."""
         m = SimpleModel()
-        sim_data, result = m.simulate_mle(epochs=500, seed=42)
+        sim_data, result = m.simulate_map(epochs=500, seed=42)
         # sim_data contains only observables, not latent parameters
         assert "y" in sim_data
-        estimated_mu = result.mu.mle.item()  # pylint: disable=no-member
+        estimated_mu = result.mu.map.item()  # pylint: disable=no-member
         # Should be a reasonable value (finite)
         assert np.isfinite(estimated_mu)
 
-    def test_simulate_mle_returns_sim_data_with_obs(self):
+    def test_simulate_map_returns_sim_data_with_obs(self):
         m = SimpleModel()
-        sim_data, _ = m.simulate_mle(epochs=50, seed=0)
+        sim_data, _ = m.simulate_map(epochs=50, seed=0)
         assert "y" in sim_data
 
 
 # ---------------------------------------------------------------------------
-# MLE inference object
+# MAP inference object
 # ---------------------------------------------------------------------------
-class TestMLEInference:
-    """Test MLE inference object construction."""
+class TestMAPInference:
+    """Test MAP inference object construction."""
 
     def test_get_inference_obj(self):
         m = SimpleModel()
         data = {"y": np.random.randn(5)}
-        result = m.mle(data=data, epochs=100, seed=0)
+        result = m.map(data=data, epochs=100, seed=0)
         inf_obj = result.get_inference_obj(n=50, seed=0)
         assert inf_obj is not None
         assert inf_obj.inference_obj is not None
@@ -118,9 +129,26 @@ class TestMLEInference:
     def test_inference_obj_has_posterior(self):
         m = SimpleModel()
         data = {"y": np.random.randn(5)}
-        result = m.mle(data=data, epochs=100, seed=0)
+        result = m.map(data=data, epochs=100, seed=0)
         inf_obj = result.get_inference_obj(n=50, seed=0)
         assert hasattr(inf_obj.inference_obj, "posterior")
+        assert "map" in inf_obj.inference_obj.groups()
+
+    def test_legacy_mle_group_requires_opt_in(self, tmp_path):
+        m = SimpleModel()
+        result = m.map(data={"y": np.random.randn(5)}, epochs=5, seed=0)
+        idata = result.get_inference_obj(n=5, seed=0).inference_obj
+        idata.add_groups(mle=idata.map)
+        del idata.map
+        path = str(tmp_path / "legacy.nc")
+        idata.to_netcdf(path, engine="h5netcdf")
+
+        with pytest.raises(ValueError, match="legacy_mle_group"):
+            MAPInferenceRes.from_disk(path)
+        loaded = MAPInferenceRes.from_disk(path, legacy_mle_group=True)
+        groups = loaded.inference_obj.groups()
+        assert "map" in groups and "mle" not in groups
+        np.testing.assert_allclose(loaded.inference_obj.map.mu, result.mu.map)
 
 
 # ---------------------------------------------------------------------------
