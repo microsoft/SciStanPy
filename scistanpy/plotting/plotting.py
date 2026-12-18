@@ -63,6 +63,9 @@ P = ParamSpec("P")
 T = TypeVar("T")
 HVType = Union[hv.element.raster.RGB, hv.element.raster.Overlay]
 
+# Memory budget (bytes) for the comparisons in `calculate_relative_quantiles`
+_QUANTILE_BLOCK_BYTES = 2**28
+
 
 def aggregate_data(
     data: npt.NDArray, independent_dim: Optional[int] = None
@@ -634,8 +637,21 @@ def calculate_relative_quantiles(
         )
 
     # Now we calculate the quantiles that the observations fall into relative to
-    # the reference. The produced array has shape (n_observations, ...)
-    return (reference[None] <= observed[:, None]).mean(axis=1)
+    # the reference. Comparing every observation to every reference value at once
+    # needs n_obs * n_ref booleans per feature, so we count over blocks of features.
+    n_ref = reference.shape[0]
+    reference_2d = reference.reshape(n_ref, -1)
+    observed_2d = observed.reshape(observed.shape[0], -1)
+    counts = np.empty(observed_2d.shape, dtype=np.int64)
+    block = max(1, _QUANTILE_BLOCK_BYTES // max(1, n_ref * len(observed_2d)))
+    for start in range(0, reference_2d.shape[1], block):
+        cols = slice(start, start + block)
+        counts[:, cols] = (
+            reference_2d[None, :, cols] <= observed_2d[:, None, cols]
+        ).sum(axis=1)
+
+    # The produced array has shape (n_observations, ...)
+    return (counts / n_ref).reshape(observed.shape)
 
 
 def _set_defaults(

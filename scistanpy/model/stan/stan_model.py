@@ -90,6 +90,69 @@ P = ParamSpec("P")
 R = TypeVar("R")
 
 
+def _in_model_block(node: Any) -> bool:
+    """Whether a node belongs in the model and transformed parameters blocks:
+    loops, parameters, and transformed parameters assigned to their own variable."""
+    return isinstance(node, (scistanpy.parameters.Parameter, StanForLoop)) or (
+        isinstance(node, transformed_parameters.TransformedParameter)
+        and (node.is_named or node.force_name)
+    )
+
+
+def _in_generated_quantities_block(node: Any) -> bool:
+    """Whether a node belongs in the generated quantities block: loops and
+    observables."""
+    return isinstance(node, StanForLoop) or (
+        isinstance(node, scistanpy.parameters.Parameter) and node.observable
+    )
+
+
+def _in_transformed_data_block(node: Any) -> bool:
+    """Whether a node belongs in the transformed data block: loops and transformed
+    data."""
+    return isinstance(node, (transformed_data.TransformedData, StanForLoop))
+
+
+# For each block written from the loop hierarchy: the method that writes the code
+# of a node (shared by components and loops), the filter selecting the nodes, and
+# the header that opens the block
+_BLOCKS: dict[str, tuple[str, Callable[[Any], bool], str]] = {
+    "model": ("get_target_incrementation", _in_model_block, "model {"),
+    "transformed_parameters": (
+        "get_transformation_assignment",
+        _in_model_block,
+        "transformed parameters {",
+    ),
+    "generated_quantities": (
+        "get_generated_quantities",
+        _in_generated_quantities_block,
+        "generated quantities {",
+    ),
+    "transformed_data": (
+        "get_transformed_data_assignment",
+        _in_transformed_data_block,
+        "transformed data {",
+    ),
+}
+
+
+def _can_combine_loops(prev_loop: "StanForLoop", loop: "StanForLoop") -> bool:
+    """Whether two adjacent for-loops at the same level can be written as one.
+
+    The loops must have the same depth and range, and no loop nested in the second
+    may have that range too. Otherwise, a nested loop could read a component of the
+    first loop that is not yet computed.
+    """
+    return (
+        loop.end == prev_loop.end
+        and loop.depth == prev_loop.depth
+        and all(
+            nested_loop.end != prev_loop.end
+            for nested_loop in loop.recurse_for_loops(yield_self=False)
+        )
+    )
+
+
 class StanCodeBase(ABC, list):
     """Abstract base class for Stan code organization and generation.
 
@@ -224,150 +287,38 @@ class StanCodeBase(ABC, list):
         - Proper Stan syntax generation and formatting
         - Empty block handling and omission
         """
+        method_name, include, _ = _BLOCKS[block_name]
 
-        def filter_generated_quantities(
-            nested_component: Union[
-                StanCodeBase, abstract_model_component.AbstractModelComponent
-            ],
-        ) -> bool:
-            """
-            Filters hierarchy of loops for the generated quantities block. We take
-            observables.
-            """
-            return (
-                isinstance(nested_component, scistanpy.parameters.Parameter)
-                and nested_component.observable
-            ) or isinstance(nested_component, StanForLoop)
-
-        # Functions for filtering the tree
-        def filter_model_transformed_params(
-            nested_component: Union[
-                StanCodeBase, abstract_model_component.AbstractModelComponent
-            ],
-        ) -> bool:
-            """
-            Filters hierarchy of loops for the model and transformed parameters
-            blocks. We take Parameters and named TransformedParameters.
-            """
-            return isinstance(
-                nested_component, (scistanpy.parameters.Parameter, StanForLoop)
-            ) or (
-                isinstance(
-                    nested_component, transformed_parameters.TransformedParameter
-                )
-                and (nested_component.is_named or nested_component.force_name)
-            )
-
-        def filter_transformed_data(
-            nested_component: Union[
-                StanCodeBase, abstract_model_component.AbstractModelComponent
-            ],
-        ) -> bool:
-            """
-            Filters hierarchy of loops for the transformed data block. We take
-            TransformedData only.
-            """
-            return isinstance(
-                nested_component,
-                (transformed_data.TransformedData, StanForLoop),
-            )
-
-        def filter_components() -> (
-            list[Union[StanCodeBase, abstract_model_component.AbstractModelComponent]]
-        ):
-            """Filters components to those we want and combines for-loops."""
-            # First combine for-loops at this level that are identical. First we filter.
-            # Then, we iterate over and check for for loops with the same start and end
-            # values that are next to one another and share the same parent loop. If
-            # they do, we combine them.
-            filtered_components = []
-            prev_loop: Optional[StanForLoop] = None
-            for current_component in filter(filter_func, self):
-
-                # If the current component has no assignments, skip it. It has
-                # no impact on this block.
-                if getattr(current_component, func)(self.allowed_index_names) == "":
-                    continue
-
-                # If this is a for loop, perform a series of checks to see if we can
-                # combine it with the previous loop (if there was one).
-                if isinstance(current_component, StanForLoop):
-
-                    # Combine with the previous for-loop if it is compatible. Loops
-                    # are compatible if depths and end values are the same AND if
-                    # subloops do NOT have equal end values (this avoids cases where
-                    # a nested loop calls a component in an outer loop that is not
-                    # yet populated).
-                    if (
-                        prev_loop is not None
-                        and current_component.end == prev_loop.end
-                        and current_component.depth == prev_loop.depth
-                        and all(
-                            nested_loop.end != prev_loop.end
-                            for nested_loop in current_component.recurse_for_loops(
-                                yield_self=False
-                            )
-                            if filter_func(nested_loop)
-                        )
-                    ):
-
-                        # Extend a copy of the previous loop with the current component
-                        combined_loop = prev_loop.copy()
-                        combined_loop.extend(current_component)
-
-                        # Set the previous loop to the combined loop
-                        filtered_components[-1] = combined_loop
-                        prev_loop = combined_loop
-                        continue
-
-                    # If not compatible, just set the previous loop to this one
-                    else:
-                        prev_loop = current_component
-
-                # If not a for-loop, there is no previous loop
-                else:
-                    prev_loop = None
-
-                # Record the current component
-                filtered_components.append(current_component)
-
-            return filtered_components
-
-        # We need a dictionary that will map from block name to the prefix for the
-        # block we are writing,
-        dispatcher = {
-            "model": {
-                "func": "get_target_incrementation",
-                "prefix": self.target_inc_prefix,
-                "filter": filter_model_transformed_params,
-            },
-            "transformed_parameters": {
-                "func": "get_transformation_assignment",
-                "prefix": self.transformation_assi_prefix,
-                "filter": filter_model_transformed_params,
-            },
-            "generated_quantities": {
-                "func": "get_generated_quantities",
-                "prefix": self.generated_quantities_prefix,
-                "filter": filter_generated_quantities,
-            },
-            "transformed_data": {
-                "func": "get_transformed_data_assignment",
-                "prefix": self.transformed_data_prefix,
-                "filter": filter_transformed_data,
-            },
-        }
-
-        # Get the function, prefix, and filter for the block
-        func = dispatcher[block_name]["func"]
-        prefix = dispatcher[block_name]["prefix"]
-        filter_func = dispatcher[block_name]["filter"]
-
-        # Get assignments and incrementations
+        # Write the code of every component at this level that belongs in the block,
+        # skipping those that contribute nothing. Adjacent for-loops are combined
+        # into one loop if compatible (see `_can_combine_loops`); the code of a
+        # combined loop is written once all of its parts are known.
+        components: list[
+            Union[StanForLoop, abstract_model_component.AbstractModelComponent]
+        ] = []
+        assignments: list[Optional[str]] = []
+        for component in filter(include, self):
+            if not (code := getattr(component, method_name)(self.allowed_index_names)):
+                continue
+            if (
+                isinstance(component, StanForLoop)
+                and components
+                and isinstance(prev_loop := components[-1], StanForLoop)
+                and _can_combine_loops(prev_loop, component)
+            ):
+                components[-1] = prev_loop.copy()
+                components[-1].extend(component)
+                assignments[-1] = None
+                continue
+            components.append(component)
+            assignments.append(code)
         assignments = [
-            assignment
-            for component in filter_components()
-            if (assignment := getattr(component, func)(self.allowed_index_names))
+            (
+                getattr(component, method_name)(self.allowed_index_names)
+                if code is None
+                else code
+            )
+            for component, code in zip(components, assignments)
         ]
 
         # Null string if no assignments
@@ -380,7 +331,7 @@ class StanCodeBase(ABC, list):
         # Otherwise, combine lines, add a prefix, and finalize the line
         return (
             "\n"
-            + prefix
+            + self.get_block_prefix(block_name)
             + ("\n" + declarations + "\n" if isinstance(declarations, str) else "")
             + ("\n" if n_model_components > 0 else "")
             + self.combine_lines(assignments, indentation_level=self.depth + 1)
@@ -453,15 +404,15 @@ class StanCodeBase(ABC, list):
         return self._write_block("transformed_data", declarations=declarations)
 
     def finalize_line(
-        self, text: str, indendation_level: Optional[custom_types.Integer] = None
+        self, text: str, indentation_level: Optional[custom_types.Integer] = None
     ) -> str:
         """Apply proper indentation and Stan syntax formatting to code lines.
 
         :param text: Raw code text to format
         :type text: str
-        :param indendation_level: Indentation level (uses current depth if None).
+        :param indentation_level: Indentation level (uses current depth if None).
                                  Defaults to None.
-        :type indendation_level: Optional[custom_types.Integer]
+        :type indentation_level: Optional[custom_types.Integer]
 
         :returns: Properly formatted Stan code line
         :rtype: str
@@ -473,12 +424,12 @@ class StanCodeBase(ABC, list):
         - Proper formatting for control structures and comments
         """
         # Get the indentation level
-        indendation_level = (
-            self.depth if indendation_level is None else indendation_level
+        indentation_level = (
+            self.depth if indentation_level is None else indentation_level
         )
 
         # Pad the input text with spaces
-        formatted = f"{' ' * DEFAULT_INDENTATION * indendation_level}{text}"
+        formatted = f"{' ' * DEFAULT_INDENTATION * indentation_level}{text}"
 
         # Add a semicolon to the end if not a bracket or blank
         if text and text[-1] not in {"{", "}", ";"} and not text.startswith("#"):
@@ -509,7 +460,7 @@ class StanCodeBase(ABC, list):
 
         # Combine the lines
         return "\n".join(
-            self.finalize_line(el, indendation_level=indentation_level) for el in lines
+            self.finalize_line(el, indentation_level=indentation_level) for el in lines
         )
 
     @property
@@ -554,39 +505,15 @@ class StanCodeBase(ABC, list):
         :rtype: tuple[str, ...]
         """
 
-    @property
     @abstractmethod
-    def target_inc_prefix(self) -> str:
-        """Get the prefix for model block target incrementation.
+    def get_block_prefix(self, block_name: str) -> str:
+        """Get the line that opens this level of code in a program block (the block
+        header for the program, the for-loop header for a loop).
 
-        :returns: Stan code prefix for model block
-        :rtype: str
-        """
+        :param block_name: Name of the program block being written
+        :type block_name: str
 
-    @property
-    @abstractmethod
-    def transformation_assi_prefix(self) -> str:
-        """Get the prefix for transformed parameters block.
-
-        :returns: Stan code prefix for transformed parameters block
-        :rtype: str
-        """
-
-    @property
-    @abstractmethod
-    def generated_quantities_prefix(self) -> str:
-        """Get the prefix for generated quantities block.
-
-        :returns: Stan code prefix for generated quantities block
-        :rtype: str
-        """
-
-    @property
-    @abstractmethod
-    def transformed_data_prefix(self) -> str:
-        """Get the prefix for transformed data block.
-
-        :returns: Stan code prefix for transformed data block
+        :returns: Opening line of Stan code
         :rtype: str
         """
 
@@ -619,13 +546,7 @@ class StanForLoop(StanCodeBase):
     """
 
     def __init__(self, parent_loop: StanCodeBase, record_in_parent: bool = True):
-        """Initialize the for-loop.
-
-        Args:
-            index: The index variable for the loop
-            start: The starting value of the loop
-            end: The ending value of the loop
-        """
+        """Initialize the for-loop."""
         # Initialize the list
         super().__init__(parent_loop)
 
@@ -808,41 +729,16 @@ class StanForLoop(StanCodeBase):
         """
         return self.program.allowed_index_names[self.depth - 1]
 
-    @property
-    def target_inc_prefix(self) -> str:
-        """Get Stan code prefix for model block loops.
+    def get_block_prefix(self, block_name: str) -> str:  # pylint: disable=W0613
+        """Get the for-loop header, which is the same in every program block.
 
-        :returns: Stan for-loop syntax for model block
+        :param block_name: Name of the program block being written (unused)
+        :type block_name: str
+
+        :returns: Stan for-loop syntax
         :rtype: str
         """
         return self.finalize_line("") + f"for ({self.loop_index} in 1:{self.end}) {{"
-
-    @property
-    def transformation_assi_prefix(self) -> str:
-        """Get Stan code prefix for transformed parameters block loops.
-
-        :returns: Stan for-loop syntax for transformed parameters block
-        :rtype: str
-        """
-        return self.target_inc_prefix
-
-    @property
-    def generated_quantities_prefix(self) -> str:
-        """Get Stan code prefix for generated quantities block loops.
-
-        :returns: Stan for-loop syntax for generated quantities block
-        :rtype: str
-        """
-        return self.target_inc_prefix
-
-    @property
-    def transformed_data_prefix(self) -> str:
-        """Get Stan code prefix for transformed data block loops.
-
-        :returns: Stan for-loop syntax for transformed data block
-        :rtype: str
-        """
-        return self.target_inc_prefix
 
 
 class StanProgram(StanCodeBase):
@@ -1105,14 +1001,6 @@ class StanProgram(StanCodeBase):
         for loop in self.recurse_for_loops():
             loop.squash()
 
-        # Remove all squashed loops
-        self[:] = [
-            component
-            for component in self
-            if not isinstance(component, StanForLoop)
-            or component.parent_loop is not None
-        ]
-
     def recurse_for_loops(  # pylint: disable=arguments-differ
         self,
     ) -> Generator[StanForLoop, None, None]:
@@ -1168,25 +1056,9 @@ class StanProgram(StanCodeBase):
         components and generates appropriate include statements and function
         definitions for the Stan functions block.
         """
-        # Get all model components.
-        model_components = list(self.model.all_model_components)
-
-        # If there is a MultinomialLogit component, remove all Multinomial components.
-        # This is because the MultinomialLogit component will include the Multinomial
-        # functions, so we don't need to include them again.
-        if any(
-            isinstance(component, scistanpy.parameters.MultinomialLogit)
-            for component in model_components
-        ):
-            model_components = [
-                component
-                for component in model_components
-                if not isinstance(component, scistanpy.parameters.Multinomial)
-            ]
-
         # Get all supporting functions
         supporting_functions = []
-        for component in model_components:
+        for component in self.model.all_model_components:
             supporting_functions.extend(component.get_supporting_functions())
 
         # There is no need to include a functions block if there are no functions
@@ -1369,41 +1241,16 @@ class StanProgram(StanCodeBase):
         """
         return self._allowed_index_names
 
-    @property
-    def target_inc_prefix(self) -> str:
-        """Get prefix for model block.
+    def get_block_prefix(self, block_name: str) -> str:
+        """Get the header that opens a program block (e.g., ``model {``).
 
-        :returns: Stan model block opening syntax
+        :param block_name: Name of the program block being written
+        :type block_name: str
+
+        :returns: Stan block opening syntax
         :rtype: str
         """
-        return "model {"
-
-    @property
-    def transformation_assi_prefix(self) -> str:
-        """Get prefix for transformed parameters block.
-
-        :returns: Stan transformed parameters block opening syntax
-        :rtype: str
-        """
-        return "transformed parameters {"
-
-    @property
-    def generated_quantities_prefix(self) -> str:
-        """Get prefix for generated quantities block.
-
-        :returns: Stan generated quantities block opening syntax
-        :rtype: str
-        """
-        return "generated quantities {"
-
-    @property
-    def transformed_data_prefix(self) -> str:
-        """Get prefix for transformed data block.
-
-        :returns: Stan transformed data block opening syntax
-        :rtype: str
-        """
-        return "transformed data {"
+        return _BLOCKS[block_name][2]
 
     @property
     def code(self) -> str:

@@ -15,8 +15,24 @@ import xarray as xr
 
 from scistanpy.model.components.parameters import HalfNormal, Normal
 from scistanpy.model.model import Model
+from scistanpy.model.results import base_classes
 from scistanpy.model.results.hmc import SampleResults, get_n_samples, sampling_complete
 from scistanpy.model.results.map import MAPInferenceRes
+from scistanpy.plotting import plotting
+
+
+@pytest.mark.parametrize("block_bytes", [1, 2**28])
+def test_relative_quantiles_match_direct_comparison(monkeypatch, block_bytes):
+    """Quantiles counted over blocks of features equal the direct computation."""
+    monkeypatch.setattr(plotting, "_QUANTILE_BLOCK_BYTES", block_bytes)
+    rng = np.random.default_rng(0)
+    reference = rng.normal(size=(200, 3, 4))
+    observed = rng.normal(size=(7, 3, 4))
+    observed[0, 0, 0] = np.nan
+    np.testing.assert_array_equal(
+        plotting.calculate_relative_quantiles(reference, observed),
+        (reference[None] <= observed[:, None]).mean(axis=1),
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -335,6 +351,36 @@ class TestWarmupHandling:
     def test_sampling_complete_with_saved_warmup(self, tmp_path):
         _write_run(tmp_path, num_warmup=51, num_samples=40, thin=2, save_warmup=True)
         assert sampling_complete(str(tmp_path), expected_samples=20, expected_chains=2)
+
+    def test_sampling_complete_missing_outdir(self, tmp_path):
+        missing = str(tmp_path / "missing")
+        with pytest.raises(ValueError, match="does not exist"):
+            sampling_complete(missing, expected_samples=20, expected_chains=2)
+        assert (
+            sampling_complete(
+                missing, expected_samples=20, expected_chains=2, allow_missing=True
+            )
+            is None
+        )
+
+    def test_conversion_independent_of_write_buffer(self, tmp_path, monkeypatch):
+        """Writing draws one at a time gives the same file as writing in blocks."""
+        csvs = _write_run(
+            tmp_path, num_warmup=51, num_samples=40, thin=2, save_warmup=True
+        )
+        blocked = SampleResults(
+            model=VectorModel(), results=csvs, output_filename=str(tmp_path / "a.nc")
+        ).inference_obj
+        monkeypatch.setattr(base_classes, "DEFAULT_WRITE_BUFFER_MIB", 0)
+        single = SampleResults(
+            model=VectorModel(), results=csvs, output_filename=str(tmp_path / "b.nc")
+        ).inference_obj
+
+        assert set(blocked.groups()) == set(single.groups())
+        for group in blocked.groups():
+            xr.testing.assert_identical(
+                getattr(blocked, group).compute(), getattr(single, group).compute()
+            )
 
     def test_conversion_splits_warmup(self, tmp_path):
         csvs = _write_run(

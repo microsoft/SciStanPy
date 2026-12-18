@@ -105,6 +105,7 @@ class AbstractModelComponent(ABC):
     :cvar IS_LOG_SIMPLEX: Whether this component represents a log-simplex
     :cvar FORCE_PARENT_NAME: Whether to force naming of parent variables in Stan code
     :cvar FORCE_LOOP_RESET: Whether to force loop reset in Stan code
+    :cvar STAN_FUNCTIONS_FILE: File of custom Stan functions needed by this component
 
     The class provides core functionality for:
 
@@ -181,6 +182,13 @@ class AbstractModelComponent(ABC):
     Class variable noting whether to force loop reset in Stan code. This is useful
     where this parameter's shape makes it appear nestable with another inside the
     same loop, but it actually is not.
+    """
+
+    STAN_FUNCTIONS_FILE: str = ""
+    """
+    Class variable giving the ``.stanfunctions`` file (in ``scistanpy/model/stan``)
+    that defines custom Stan functions needed by this component. It is included
+    in the functions block of any Stan program using the component. Empty if none.
     """
 
     def __init__(  # pylint: disable=unused-argument
@@ -695,7 +703,7 @@ class AbstractModelComponent(ABC):
 
         This method returns Stan function definitions or include statements
         that must be added to the Stan program to support this component.
-        The default implementation returns an empty list.
+        The default implementation includes ``STAN_FUNCTIONS_FILE`` if it is set.
 
         Custom components may override this method to include:
 
@@ -703,7 +711,8 @@ class AbstractModelComponent(ABC):
         - Helper function implementations
         - Include statements for external function libraries
         """
-        # The default is no supporting functions
+        if self.STAN_FUNCTIONS_FILE:
+            return [f"#include {self.STAN_FUNCTIONS_FILE}"]
         return []
 
     def get_transformation_assignment(

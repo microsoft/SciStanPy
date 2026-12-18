@@ -15,6 +15,7 @@ from flipv3.k50_models import get_k50_instance
 from flipv3.nuclease_models import get_nuc_instance
 from flipv3.pdz3_models import get_pdz3_instance
 from flipv3.trpb_models import get_trpb_instance
+from scistanpy.defaults import DEFAULT_SEED
 from scistanpy.model.results.hmc import SampleResults, load_converted, sampling_complete
 
 if TYPE_CHECKING:
@@ -95,8 +96,8 @@ def define_base_parser() -> argparse.ArgumentParser:
     optional_group.add_argument(
         "--seed",
         type=int,
-        default=1025,
-        help="Random seed for reproducibility.",
+        default=DEFAULT_SEED,
+        help=f"Random seed for reproducibility. Default = {DEFAULT_SEED}.",
     )
     optional_group.add_argument(
         "--use_dask",
@@ -258,8 +259,8 @@ def check_args(args: argparse.Namespace) -> None:
 
 def prep_run(args: argparse.Namespace) -> "Model":
     """
-    Preps for the run by checking arguments, loading the data, and instantiating
-    the model.
+    Preps for the run by creating the output directory, loading the data, and
+    instantiating the model.
     """
     # Finalize the output path. This is the provided output location with additional
     # folders for the dataset and subset added on.

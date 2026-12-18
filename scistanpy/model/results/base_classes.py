@@ -43,6 +43,7 @@ from scipy import stats
 
 import scistanpy
 from scistanpy import custom_types, plotting, utils
+from scistanpy.defaults import DEFAULT_WRITE_BUFFER_MIB
 from scistanpy.model.components.transformations import transformed_parameters
 
 # pylint: disable=too-many-lines
@@ -421,7 +422,9 @@ class SciStanPyToNetCDFConverter(ABC):
 
                 # Build the variable in the appropriate group, mirroring it in the
                 # warmup group if warmup draws are saved
-                group_key = "ppc_group" if varname.endswith("_ppc") else "posterior_group"
+                group_key = (
+                    "ppc_group" if varname.endswith("_ppc") else "posterior_group"
+                )
                 var_kwargs = {
                     "name": recorded_varname,
                     "dimensions": ("chain", "draw", *named_shape),
@@ -455,18 +458,73 @@ class SciStanPyToNetCDFConverter(ABC):
                         chunks=chunk_shape[2:],
                     )
 
-            # Now we populate the datasets. Streamed draw indices count warmup
-            # draws first, so we route those to the warmup datasets.
-            for chain_ind, draw_ind, draw in self._stream_draws():
-                if draw_ind < self.num_warmup_draws:
-                    dsets = self.varname_to_warmup_dset
-                else:
-                    dsets = self.varname_to_dset
-                    draw_ind -= self.num_warmup_draws
-                for varname, varvals in draw.items():
-                    dsets[varname][chain_ind, draw_ind] = varvals.squeeze()
+            # Now we populate the datasets
+            self._write_draws()
 
         return filename
+
+    def _write_draws(self) -> None:
+        """Write the streamed draws to the NetCDF datasets.
+
+        Chunks span all chains and draws, so every write of a single draw touches
+        every chunk of a variable. Consecutive draws of a chain are therefore
+        buffered (using about ``DEFAULT_WRITE_BUFFER_MIB`` of memory) and written
+        as one block.
+        """
+        bytes_per_draw = sum(
+            int(np.prod(dset.shape[2:])) * dset.dtype.itemsize
+            for dset in self.varname_to_dset.values()
+        )
+        block_size = max(1, DEFAULT_WRITE_BUFFER_MIB * 2**20 // max(bytes_per_draw, 1))
+
+        # Buffers are allocated on first use with the dtype of the streamed values,
+        # leaving any conversion to the dataset dtype to h5py as before
+        buffers: dict[str, npt.NDArray] = {}
+        block_dsets, block_chain, block_start, n_buffered = (
+            self.varname_to_dset,
+            0,
+            0,
+            0,
+        )
+
+        def write_block() -> None:
+            for varname, buffer in buffers.items():
+                block_dsets[varname][
+                    block_chain, block_start : block_start + n_buffered
+                ] = buffer[:n_buffered]
+
+        # Streamed draw indices count warmup draws first, so we route those to the
+        # warmup datasets
+        for chain_ind, draw_ind, draw in self._stream_draws():
+            if draw_ind < self.num_warmup_draws:
+                dsets = self.varname_to_warmup_dset
+            else:
+                dsets = self.varname_to_dset
+                draw_ind -= self.num_warmup_draws
+
+            # Write out the buffered block if this draw does not extend it
+            if n_buffered > 0 and (
+                n_buffered == block_size
+                or dsets is not block_dsets
+                or chain_ind != block_chain
+                or draw_ind != block_start + n_buffered
+            ):
+                write_block()
+                n_buffered = 0
+            if n_buffered == 0:
+                block_dsets, block_chain, block_start = dsets, chain_ind, draw_ind
+
+            for varname, varvals in draw.items():
+                varvals = np.asarray(varvals).squeeze()
+                if varname not in buffers:
+                    buffers[varname] = np.empty(
+                        (block_size, *dsets[varname].shape[2:]), dtype=varvals.dtype
+                    )
+                buffers[varname][n_buffered] = varvals
+            n_buffered += 1
+
+        if n_buffered > 0:
+            write_block()
 
     @abstractmethod
     def _stream_draws(

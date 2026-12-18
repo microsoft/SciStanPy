@@ -42,6 +42,7 @@ import xarray as xr
 from param.parameterized import Event
 
 import scistanpy
+from scistanpy.defaults import DEFAULT_SEED
 
 if TYPE_CHECKING:
     from scistanpy.model import model as ssp_model
@@ -101,7 +102,7 @@ class PriorPredictiveCheck:
             name="Independent Variable", options=[], value=""
         )
         self.plot_type_dropdown = pnw.Select(name="Plot Type", options=[], value="ECDF")
-        self.draw_seed_entry = pnw.IntInput(name="Seed", value=1025)
+        self.draw_seed_entry = pnw.IntInput(name="Seed", value=DEFAULT_SEED)
         self.draw_entry = pnw.IntInput(name="Number of Experiments", value=1)
         self.update_model_button = pnw.Button(
             name="Update Model", button_type="primary"

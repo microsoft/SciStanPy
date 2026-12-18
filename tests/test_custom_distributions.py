@@ -5,6 +5,7 @@
 
 # pylint: disable=missing-function-docstring
 
+import math
 import warnings
 
 import numpy as np
@@ -208,6 +209,96 @@ class TestMultinomialLogThetaDistribution:
         log_theta = np.log(np.array([0.5, 0.5]))
         p = MultinomialLogTheta(log_theta=log_theta, N=10)
         assert p.coefficient is not None
+
+
+# ---------------------------------------------------------------------------
+# Torch multinomial with a total count per batch element
+# ---------------------------------------------------------------------------
+class TestTorchMultinomial:
+    """The batched log-pmf must match the multinomial log-pmf of each batch element."""
+
+    @pytest.mark.parametrize(
+        "cls, key",
+        [
+            (custom_torch_dists.Multinomial, "probs"),
+            (custom_torch_dists.MultinomialLogit, "logits"),
+        ],
+    )
+    @pytest.mark.parametrize("batch_shape", [(), (3,), (2, 4)])
+    @pytest.mark.parametrize("count_dtype", [torch.int64, torch.float64])
+    def test_log_prob_matches_scipy(self, cls, key, batch_shape, count_dtype):
+        torch.manual_seed(0)
+        logits = torch.randn(*batch_shape, 6, dtype=torch.float64)
+        values = torch.softmax(logits, -1) if key == "probs" else logits
+        # Distinct totals, so any use of a single total count for all rows shows up
+        n_rows = math.prod(batch_shape)
+        total_counts = (5 * torch.arange(1, n_rows + 1)).reshape(*batch_shape, 1)
+        counts = torch.stack(
+            [
+                torch.distributions.Multinomial(int(n), probs=torch.ones(6)).sample()
+                for n in total_counts.flatten()
+            ]
+        ).reshape(*batch_shape, 6)
+
+        log_prob = cls(total_count=total_counts, **{key: values}).log_prob(
+            counts.to(count_dtype)
+        )
+
+        expected = stats.multinomial.logpmf(
+            counts.numpy(),
+            n=total_counts.numpy()[..., 0],
+            p=torch.softmax(logits, -1).numpy(),
+        )
+        assert log_prob.shape == batch_shape
+        np.testing.assert_allclose(log_prob.numpy(), expected, rtol=1e-12)
+
+    def test_zero_probability_category_without_counts(self):
+        """A category with zero probability and zero counts contributes nothing."""
+        log_prob = custom_torch_dists.MultinomialLogit(
+            total_count=5,
+            logits=torch.tensor([0.0, 0.0, -torch.inf], dtype=torch.float64),
+        ).log_prob(torch.tensor([3, 2, 0]))
+        expected = stats.multinomial.logpmf([3, 2], n=5, p=[0.5, 0.5])
+        np.testing.assert_allclose(log_prob.item(), expected, rtol=1e-12)
+
+    @pytest.mark.parametrize(
+        "probs",
+        [torch.tensor([[0.5, -0.1, 0.6]]), torch.tensor([[0.5, torch.nan, 0.5]])],
+    )
+    def test_invalid_probs_rejected(self, probs):
+        with pytest.raises(ValueError):
+            custom_torch_dists.Multinomial(total_count=3, probs=probs)
+
+    def test_invalid_logits_rejected(self):
+        with pytest.raises(ValueError):
+            custom_torch_dists.MultinomialLogit(
+                total_count=3, logits=torch.tensor([[0.0, torch.inf, 1.0]])
+            )
+
+    @pytest.mark.parametrize(
+        "counts", [[[3.0, 0, 0], [1.0, 1, 1]], [[1.0, 1, 0], [-1.0, 1, 1]]]
+    )
+    def test_invalid_counts_rejected(self, counts):
+        dist = custom_torch_dists.Multinomial(
+            total_count=torch.tensor([[2], [10]]), probs=torch.full((2, 3), 1 / 3)
+        )
+        dist.log_prob(torch.tensor([[2.0, 0, 0], [3.0, 3, 4]]))
+        with pytest.raises(ValueError):
+            dist.log_prob(torch.tensor(counts))
+
+    def test_validation_can_be_disabled(self):
+        dist = custom_torch_dists.Multinomial(
+            total_count=2, probs=torch.full((3,), 1 / 3), validate_args=False
+        )
+        assert torch.isfinite(dist.log_prob(torch.tensor([3.0, 0, 0])))
+
+    def test_sample_uses_row_totals(self):
+        dist = custom_torch_dists.Multinomial(
+            total_count=torch.tensor([[2], [10]]), probs=torch.full((2, 3), 1 / 3)
+        )
+        samples = dist.sample((5,))
+        assert samples.shape == (5, 2, 3)
+        assert torch.equal(samples.sum(-1), torch.tensor([[2.0, 10.0]] * 5))
 
 
 # ---------------------------------------------------------------------------

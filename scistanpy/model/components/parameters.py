@@ -497,9 +497,7 @@ class Parameter(
         # of -1 to 1.
         if init_val is None:
             init_val = np.squeeze(
-                utils.get_rng(seed).uniform(
-                    low=-1.0, high=1.0, size=(1,) + self.shape
-                ),
+                utils.get_rng(seed).uniform(low=-1.0, high=1.0, size=(1,) + self.shape),
                 axis=0,
             )
 
@@ -621,7 +619,9 @@ class Parameter(
             not self.IS_MULTIVARIATE
             and self.ndim > 0
             and self.shape[-1] > 1
-            and all(parent.ndim == 0 or parent.shape[-1] == 1 for parent in self.parents)
+            and all(
+                parent.ndim == 0 or parent.shape[-1] == 1 for parent in self.parents
+            )
         ):
             loop_index = index_opts[self.ndim - 1]
             left_side = self.get_indexed_varname(
@@ -1327,7 +1327,9 @@ class Normal(ContinuousDistribution):
         if not self.is_noncentered:
             return super().get_stan_inits(value, parent_values)
         raw = (np.asarray(value) - parent_values["mu"]) / parent_values["sigma"]
-        return {self.raw_varname: self._squeeze_for_stan(np.broadcast_to(raw, self.shape))}
+        return {
+            self.raw_varname: self._squeeze_for_stan(np.broadcast_to(raw, self.shape))
+        }
 
 
 class HalfNormal(ContinuousDistribution):
@@ -1655,19 +1657,9 @@ class ExpGamma(Gamma):
 
     LOWER_BOUND = None
     STAN_DIST = "expgamma"
+    STAN_FUNCTIONS_FILE = "expgamma.stanfunctions"
     SCIPY_DIST = custom_scipy_dists.expgamma
     TORCH_DIST = custom_torch_dists.ExpGamma
-
-    def get_supporting_functions(self) -> list[str]:
-        """Return list of required Stan function includes.
-
-        :returns: List containing the expgamma.stanfunctions include
-        :rtype: list[str]
-
-        This distribution requires custom Stan functions for proper implementation
-        of the exp-gamma density and random number generation
-        """
-        return super().get_supporting_functions() + ["#include expgamma.stanfunctions"]
 
     @classmethod
     def get_stan_cdf_call(  # pylint: disable=arguments-differ
@@ -1799,23 +1791,9 @@ class ExpExponential(Exponential):
 
     LOWER_BOUND = None
     STAN_DIST = "expexponential"
+    STAN_FUNCTIONS_FILE = "expexponential.stanfunctions"
     SCIPY_DIST = custom_scipy_dists.expexponential
     TORCH_DIST = custom_torch_dists.ExpExponential
-
-    def get_supporting_functions(self) -> list[str]:
-        """Return list of required Stan function includes.
-
-        :returns: List containing the expexponential.stanfunctions include
-        :rtype: list[str]
-
-        This distribution requires custom Stan functions for proper implementation
-        of the exp-exponential density and random number generation.
-        """
-        # We need to extend the set of supporting functions to include the custom
-        # Stan functions for the Exp-Exponential distribution
-        return super().get_supporting_functions() + [
-            "#include expexponential.stanfunctions"
-        ]
 
     @classmethod
     def get_stan_cdf_call(  # pylint: disable=arguments-differ
@@ -1930,23 +1908,11 @@ class ExpLomax(ContinuousDistribution):
     LOWER_BOUND = None
     POSITIVE_PARAMS = {"lambda_", "alpha"}
     STAN_DIST = "explomax"
+    STAN_FUNCTIONS_FILE = "explomax.stanfunctions"
     SCIPY_DIST = custom_scipy_dists.explomax
     TORCH_DIST = custom_torch_dists.ExpLomax
     STAN_TO_SCIPY_NAMES = {"lambda_": "scale", "alpha": "c"}
     STAN_TO_TORCH_NAMES = {"lambda_": "lambda_", "alpha": "alpha"}
-
-    def get_supporting_functions(self) -> list[str]:
-        """Return list of required Stan function includes.
-
-        :returns: List containing the explomax.stanfunctions include
-        :rtype: list[str]
-
-        This distribution requires custom Stan functions for proper implementation
-        of the exp-Lomax density and random number generation.
-        """
-        # We need to extend the set of supporting functions to include the custom
-        # Stan functions for the Exp-Lomax distribution
-        return super().get_supporting_functions() + ["#include explomax.stanfunctions"]
 
     @classmethod
     def get_stan_cdf_call(  # pylint: disable=arguments-differ
@@ -2077,7 +2043,9 @@ class Dirichlet(ContinuousDistribution):
         :returns: The concentration, replicated to a vector if it is a scalar
         :rtype: str
         """
-        if self.alpha.ndim == 0 or self.alpha.shape[-1] == 1:  # pylint: disable=no-member
+        if (
+            self.alpha.ndim == 0 or self.alpha.shape[-1] == 1
+        ):  # pylint: disable=no-member
             return f"rep_vector({alpha}, {self.shape[-1]})"
         return alpha
 
@@ -2156,6 +2124,7 @@ class ExpDirichlet(Dirichlet):
     LOWER_BOUND = None
     UPPER_BOUND = 0.0
     STAN_DIST = "expdirichlet"
+    STAN_FUNCTIONS_FILE = "expdirichlet.stanfunctions"
     SCIPY_DIST = custom_scipy_dists.expdirichlet
     TORCH_DIST = custom_torch_dists.ExpDirichlet
     STAN_TO_SCIPY_NAMES = {"alpha": "alpha"}
@@ -2240,24 +2209,11 @@ class ExpDirichlet(Dirichlet):
         return {
             self.raw_varname: np.squeeze(
                 raw,
-                axis=tuple(i for i, dimsize in enumerate(self.shape[:-1]) if dimsize == 1),
+                axis=tuple(
+                    i for i, dimsize in enumerate(self.shape[:-1]) if dimsize == 1
+                ),
             )
         }
-
-    def get_supporting_functions(self) -> list[str]:
-        """Return list of required Stan function includes.
-
-        :returns: List containing the expdirichlet.stanfunctions include
-        :rtype: list[str]
-
-        This distribution requires custom Stan functions for proper implementation
-        of the exp-Dirichlet density, constraint functions, and transformations.
-        """
-        # We need to extend the set of supporting functions to include the custom
-        # Stan functions for the Exp-Dirichlet distribution
-        return super().get_supporting_functions() + [
-            "#include expdirichlet.stanfunctions"
-        ]
 
     def get_transformation_assignment(self, index_opts: tuple[str, ...]) -> str:
         """Generate Stan code for log-simplex constraint transformation.
@@ -2608,6 +2564,7 @@ class MultinomialLogTheta(_MultinomialBase):
 
     LOG_SIMPLEX_PARAMS = {"log_theta"}
     STAN_DIST = "multinomial_logtheta"
+    STAN_FUNCTIONS_FILE = "multinomial.stanfunctions"
     SCIPY_DIST = custom_scipy_dists.multinomial_log_theta
     TORCH_DIST = custom_torch_dists.MultinomialLogTheta
     STAN_TO_SCIPY_NAMES = {"log_theta": "log_p", "N": "n"}
@@ -2669,19 +2626,6 @@ class MultinomialLogTheta(_MultinomialBase):
 
         # Run the parent method to record the child
         super()._record_child(child)
-
-    def get_supporting_functions(self) -> list[str]:
-        """Return list of required Stan function includes.
-
-        :returns: List containing the multinomial.stanfunctions include
-        :rtype: list[str]
-
-        This distribution requires custom Stan functions for efficient
-        computation of the multinomial log-theta density and normalization.
-        """
-        return super().get_supporting_functions() + [
-            "#include multinomial.stanfunctions"
-        ]
 
     def write_dist_args(  # pylint: disable=arguments-differ, arguments-renamed
         self, log_theta: str, N: str, coeff: str = ""

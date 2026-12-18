@@ -45,6 +45,12 @@ DEFAULT_LR: float = 0.001
 :type: float
 """
 
+DEFAULT_SEED: int = 1025
+"""Default random seed for the FLIP pipelines and the prior predictive dashboard.
+
+:type: int
+"""
+
 # Default order for index variable names
 DEFAULT_INDEX_ORDER: tuple[str, ...] = (
     "i",
@@ -149,4 +155,13 @@ Values above this threshold indicate potential convergence issues
 in MCMC sampling across chains.
 
 :type: float
+"""
+
+# Defaults for writing results
+DEFAULT_WRITE_BUFFER_MIB: int = 256
+"""Approximate memory (in MiB) used to buffer draws when writing results to NetCDF.
+
+Draws are written to disk in blocks of this size rather than one at a time.
+
+:type: int
 """

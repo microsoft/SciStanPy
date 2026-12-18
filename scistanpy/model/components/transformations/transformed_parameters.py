@@ -495,6 +495,11 @@ class UnaryTransformedParameter(TransformedParameter):
     and can optionally override ``write_stan_operation`` for custom Stan formatting.
     """
 
+    STAN_FUNCTION: str = ""
+    """Name of the Stan function applied to the parameter (e.g., ``exp``). If set,
+    the operation is written as a call to this function rather than with the prefix
+    operator ``STAN_OPERATOR``."""
+
     def __init__(
         self,
         dist1: "custom_types.CombinableParameterType",
@@ -522,17 +527,20 @@ class UnaryTransformedParameter(TransformedParameter):
         """
 
     def write_stan_operation(self, dist1: str) -> str:
-        """Generate Stan code for unary operations using STAN_OPERATOR.
+        """Generate Stan code for unary operations using ``STAN_FUNCTION`` or
+        ``STAN_OPERATOR``.
 
         :param dist1: Formatted string for the parameter
         :type dist1: str
 
-        :returns: Stan code with prefix operator
+        :returns: Stan code calling the function or applying the prefix operator
         :rtype: str
 
-        Generates Stan code in the format ``"OPERATOR dist1"`` for
-        standard unary operations.
+        Generates Stan code in the format ``"FUNCTION(dist1)"`` if ``STAN_FUNCTION``
+        is set and ``"OPERATOR dist1"`` otherwise.
         """
+        if self.STAN_FUNCTION:
+            return f"{self.STAN_FUNCTION}({dist1})"
         super().write_stan_operation()
         return f"{self.STAN_OPERATOR}{dist1}"
 
@@ -738,6 +746,7 @@ class AbsParameter(UnaryTransformedParameter):
     """
 
     LOWER_BOUND = 0.0
+    STAN_FUNCTION = "abs"
 
     def run_np_torch_op(self, dist1):
         """Compute element-wise absolute value.
@@ -747,17 +756,6 @@ class AbsParameter(UnaryTransformedParameter):
         :returns: Absolute value of input
         """
         return utils.choose_module(dist1).abs(dist1)
-
-    def write_stan_operation(self, dist1: str) -> str:
-        """Generate Stan absolute value function call.
-
-        :param dist1: Formatted parameter string
-        :type dist1: str
-
-        :returns: Stan ``abs()`` function call
-        :rtype: str
-        """
-        return f"abs({dist1})"
 
 
 class LogParameter(UnaryTransformedParameter):
@@ -779,6 +777,7 @@ class LogParameter(UnaryTransformedParameter):
     """
 
     POSITIVE_PARAMS = {"dist1"}
+    STAN_FUNCTION = "log"
 
     def run_np_torch_op(self, dist1):
         """Compute element-wise natural logarithm.
@@ -788,17 +787,6 @@ class LogParameter(UnaryTransformedParameter):
         :returns: Natural logarithm of input
         """
         return utils.choose_module(dist1).log(dist1)
-
-    def write_stan_operation(self, dist1: str) -> str:
-        """Generate Stan logarithm function call.
-
-        :param dist1: Formatted parameter string
-        :type dist1: str
-
-        :returns: Stan ``log()`` function call
-        :rtype: str
-        """
-        return f"log({dist1})"
 
 
 class ExpParameter(UnaryTransformedParameter):
@@ -820,21 +808,11 @@ class ExpParameter(UnaryTransformedParameter):
     """
 
     LOWER_BOUND = 0.0
+    STAN_FUNCTION = "exp"
 
     def run_np_torch_op(self, dist1):
 
         return utils.choose_module(dist1).exp(dist1)
-
-    def write_stan_operation(self, dist1: str) -> str:
-        """Generate Stan exponential function call.
-
-        :param dist1: Formatted parameter string
-        :type dist1: str
-
-        :returns: Stan exp() function call
-        :rtype: str
-        """
-        return f"exp({dist1})"
 
 
 class NormalizeParameter(UnaryTransformedParameter):
@@ -1034,7 +1012,7 @@ class Reduction(UnaryTransformedParameter):
         """
         # Keepdim can only be provided if called as a static method (i.e., not
         # through a model component instance with an initialized model).
-        if not hasattr(self, 'keepdims'):
+        if not hasattr(self, "keepdims"):
             keepdim = bool(keepdim)
         elif keepdim is not None:
             raise ValueError(
@@ -1135,17 +1113,7 @@ class LogSumExpParameter(Reduction):
 
     TORCH_FUNC = torch.logsumexp
     NP_FUNC = sp.logsumexp
-
-    def write_stan_operation(self, dist1: str) -> str:
-        """Generate Stan log_sum_exp function call.
-
-        :param dist1: Formatted parameter string
-        :type dist1: str
-
-        :returns: Stan log_sum_exp function call
-        :rtype: str
-        """
-        return f"log_sum_exp({dist1})"
+    STAN_FUNCTION = "log_sum_exp"
 
 
 class SumParameter(Reduction):
@@ -1164,17 +1132,7 @@ class SumParameter(Reduction):
 
     TORCH_FUNC = torch.sum
     NP_FUNC = np.sum
-
-    def write_stan_operation(self, dist1: str) -> str:
-        """Generate Stan sum function call.
-
-        :param dist1: Formatted parameter string
-        :type dist1: str
-
-        :returns: Stan sum function call
-        :rtype: str
-        """
-        return f"sum({dist1})"
+    STAN_FUNCTION = "sum"
 
 
 class Log1pExpParameter(UnaryTransformedParameter):
@@ -1184,6 +1142,8 @@ class Log1pExpParameter(UnaryTransformedParameter):
     This transformation is accessed through the :py:func:`~scistanpy.operations.log1p_exp`
     function.
     """
+
+    STAN_FUNCTION = "log1p_exp"
 
     def run_np_torch_op(self, dist1):
         """Compute log(1 + exp(x)) with numerical stability.
@@ -1206,17 +1166,6 @@ class Log1pExpParameter(UnaryTransformedParameter):
             raise TypeError(
                 "Unsupported type for dist1. Expected torch.Tensor or np.ndarray."
             )
-
-    def write_stan_operation(self, dist1: str) -> str:
-        """Generate Stan log1p_exp function call.
-
-        :param dist1: Formatted parameter string
-        :type dist1: str
-
-        :returns: Stan ``log1p_exp`` function call
-        :rtype: str
-        """
-        return f"log1p_exp({dist1})"
 
 
 class SigmoidParameter(UnaryTransformedParameter):
@@ -1247,6 +1196,7 @@ class SigmoidParameter(UnaryTransformedParameter):
 
     UPPER_BOUND = 1.0
     LOWER_BOUND = 0.0
+    STAN_FUNCTION = "inv_logit"
 
     def run_np_torch_op(self, dist1):
         """Compute sigmoid function with numerical stability.
@@ -1277,17 +1227,6 @@ class SigmoidParameter(UnaryTransformedParameter):
                 "Unsupported type for dist1. Expected torch.Tensor or np.ndarray."
             )
 
-    def write_stan_operation(self, dist1: str) -> str:
-        """Generate Stan inverse logit function call.
-
-        :param dist1: Formatted parameter string
-        :type dist1: str
-
-        :returns: Stan ``inv_logit()`` function call
-        :rtype: str
-        """
-        return f"inv_logit({dist1})"
-
 
 class LogSigmoidParameter(UnaryTransformedParameter):
     r"""Performs the sigmoid transformation followed by the natural logarithm in
@@ -1302,6 +1241,7 @@ class LogSigmoidParameter(UnaryTransformedParameter):
     """
 
     UPPER_BOUND = 0.0
+    STAN_FUNCTION = "log_inv_logit"
 
     def run_np_torch_op(self, dist1):
         if isinstance(dist1, torch.Tensor):
@@ -1312,9 +1252,6 @@ class LogSigmoidParameter(UnaryTransformedParameter):
             raise TypeError(
                 "Unsupported type for dist1. Expected torch.Tensor or np.ndarray."
             )
-
-    def write_stan_operation(self, dist1: str) -> str:
-        return f"log_inv_logit({dist1})"
 
 
 class _NonNegativeIfParent:
@@ -1381,6 +1318,7 @@ class ExponentialGrowth(ExpParameter):
         :param r: Rate parameter
         :param kwargs: Additional arguments
         """
+        # Skip the single-parent (`dist1`) constructor of the unary base class
         super(UnaryTransformedParameter, self).__init__(t=t, A=A, r=r, **kwargs)
 
     # pylint: disable=arguments-differ
@@ -1444,13 +1382,12 @@ class BinaryExponentialGrowth(ExpParameter):
         :param r: Rate parameter
         :param kwargs: Additional arguments
         """
+        # Skip the single-parent (`dist1`) constructor of the unary base class
         super(UnaryTransformedParameter, self).__init__(A=A, r=r, **kwargs)
 
     # pylint: disable=arguments-differ
     @overload
-    def run_np_torch_op(
-        self, *, A: torch.Tensor, r: torch.Tensor
-    ) -> torch.Tensor: ...
+    def run_np_torch_op(self, *, A: torch.Tensor, r: torch.Tensor) -> torch.Tensor: ...
 
     @overload
     def run_np_torch_op(
@@ -1691,6 +1628,7 @@ class SigmoidGrowth(SigmoidParameter):
         :param c: Inflection point parameter
         :param kwargs: Additional arguments
         """
+        # Skip the single-parent (`dist1`) constructor of the unary base class
         super(UnaryTransformedParameter, self).__init__(t=t, A=A, r=r, c=c, **kwargs)
 
     # pylint: disable=arguments-differ
@@ -1780,6 +1718,7 @@ class LogSigmoidGrowth(LogSigmoidParameter):
         :param c: Inflection point parameter
         :param kwargs: Additional arguments
         """
+        # Skip the single-parent (`dist1`) constructor of the unary base class
         super(UnaryTransformedParameter, self).__init__(
             t=t, log_A=log_A, r=r, c=c, **kwargs
         )
@@ -2068,6 +2007,7 @@ class ConvolveSequence(TransformedParameter):
 
     SHAPE_CHECK = False
     FORCE_LOOP_RESET = True
+    STAN_FUNCTIONS_FILE = "pssm.stanfunctions"
     FORCE_PARENT_NAME = True
 
     def __init__(
@@ -2269,14 +2209,6 @@ class ConvolveSequence(TransformedParameter):
         # This runs a custom function
         return f"convolve_sequence({weights}, {ordinals})"
 
-    def get_supporting_functions(self) -> list[str]:
-        """Return required Stan function includes.
-
-        :returns: List including pssm.stanfunctions for convolution support
-        :rtype: list[str]
-        """
-        return super().get_supporting_functions() + ["#include pssm.stanfunctions"]
-
 
 class IndexParameter(TransformedParameter):
     """Array indexing transformation with NumPy-compatible semantics.
@@ -2439,7 +2371,9 @@ class IndexParameter(TransformedParameter):
 
         # Expand the ellipsis (or add trailing full slices) so that there is one
         # entry for every dimension of the indexed parameter (plus new axes)
-        n_real_dims = sum(1 for ind in indices if ind is not Ellipsis and ind is not None)
+        n_real_dims = sum(
+            1 for ind in indices if ind is not Ellipsis and ind is not None
+        )
         if n_real_dims > len(self._dist_shape):
             raise IndexError(
                 f"Too many indices for parameter with shape {self._dist_shape}."

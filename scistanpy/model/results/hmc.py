@@ -710,6 +710,28 @@ class CmdStanMCMCToNetCDFConverter(SciStanPyToNetCDFConverter):
         row into properly typed and shaped NumPy arrays according to the
         variable specifications determined during initialization.
         """
+        # Columns, row-major column order, shape, and dtype of every variable
+        metadata = self.results.metadata
+        layout = [
+            (
+                varname,
+                slice(var.start_idx, var.end_idx),
+                self.varname_to_column_order[varname],
+                var.dimensions,
+                dtype,
+            )
+            for varname, dtype in itertools.chain(
+                self.method_var_dtypes.items(), self.var_dtypes.items()
+            )
+            for var in (
+                (
+                    metadata.stan_vars
+                    if varname in self.var_dtypes
+                    else metadata.method_vars
+                )[varname],
+            )
+        ]
+        n_columns = len(self.results.column_names)
 
         # Start parsing the file line by line
         with open(filename, "r", encoding="utf-8") as csv_file:
@@ -719,37 +741,23 @@ class CmdStanMCMCToNetCDFConverter(SciStanPyToNetCDFConverter):
                 if line.startswith("#") or line.startswith("lp__"):
                     continue
 
-                # Split the components of the line
-                vals = line.strip().split(",")
+                # Parse the whole row at once. Some numbers are stored in scientific
+                # notation and integers are stored as floats, so we parse as floats.
+                vals = np.fromstring(line, sep=",", dtype=np.float64)
+                if len(vals) != n_columns:
+                    raise ValueError(
+                        f"Expected {n_columns} values per row in {filename}, found "
+                        f"{len(vals)}."
+                    )
 
-                # Build the arrays for each variable
+                # Slice out each variable, reorder its values to a flattened
+                # row-major array, reshape it, and convert it to its final type
                 processed_vals = {}
-                for varname, dtype in itertools.chain(
-                    self.method_var_dtypes.items(), self.var_dtypes.items()
-                ):
-
-                    # Get the variable object from the metadata
-                    var = getattr(
-                        self.results.metadata,
-                        "stan_vars" if varname in self.var_dtypes else "method_vars",
-                    )[varname]
-
-                    # Using that variable object, slice out the data, convert to
-                    # an appropriately typed numpy array, reorder it such that it
-                    # is a flattened row-major array, then reshape it to the final
-                    # shape. Note that we convert to a float first followed by a
-                    # conversion to the final type. This is because some numbers
-                    # are stored in the CSV as scientific notation.
-                    processed_val = np.array(
-                        [float(val) for val in vals[var.start_idx : var.end_idx]]
-                    )[self.varname_to_column_order[varname]].reshape(var.dimensions)
+                for varname, columns, column_order, dims, dtype in layout:
+                    processed_val = vals[columns][column_order].reshape(dims)
                     if issubclass(dtype, np.integer):
                         processed_val = np.rint(processed_val)
-                    processed_val = processed_val.astype(dtype, order="C")
-
-                    # Confirm that the array is c-contiguous and record
-                    assert processed_val.flags["C_CONTIGUOUS"]
-                    processed_vals[varname] = processed_val
+                    processed_vals[varname] = processed_val.astype(dtype, order="C")
 
                 # Yield the processed values for this line
                 yield processed_vals
@@ -1865,45 +1873,32 @@ def get_n_samples(csv_file: str) -> int:
 
 def _check_outdir_exists[T, **P](f: Callable[P, T]) -> Callable[P, T | None]:
     """
-    Function to check if a directory exists. If it does, returns the result of the
-    decorated function. If it does not and we are allowing missing, returns None.
-    If it does not and we are not allowing missing, raises an error.
+    Decorator for functions whose first argument is `outdir` and that take an
+    `allow_missing` argument. If `outdir` exists, returns the result of the decorated
+    function. If it does not and we are allowing missing, returns None. If it does
+    not and we are not allowing missing, raises an error.
     """
+    signature = inspect.signature(f)
+    if (
+        next(iter(signature.parameters), None) != "outdir"
+        or "allow_missing" not in signature.parameters
+    ):
+        raise ValueError(
+            "The decorated function must take `outdir` as its first argument and "
+            "have an `allow_missing` argument."
+        )
 
     @functools.wraps(f)
     def inner(*args: P.args, **kwargs: P.kwargs) -> T | None:
+        arguments = signature.bind(*args, **kwargs)
+        arguments.apply_defaults()
+        outdir = arguments.arguments["outdir"]
 
-        # The first argument should be the output directory
-        paramspec = inspect.signature(f).parameters
-        if len(paramspec) == 0:
-            raise ValueError(
-                "The decorated function must have at least one argument for the output directory."
-            )
-        if next(iter(paramspec)) != "outdir":
-            raise ValueError(
-                "The first argument of the decorated function must be `outdir`."
-            )
-
-        # Combine args and kwargs
-        combined = {**dict(zip(paramspec.keys(), args)), **kwargs}
-
-        # `allow_missing` should be a keyword argument
-        if "allow_missing" not in paramspec:
-            raise ValueError(
-                "The decorated function must have an `allow_missing` keyword argument."
-            )
-
-        # If the directory exists, we can run the function
-        if os.path.exists(combined["outdir"]):
-            return f(**combined)
-
-        # If the directory does not exist and we are allowing missing, return `None`
-        if combined["allow_missing"]:
+        if os.path.exists(outdir):
+            return f(*args, **kwargs)
+        if arguments.arguments["allow_missing"]:
             return None
-
-        # If the directory does not exist and we are not allowing missing, raise
-        # an error
-        raise ValueError(f"Output directory {combined['outdir']} does not exist.")
+        raise ValueError(f"Output directory {outdir} does not exist.")
 
     return inner
 

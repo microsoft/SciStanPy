@@ -18,7 +18,7 @@ Key Features:
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Optional, ParamSpec
+from typing import TYPE_CHECKING, Optional
 
 import torch
 import torch.distributions as dist
@@ -26,9 +26,6 @@ from torch.distributions import constraints
 
 if TYPE_CHECKING:
     from scistanpy import custom_types
-
-# Define a type variable for the parameters of a distribution
-P = ParamSpec("P")
 
 
 def _log_gamma_variates(alpha: torch.Tensor) -> torch.Tensor:
@@ -76,7 +73,7 @@ class CustomDistribution:
 
 
 class Multinomial(CustomDistribution):
-    """Extended multinomial distribution supporting inhomogeneous total counts.
+    r"""Extended multinomial distribution supporting inhomogeneous total counts.
 
     This class extends the functionality of PyTorch's standard multinomial
     distribution to support different total counts across batch dimensions.
@@ -98,12 +95,14 @@ class Multinomial(CustomDistribution):
     Key Features:
         - Supports different total counts per batch element
         - Maintains PyTorch distribution interface compatibility
-        - Efficient batched computation through internal distribution creation
+        - Log-probabilities computed for all batch elements in one vectorized call
         - Proper shape handling for multi-dimensional batch operations
 
-    The implementation creates individual multinomial distributions for each
-    batch element, allowing for flexible modeling scenarios where trial
-    counts vary across observations.
+    Given the observed counts :math:`x`, the number of trials is determined
+    (:math:`n = \sum_k x_k`), so the log-pmf is computed directly from the counts
+    for all batch elements at once (see :py:meth:`log_prob`). Sampling must be told
+    the number of trials, so it uses one PyTorch multinomial per batch element
+    (see :py:meth:`sample`).
 
     Example:
         >>> # Different total counts for each batch element
@@ -122,12 +121,7 @@ class Multinomial(CustomDistribution):
         logits: Optional[torch.Tensor] = None,
         validate_args: Optional[bool] = None,
     ) -> None:
-        """Initialize multinomial distribution with inhomogeneous total counts.
-
-        The initialization process validates parameters, determines batch shapes,
-        and creates individual multinomial distributions for each batch element
-        to enable different total counts across batches.
-        """
+        """Initialize multinomial distribution with inhomogeneous total counts."""
         # Probs or logits must be provided. Not both.
         if probs is None and logits is None:
             raise ValueError("Either `probs` or `logits` must be provided.")
@@ -150,30 +144,30 @@ class Multinomial(CustomDistribution):
         # count.
         assert torch.all(total_count[..., 0:1] == total_count)
 
-        # Now we build the distributions. Start by flattening all but the last dimension.
-        total_count = total_count[..., 0].flatten()
-        values = values.reshape(-1, values.size(-1))
-        assert total_count.ndim == 1 and values.ndim == 2
-        assert (
-            len(total_count)
-            == len(values)
-            == torch.prod(torch.tensor(self._batch_shape))  # Batch size
+        # Flatten all but the last dimension, giving one row per batch element
+        self._param_name = key
+        self._total_counts = total_count[..., 0].flatten()
+        self._values = values.reshape(-1, self._n_categories)
+        self._validate_args = (
+            dist.Distribution._validate_args  # pylint: disable=protected-access
+            if validate_args is None
+            else validate_args
         )
 
-        # Build a multinomial distribution for each batch element
-        self.distributions = [
-            dist.Multinomial(
-                **{
-                    "total_count": N.item(),
-                    key: values[i],
-                    "validate_args": validate_args,
-                }
-            )
-            for i, N in enumerate(total_count)
-        ]
+        # Normalized log-probabilities of each row, computed as PyTorch's
+        # categorical distributions do (including its clamping of probabilities)
+        if key == "probs":
+            probs = self._values / self._values.sum(-1, keepdim=True)
+            if self._validate_args and not constraints.simplex.check(probs).all():
+                raise ValueError(f"`probs` must be non-negative and finite: {values}")
+            self._log_probs = dist.utils.probs_to_logits(probs)
+        else:
+            self._log_probs = self._values - self._values.logsumexp(-1, keepdim=True)
+            if self._validate_args and self._log_probs.isnan().any():
+                raise ValueError(f"`logits` must not be NaN or infinite: {values}")
 
     def log_prob(self, value: torch.Tensor) -> torch.Tensor:
-        """Compute log-probabilities for observed multinomial outcomes.
+        r"""Compute log-probabilities for observed multinomial outcomes.
 
         :param value: Observed counts for each category
         :type value: torch.Tensor
@@ -182,10 +176,20 @@ class Multinomial(CustomDistribution):
         :rtype: torch.Tensor
 
         :raises ValueError: If value shape doesn't match expected dimensions
+        :raises ValueError: If validation is enabled and counts are negative or sum
+            to more than the total count of their batch element
 
-        The method validates that the input tensor has the correct shape
-        and computes log-probabilities by calling the appropriate distribution
-        for each batch element.
+        For counts :math:`x` with :math:`n = \sum_k x_k` and normalized
+        log-probabilities :math:`\log\theta`,
+
+        .. math::
+            \log p(x) = \log n! - \sum_k \log x_k! + \sum_k x_k \log\theta_k.
+
+        The number of trials is taken from the counts, so the total count of each
+        batch element is not needed (it only bounds the counts during validation).
+        This lets one vectorized expression cover all batch elements, whatever
+        their total counts. Terms with :math:`x_k = 0` and :math:`\theta_k = 0`
+        contribute zero.
         """
         # Ensure that the value of our multinomial is the same shape as the batch
         # dimension of the input values.
@@ -199,13 +203,27 @@ class Multinomial(CustomDistribution):
                 f"{self._n_categories}"
             )
 
-        # Flatten the value tensor at all but the last dimension.
-        value = value.reshape(-1, value.size(-1))
-        assert len(value) == len(self.distributions)
+        # Flatten the counts at all but the last dimension. Integer counts are
+        # converted so that the log-factorials are not computed in single precision.
+        value = value.reshape(-1, self._n_categories).to(self._log_probs.dtype)
+        if self._validate_args and not (
+            (value >= 0).all() and (value.sum(-1) <= self._total_counts).all()
+        ):
+            raise ValueError(
+                "Observed counts must be non-negative and sum to at most the total "
+                "count of their batch element."
+            )
 
-        return torch.stack(
-            [d.log_prob(v) for d, v in zip(self.distributions, value)]
-        ).reshape(self._batch_shape)
+        log_probs = torch.where(
+            (value == 0) & (self._log_probs == -torch.inf), 0.0, self._log_probs
+        )
+        log_prob = (
+            torch.lgamma(value.sum(-1) + 1)
+            - torch.lgamma(value + 1).sum(-1)
+            + (log_probs * value).sum(-1)
+        )
+
+        return log_prob.reshape(self._batch_shape)
 
     def sample(self, sample_shape: torch.Size = torch.Size()) -> torch.Tensor:
         """Generate samples from the multinomial distribution.
@@ -216,15 +234,23 @@ class Multinomial(CustomDistribution):
         :returns: Sampled multinomial outcomes
         :rtype: torch.Tensor
 
-        Generates samples by calling the sample method of each individual
-        distribution and properly reshaping the results to maintain the
-        expected batch and sample dimensions.
+        Unlike the log-pmf, sampling must be told the number of trials, and
+        PyTorch's multinomial takes a single total count for all of its batch
+        elements. Each batch element is therefore sampled from its own PyTorch
+        multinomial with its own total count, and the results are stacked and
+        reshaped to restore the sample and batch dimensions.
         """
-        # Make the samples. Each sample comes from the batch. We reshape each sample
-        # to match the original shape, stack the samples, then reshape to get the
-        # appropriate sample dimension
+        # Sample each row, stack the rows, then reshape to restore the batch shape
         return torch.stack(
-            [d.sample(sample_shape=sample_shape) for d in self.distributions], dim=-2
+            [
+                dist.Multinomial(
+                    total_count=N.item(),
+                    validate_args=self._validate_args,
+                    **{self._param_name: row},
+                ).sample(sample_shape=sample_shape)
+                for N, row in zip(self._total_counts, self._values)
+            ],
+            dim=-2,
         ).reshape((*sample_shape, *self._batch_shape, self._n_categories))
 
 
