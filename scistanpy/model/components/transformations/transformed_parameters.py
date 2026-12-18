@@ -835,7 +835,7 @@ class NormalizeParameter(UnaryTransformedParameter):
     Example:
         .. code-block:: python
 
-            x = ssp.parameters.Exponential(rate=1.0, shape=(4, 5))
+            x = ssp.parameters.Exponential(beta=1.0, shape=(4, 5))
 
             # Normalize along last dimension (size 5)
             normalized_x = ssp.operations.normalize(x)
@@ -1105,7 +1105,7 @@ class LogSumExpParameter(Reduction):
     Example:
         .. code-block:: python
 
-            weights = ssp.parameters.Exponential(rate=1.0, shape=(10, 5))
+            weights = ssp.parameters.Exponential(beta=1.0, shape=(10, 5))
             log_weights = ssp.operations.log(weights)  # Log-space weights
             log_partition = ssp.operations.logsumexp(log_weights)  # Shape (10,)
             log_partition2 = ssp.operations.logsumexp(log_weights, keepdims=True)  # Shape (10, 1)
@@ -1125,7 +1125,7 @@ class SumParameter(Reduction):
     Example:
         .. code-block:: python
 
-            rates = ssp.parameters.Exponential(rate=1.0, shape=(10, 5))
+            rates = ssp.parameters.Exponential(beta=1.0, shape=(10, 5))
             summed = ssp.operations.sum_(rates, keepdims=False) # Shape (10,)
             summed2 = ssp.operations.sum_(rates, keepdims=True)  # Shape (10, 1)
     """

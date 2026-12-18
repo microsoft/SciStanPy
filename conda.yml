@@ -8,7 +8,11 @@ dependencies:
   - conda-forge::cmdstan
   - conda-forge::cmdstanpy
   - conda-forge::hvplot
+  - conda-forge::myst-nb
+  - conda-forge::pydata-sphinx-theme
   - conda-forge::seaborn
+  - conda-forge::sphinx-copybutton
+  - conda-forge::sphinx-design
   - conda-forge::typeguard
   - dask
   - jupyter

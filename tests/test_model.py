@@ -5,11 +5,13 @@
 
 # pylint: disable=missing-function-docstring, missing-class-docstring
 
+import pickle
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 import torch
+from cmdstanpy import CmdStanModel
 from scipy import optimize, stats
 
 from scistanpy import operations as ops
@@ -480,6 +482,23 @@ class TestMCMCValidation:
         data = {"y": np.random.randn(5)}
         with pytest.raises(ValueError, match="output"):
             m.mcmc(data=data, delay_run=True)
+
+    def test_delayed_run_saves_model_class(self, monkeypatch, tmp_path):
+        """Classes that cannot be imported by name, such as those defined in
+        notebooks, are saved with the run."""
+        monkeypatch.setattr(CmdStanModel, "__init__", lambda self, **kwargs: None)
+
+        class LocalModel(Model):
+            def __init__(self):
+                super().__init__(default_data={"y": np.zeros(3)})
+                self.mu = Normal(mu=0.0, sigma=1.0)
+                self.y = Normal(mu=self.mu, sigma=1.0, shape=(3,))
+
+        LocalModel().mcmc(output_dir=str(tmp_path), delay_run=True)
+        with open(tmp_path / "model-delay.pkl", "rb") as f:
+            saved = pickle.load(f)
+        model = saved["stan_model"].model
+        assert set(model.named_model_components_dict) == {"mu", "y"}
 
     @pytest.mark.parametrize(
         "kwargs, expected",

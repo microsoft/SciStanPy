@@ -449,7 +449,7 @@ class SurvivalFunction(CDFLike):
 
     Example:
         >>> # Survival analysis
-        >>> survival_times = Exponential(rate=0.1)
+        >>> survival_times = Exponential(beta=0.1)
         >>> survival_prob = survival_times.ccdf(x=time_points)
     """
 

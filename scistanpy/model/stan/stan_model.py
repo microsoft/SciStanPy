@@ -23,15 +23,16 @@ instance or (2) use this module implicitly when fitting a SciStanPy model via th
 
 from __future__ import annotations
 
+import atexit
 import functools
 import inspect
 import json
 import os.path
+import shutil
 import warnings
-import weakref
 from abc import ABC, abstractmethod
 from collections import Counter
-from tempfile import TemporaryDirectory
+from tempfile import mkdtemp
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -1441,22 +1442,21 @@ class StanModel(CmdStanModel):
         )
 
     def _set_output_dir(self, output_dir: Optional[str]) -> None:
-        """Configure output directory with automatic cleanup for temporary directories.
+        """Configure the output directory, creating a temporary one if needed.
 
         :param output_dir: Directory path or None for temporary directory
         :type output_dir: Optional[str]
 
         :raises FileNotFoundError: If specified directory doesn't exist
 
-        Sets up the output directory for Stan files, creating a temporary
-        directory with automatic cleanup if none is specified.
+        Sets up the output directory for Stan files. If none is specified, a
+        temporary directory is created and removed when the Python process exits.
         """
-        # Make a temporary directory if none is specified. Set up a weak reference
-        # to clean up the temporary directory when the model is deleted.
+        # Results are read lazily from files in this directory, so it must outlive
+        # the model
         if output_dir is None:
-            tempdir = TemporaryDirectory()
-            weakref.finalize(self, tempdir.cleanup)
-            output_dir = tempdir.name
+            output_dir = mkdtemp()
+            atexit.register(shutil.rmtree, output_dir, ignore_errors=True)
 
         # Make sure the output directory exists
         if not os.path.exists(output_dir):
@@ -1487,6 +1487,7 @@ class StanModel(CmdStanModel):
             tmp_path,
             overwrite_file=True,
             canonicalize=True,
+            backup=False,
             stanc_options=self._stanc_options,
         )
 

@@ -81,6 +81,9 @@ instance/
 
 # Sphinx documentation
 docs/_build/
+docs/.doctrees/
+docs_source/_build/
+jupyter_execute/
 
 # PyBuilder
 .pybuilder/

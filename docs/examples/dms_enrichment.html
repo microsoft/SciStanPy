@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Deep mutational scanning: fitness of a thousand variants &#8212; SciStanPy</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=b8d5afa8" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=1983794d"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'examples/dms_enrichment';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Background" href="../background/index.html" />
+    <link rel="prev" title="Growth curves: comparing microbial strains" href="growth_curves.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.0.41" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">SciStanPy</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../background/index.html">
+    Background
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/microsoft/scistanpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../background/index.html">
+    Background
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/microsoft/scistanpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="bioassay.html">Bioassay: dose–response and LD50</a></li>
+<li class="toctree-l1"><a class="reference internal" href="eight_schools.html">Eight schools: hierarchical models that sample well</a></li>
+<li class="toctree-l1"><a class="reference internal" href="growth_curves.html">Growth curves: comparing microbial strains</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Deep mutational scanning: fitness of a thousand variants</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Examples</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Deep mutational scanning: fitness of a thousand variants</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="deep-mutational-scanning-fitness-of-a-thousand-variants">
+<h1>Deep mutational scanning: fitness of a thousand variants<a class="headerlink" href="#deep-mutational-scanning-fitness-of-a-thousand-variants" title="Link to this heading">#</a></h1>
+<p>Deep mutational scanning and other pooled screens measure thousands of genetic
+variants at once. A library of variants is sequenced before and after selection,
+and variants that become more common are fitter. The usual fitness estimate, the
+log ratio of read frequencies with a pseudocount for zeros, is noisy for rare
+variants and says nothing about its own uncertainty.</p>
+<p>This example builds the Bayesian alternative in about a dozen lines. The model
+has about 2,000 parameters. It treats read counts as samples from the
+underlying variant frequencies, shares information across variants through a
+hierarchical prior on fitness, and returns calibrated uncertainty for every
+variant. Models of this kind, applied to real data with many more variants, are
+what SciStanPy was built for.</p>
+<section id="simulate-a-screen">
+<h2>Simulate a screen<a class="headerlink" href="#simulate-a-screen" title="Link to this heading">#</a></h2>
+<p>We simulate the experiment so that we know the true fitness of every variant. The
+library is uneven, as real libraries are: a few variants are common and many are
+rare.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">arviz</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">az</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">scistanpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ssp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scistanpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">operations</span> <span class="k">as</span> <span class="n">ops</span>
+
+<span class="n">ssp</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">2025</span><span class="p">)</span>
+<span class="n">n_variants</span> <span class="o">=</span> <span class="mi">1000</span>
+<span class="n">n_reads</span> <span class="o">=</span> <span class="mi">50_000</span>  <span class="c1"># Sequencing depth, both before and after selection</span>
+
+<span class="n">true_freq_before</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">dirichlet</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">n_variants</span><span class="p">))</span>
+<span class="n">true_fitness</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n_variants</span><span class="p">)</span>
+<span class="n">true_freq_after</span> <span class="o">=</span> <span class="n">true_freq_before</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">true_fitness</span><span class="p">)</span>
+<span class="n">true_freq_after</span> <span class="o">/=</span> <span class="n">true_freq_after</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+
+<span class="n">counts_before</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">multinomial</span><span class="p">(</span><span class="n">n_reads</span><span class="p">,</span> <span class="n">true_freq_before</span><span class="p">)</span>
+<span class="n">counts_after</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">multinomial</span><span class="p">(</span><span class="n">n_reads</span><span class="p">,</span> <span class="n">true_freq_after</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Median reads per variant before selection: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">counts_before</span><span class="p">)</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Variants with fewer than 10 reads: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">counts_before</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Median reads per variant before selection: 35
+Variants with fewer than 10 reads: 18%
+</pre></div>
+</div>
+</div>
+</div>
+<p>The standard estimate compares read frequencies after and before selection:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">freq_before</span> <span class="o">=</span> <span class="p">(</span><span class="n">counts_before</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">/</span> <span class="n">n_reads</span>  <span class="c1"># The pseudocount avoids log(0)</span>
+<span class="n">freq_after</span> <span class="o">=</span> <span class="p">(</span><span class="n">counts_after</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">/</span> <span class="n">n_reads</span>
+<span class="n">naive_fitness</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">freq_after</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">freq_before</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="the-model">
+<h2>The model<a class="headerlink" href="#the-model" title="Link to this heading">#</a></h2>
+<p>Let <span class="math notranslate nohighlight">\(\boldsymbol{\theta}\)</span> be the variant frequencies before selection and <span class="math notranslate nohighlight">\(s_v\)</span>
+the fitness of variant <span class="math notranslate nohighlight">\(v\)</span>. Selection multiplies each frequency by <span class="math notranslate nohighlight">\(e^{s_v}\)</span>, and
+sequencing draws reads from each population:</p>
+<div class="math notranslate nohighlight">
+\[\begin{split}\begin{aligned}
+\boldsymbol{\theta} &amp;\sim \operatorname{Dirichlet}(\mathbf{1}) &amp;
+\sigma &amp;\sim \operatorname{HalfNormal}(2) &amp;
+s_v &amp;\sim \operatorname{Normal}(0, \sigma) \\
+\mathbf{c}^{\text{before}} &amp;\sim \operatorname{Multinomial}(N, \boldsymbol{\theta}) &amp;
+\theta'_v &amp;= \frac{\theta_v e^{s_v}}{\sum_u \theta_u e^{s_u}} &amp;
+\mathbf{c}^{\text{after}} &amp;\sim \operatorname{Multinomial}(N, \boldsymbol{\theta}')
+\end{aligned}\end{split}\]</div>
+<p>With a thousand variants, many frequencies are tiny, so the model works in log
+space throughout.
+<a class="reference internal" href="../api/model/components/parameters.html#scistanpy.model.components.parameters.ExpDirichlet" title="scistanpy.model.components.parameters.ExpDirichlet"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExpDirichlet</span></code></a> is the
+distribution of <span class="math notranslate nohighlight">\(\log \boldsymbol{\theta}\)</span>,
+<a class="reference internal" href="../api/operations.html#scistanpy.operations.normalize_log" title="scistanpy.operations.normalize_log"><code class="xref py py-func docutils literal notranslate"><span class="pre">normalize_log()</span></code></a> normalizes log frequencies, and
+<a class="reference internal" href="../api/model/components/parameters.html#scistanpy.model.components.parameters.MultinomialLogTheta" title="scistanpy.model.components.parameters.MultinomialLogTheta"><code class="xref py py-class docutils literal notranslate"><span class="pre">MultinomialLogTheta</span></code></a> takes log
+frequencies directly. Nothing ever underflows.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Enrichment</span><span class="p">(</span><span class="n">ssp</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">counts_before</span><span class="p">,</span> <span class="n">counts_after</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">default_data</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;counts_before&quot;</span><span class="p">:</span> <span class="n">counts_before</span><span class="p">,</span> <span class="s2">&quot;counts_after&quot;</span><span class="p">:</span> <span class="n">counts_after</span><span class="p">}</span>
+        <span class="p">)</span>
+        <span class="n">n_variants</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">counts_before</span><span class="p">)</span>
+
+        <span class="c1"># Variant frequencies before selection, in log space</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">log_freq_before</span> <span class="o">=</span> <span class="n">ssp</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">ExpDirichlet</span><span class="p">(</span>
+            <span class="n">alpha</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">n_variants</span><span class="p">,)</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Fitness effects. A thousand variants pin down their spread precisely, so</span>
+        <span class="c1"># there is no funnel and the centered parameterization samples best.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fitness_sd</span> <span class="o">=</span> <span class="n">ssp</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">HalfNormal</span><span class="p">(</span><span class="n">sigma</span><span class="o">=</span><span class="mf">2.0</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">fitness</span> <span class="o">=</span> <span class="n">ssp</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">Normal</span><span class="p">(</span>
+            <span class="n">mu</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">fitness_sd</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">n_variants</span><span class="p">,),</span> <span class="n">noncentered</span><span class="o">=</span><span class="kc">False</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Selection reweights every variant by exp(fitness)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">log_freq_after</span> <span class="o">=</span> <span class="n">ops</span><span class="o">.</span><span class="n">normalize_log</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">log_freq_before</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">fitness</span><span class="p">)</span>
+
+        <span class="c1"># Sequencing draws reads from the populations before and after selection</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">counts_before</span> <span class="o">=</span> <span class="n">ssp</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">MultinomialLogTheta</span><span class="p">(</span>
+            <span class="n">log_theta</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">log_freq_before</span><span class="p">,</span> <span class="n">N</span><span class="o">=</span><span class="n">counts_before</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">n_variants</span><span class="p">,)</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">counts_after</span> <span class="o">=</span> <span class="n">ssp</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">MultinomialLogTheta</span><span class="p">(</span>
+            <span class="n">log_theta</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">log_freq_after</span><span class="p">,</span> <span class="n">N</span><span class="o">=</span><span class="n">counts_after</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">n_variants</span><span class="p">,)</span>
+        <span class="p">)</span>
+
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">Enrichment</span><span class="p">(</span><span class="n">counts_before</span><span class="p">,</span> <span class="n">counts_after</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">to_stan</span><span class="p">()</span><span class="o">.</span><span class="n">code</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>functions {
+    #include expdirichlet.stanfunctions
+    #include multinomial.stanfunctions
+}
+data {
+    array[1000] int&lt;lower=0&gt; counts_after;
+    int counts_after__N;
+    array[1000] int&lt;lower=0&gt; counts_before;
+    int counts_before__N;
+    real fitness__mu;
+    real&lt;lower=0&gt; fitness_sd__sigma;
+    vector&lt;lower=0&gt;[1000] log_freq_before__alpha;
+}
+
+transformed data {
+    real counts_after__log_multinomial_coefficient;
+    real counts_before__log_multinomial_coefficient;
+
+    counts_before__log_multinomial_coefficient = (log_multinomial_coeff(counts_before));
+    counts_after__log_multinomial_coefficient = (log_multinomial_coeff(counts_after));
+}
+
+parameters {
+    vector[1000] fitness;
+    real&lt;lower=0.0&gt; fitness_sd;
+    vector[999] log_freq_before_raw;
+}
+
+transformed parameters {
+    vector&lt;upper=0.0&gt;[1000] log_freq_before;
+    vector&lt;upper=0.0&gt;[1000] log_freq_after;
+
+    log_freq_before = inv_ilr_log_simplex_constrain_jacobian(log_freq_before_raw);
+    log_freq_after = (log_freq_before + fitness) - log_sum_exp((log_freq_before + fitness));
+}
+
+model {
+    fitness_sd ~ normal(0, fitness_sd__sigma);
+    log_freq_before ~ expdirichlet_unnorm(log_freq_before__alpha);
+    counts_before ~ multinomial_logtheta_manual_norm(log_freq_before, counts_before__log_multinomial_coefficient);
+    fitness ~ normal(fitness__mu, fitness_sd);
+    counts_after ~ multinomial_logtheta_manual_norm(log_freq_after, counts_after__log_multinomial_coefficient);
+}
+
+generated quantities {
+    array[1000] int&lt;lower=0&gt; counts_before_ppc;
+    array[1000] int&lt;lower=0&gt; counts_after_ppc;
+
+    counts_before_ppc = multinomial_logtheta_rng(log_freq_before, counts_before__N);
+    counts_after_ppc = multinomial_logtheta_rng(log_freq_after, counts_after__N);
+}
+</pre></div>
+</div>
+</div>
+</div>
+<p>The generated program works in log space throughout and uses custom distributions
+that ship with SciStanPy (the <code class="docutils literal notranslate"><span class="pre">#include</span></code> lines). The multinomial coefficients
+depend only on the data, so they are computed once, in <code class="docutils literal notranslate"><span class="pre">transformed</span> <span class="pre">data</span></code>, rather
+than at every step of the sampler.</p>
+</section>
+<section id="fit-with-map-then-mcmc">
+<h2>Fit with MAP, then MCMC<a class="headerlink" href="#fit-with-map-then-mcmc" title="Link to this heading">#</a></h2>
+<p>A MAP fit with PyTorch takes seconds and already improves on the naive estimate.
+Fitness is only defined up to a constant (adding the same number to every <span class="math notranslate nohighlight">\(s_v\)</span>
+leaves <span class="math notranslate nohighlight">\(\boldsymbol{\theta}'\)</span> unchanged), so we compare estimates after centering:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">rmse</span><span class="p">(</span><span class="n">estimate</span><span class="p">,</span> <span class="n">truth</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Root-mean-square error after centering both vectors.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(((</span><span class="n">estimate</span> <span class="o">-</span> <span class="n">estimate</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">-</span> <span class="p">(</span><span class="n">truth</span> <span class="o">-</span> <span class="n">truth</span><span class="o">.</span><span class="n">mean</span><span class="p">()))</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="p">)</span>
+
+
+<span class="n">map_fit</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">lr</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;RMSE, naive: </span><span class="si">{</span><span class="n">rmse</span><span class="p">(</span><span class="n">naive_fitness</span><span class="p">,</span><span class="w"> </span><span class="n">true_fitness</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;RMSE, MAP:   </span><span class="si">{</span><span class="n">rmse</span><span class="p">(</span><span class="n">map_fit</span><span class="o">.</span><span class="n">fitness</span><span class="o">.</span><span class="n">map</span><span class="p">,</span><span class="w"> </span><span class="n">true_fitness</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>RMSE, naive: 0.479
+RMSE, MAP:   0.383
+</pre></div>
+</div>
+</div>
+</div>
+<p>Sampling the full posterior of all 2,000 parameters takes well under a minute:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">results</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">mcmc</span><span class="p">()</span>
+<span class="n">results</span><span class="o">.</span><span class="n">diagnose</span><span class="p">();</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Sample diagnostic tests results&#39; summaries:
+-------------------------------------------
+0 of 4000 (0.00%) samples reached the maximum tree depth.
+0 of 4000 (0.00%) samples diverged.
+
+Chain diagnostic tests results&#39; summaries:
+------------------------------------------
+0 of 4 (0.00%) chains had a low E-BFMI.
+
+R_hat diagnostic tests results&#39; summaries:
+------------------------------------------
+0 of 1000 (0.00%) r_hats tests failed for log_freq_before.
+0 of 1 (0.00%) r_hats tests failed for fitness_sd.
+0 of 1000 (0.00%) r_hats tests failed for fitness.
+0 of 1000 (0.00%) r_hats tests failed for log_freq_after.
+
+Ess_bulk diagnostic tests results&#39; summaries:
+---------------------------------------------
+0 of 1000 (0.00%) ess_bulks tests failed for log_freq_before.
+0 of 1 (0.00%) ess_bulks tests failed for fitness_sd.
+0 of 1000 (0.00%) ess_bulks tests failed for fitness.
+0 of 1000 (0.00%) ess_bulks tests failed for log_freq_after.
+
+Ess_tail diagnostic tests results&#39; summaries:
+---------------------------------------------
+0 of 1000 (0.00%) ess_tails tests failed for log_freq_before.
+0 of 1 (0.00%) ess_tails tests failed for fitness_sd.
+0 of 1000 (0.00%) ess_tails tests failed for fitness.
+0 of 1000 (0.00%) ess_tails tests failed for log_freq_after.
+</pre></div>
+</div>
+</div>
+</div>
+<p>Every check passes for all 3,001 sampled and derived quantities.</p>
+</section>
+<section id="better-estimates">
+<h2>Better estimates<a class="headerlink" href="#better-estimates" title="Link to this heading">#</a></h2>
+<p>The posterior means are much closer to the truth than the naive estimates, and
+the gain is largest for rare variants, whose few reads make the naive log ratios
+erratic. The hierarchical prior pulls those estimates toward the bulk of the
+distribution by an amount that depends on how much data each variant has:</p>
+<div class="cell tag_thumbnail docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">draws</span> <span class="o">=</span> <span class="n">az</span><span class="o">.</span><span class="n">extract</span><span class="p">(</span><span class="n">results</span><span class="o">.</span><span class="n">inference_obj</span><span class="p">)</span>
+<span class="n">fitness_draws</span> <span class="o">=</span> <span class="n">draws</span><span class="p">[</span><span class="s2">&quot;fitness&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>  <span class="c1"># (variant, draw)</span>
+<span class="n">posterior_mean</span> <span class="o">=</span> <span class="n">fitness_draws</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">rare</span> <span class="o">=</span> <span class="n">counts_before</span> <span class="o">&lt;</span> <span class="mi">10</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">4.2</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">ax</span><span class="p">,</span> <span class="n">estimate</span><span class="p">,</span> <span class="n">title</span> <span class="ow">in</span> <span class="p">[</span>
+    <span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">naive_fitness</span><span class="p">,</span> <span class="s2">&quot;Naive log ratio&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">posterior_mean</span><span class="p">,</span> <span class="s2">&quot;SciStanPy posterior mean&quot;</span><span class="p">),</span>
+<span class="p">]:</span>
+    <span class="n">centered</span> <span class="o">=</span> <span class="n">estimate</span> <span class="o">-</span> <span class="n">estimate</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">+</span> <span class="n">true_fitness</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+        <span class="n">true_fitness</span><span class="p">,</span> <span class="n">centered</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">counts_before</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="n">s</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;viridis&quot;</span>
+    <span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">([</span><span class="o">-</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;k&quot;</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span>
+        <span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="se">\n</span><span class="s2">RMSE </span><span class="si">{</span><span class="n">rmse</span><span class="p">(</span><span class="n">estimate</span><span class="p">,</span><span class="w"> </span><span class="n">true_fitness</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> (rare variants: &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">rmse</span><span class="p">(</span><span class="n">estimate</span><span class="p">[</span><span class="n">rare</span><span class="p">],</span><span class="w"> </span><span class="n">true_fitness</span><span class="p">[</span><span class="n">rare</span><span class="p">])</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">)&quot;</span><span class="p">,</span>
+        <span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;True fitness&quot;</span><span class="p">,</span>
+        <span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
+        <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span>
+    <span class="p">)</span>
+<span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Estimated fitness&quot;</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;log$_</span><span class="si">{10}</span><span class="s2">$(reads before selection + 1)&quot;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/e8efcedb31471a28af885885f3c4dce6ea084334081411a114f55aabf2e0eacb.png"><img alt="../_images/e8efcedb31471a28af885885f3c4dce6ea084334081411a114f55aabf2e0eacb.png" src="../_images/e8efcedb31471a28af885885f3c4dce6ea084334081411a114f55aabf2e0eacb.png" style="width: 732px; height: 427px;" />
+</a>
+</div>
+</div>
+</section>
+<section id="honest-uncertainty">
+<h2>Honest uncertainty<a class="headerlink" href="#honest-uncertainty" title="Link to this heading">#</a></h2>
+<p>Every variant gets a credible interval, and the intervals are as wide as the data
+warrant: narrow for well-sampled variants and wide for rare ones. They are also
+calibrated, containing the true fitness about as often as they claim to:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">fitness_draws</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.03</span><span class="p">,</span> <span class="mf">0.97</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">covered</span> <span class="o">=</span> <span class="p">(</span><span class="n">true_fitness</span> <span class="o">&gt;=</span> <span class="n">low</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">true_fitness</span> <span class="o">&lt;=</span> <span class="n">high</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;94% intervals containing the true fitness: </span><span class="si">{</span><span class="n">covered</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> of all variants, &quot;</span>
+    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">covered</span><span class="p">[</span><span class="n">rare</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> of rare variants&quot;</span>
+<span class="p">)</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mf">3.8</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">mask</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">[</span>
+    <span class="p">(</span><span class="n">covered</span><span class="p">,</span> <span class="s2">&quot;tab:blue&quot;</span><span class="p">,</span> <span class="s2">&quot;Contains the true fitness&quot;</span><span class="p">),</span>
+    <span class="p">(</span><span class="o">~</span><span class="n">covered</span><span class="p">,</span> <span class="s2">&quot;tab:red&quot;</span><span class="p">,</span> <span class="s2">&quot;Misses the true fitness&quot;</span><span class="p">),</span>
+<span class="p">]:</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
+        <span class="n">counts_before</span><span class="p">[</span><span class="n">mask</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="p">(</span><span class="n">high</span> <span class="o">-</span> <span class="n">low</span><span class="p">)[</span><span class="n">mask</span><span class="p">],</span> <span class="n">s</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span>
+    <span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span>
+    <span class="n">xscale</span><span class="o">=</span><span class="s2">&quot;log&quot;</span><span class="p">,</span> <span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Reads before selection + 1&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;Width of 94</span><span class="si">% i</span><span class="s2">nterval&quot;</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>94% intervals containing the true fitness: 94.8% of all variants, 94.1% of rare variants
+</pre></div>
+</div>
+<a class="reference internal image-reference" href="../_images/bb1e98185fcebfdca412cdb95bb0f88c8a4f399621e27927050a0176b1ca781d.png"><img alt="../_images/bb1e98185fcebfdca412cdb95bb0f88c8a4f399621e27927050a0176b1ca781d.png" src="../_images/bb1e98185fcebfdca412cdb95bb0f88c8a4f399621e27927050a0176b1ca781d.png" style="width: 536px; height: 356px;" />
+</a>
+</div>
+</div>
+</section>
+<section id="map-versus-mcmc">
+<h2>MAP versus MCMC<a class="headerlink" href="#map-versus-mcmc" title="Link to this heading">#</a></h2>
+<p>MAP gave good fitness estimates, so is MCMC worth the extra time? Look at the
+spread of fitness effects, <span class="math notranslate nohighlight">\(\sigma\)</span>. Its MAP estimate is too small. This is a
+known property of the posterior mode in hierarchical models: the mode shrinks
+every variant toward zero, and the spread of the shrunken estimates understates
+the true spread. The posterior from MCMC is centered on the truth:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fitness_sd_draws</span> <span class="o">=</span> <span class="n">draws</span><span class="p">[</span><span class="s2">&quot;fitness_sd&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+<span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">fitness_sd_draws</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.03</span><span class="p">,</span> <span class="mf">0.97</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Spread of the true fitness values: </span><span class="si">{</span><span class="n">true_fitness</span><span class="o">.</span><span class="n">std</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;MAP estimate of sigma:             </span><span class="si">{</span><span class="nb">float</span><span class="p">(</span><span class="n">map_fit</span><span class="o">.</span><span class="n">fitness_sd</span><span class="o">.</span><span class="n">map</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">&quot;Posterior mean of sigma:           </span><span class="si">{</span><span class="n">fitness_sd_draws</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> &quot;</span>
+    <span class="sa">f</span><span class="s2">&quot;(94% interval </span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">)&quot;</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Spread of the true fitness values: 1.008
+MAP estimate of sigma:             0.892
+Posterior mean of sigma:           1.025 (94% interval 0.973-1.080)
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="scaling-up">
+<h2>Scaling up<a class="headerlink" href="#scaling-up" title="Link to this heading">#</a></h2>
+<p>Real screens have many more variants, replicates, and rounds of selection. The
+same code scales:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">model.map(device=&quot;cuda&quot;)</span></code> fits on a GPU.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">model.mcmc(output_dir=...,</span> <span class="pre">delay_run=True)</span></code> writes everything needed to sample
+on a cluster, and <a class="reference internal" href="../api/model/model.html#scistanpy.model.model.run_delayed_mcmc" title="scistanpy.model.model.run_delayed_mcmc"><code class="xref py py-func docutils literal notranslate"><span class="pre">run_delayed_mcmc()</span></code></a> runs it
+there.</p></li>
+<li><p>Samples are stored as NetCDF, and
+<a class="reference internal" href="../api/model/results/hmc.html#scistanpy.model.results.hmc.SampleResults.from_disk" title="scistanpy.model.results.hmc.SampleResults.from_disk"><code class="xref py py-meth docutils literal notranslate"><span class="pre">SampleResults.from_disk(...,</span> <span class="pre">use_dask=True)</span></code></a> analyzes results that do
+not fit in memory.</p></li>
+</ul>
+<p>The <a class="reference internal" href="../background/index.html"><span class="doc">background notes</span></a> describe the count and growth
+models used to analyze real deep mutational scanning data.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="growth_curves.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Growth curves: comparing microbial strains</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="../background/index.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Background</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#simulate-a-screen">Simulate a screen</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-model">The model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fit-with-map-then-mcmc">Fit with MAP, then MCMC</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#better-estimates">Better estimates</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#honest-uncertainty">Honest uncertainty</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#map-versus-mcmc">MAP versus MCMC</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scaling-up">Scaling up</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+<div class="download-notebook">
+    <a href="../_sources/examples/dms_enrichment.ipynb" download>
+        <i class="fa-solid fa-download"></i> Download notebook
+    </a>
+</div></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/microsoft/scistanpy/edit/main/docs_source/examples/dms_enrichment.ipynb">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          Edit on GitHub
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, Microsoft Corporation.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.3.0.
+  </p>
+</div>
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

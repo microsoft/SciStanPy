@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>scistanpy.model.results.map &#8212; SciStanPy</title>
+
+
+
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=4295b905" />
+
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../../../_static/documentation_options.js?v=1983794d"></script>
+    <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../../_static/copybutton.js?v=fd10adb8"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/scistanpy/model/results/map';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="author" title="About these documents" href="../../../../about.html" />
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.0.41" />
+
+
+    <script src="../../../../_static/searchtools.js"></script>
+    <script src="../../../../_static/language_data.js"></script>
+    <script src="../../../../searchindex.js"></script>
+
+  </head>
+  <body data-default-mode="">
+
+
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+
+  <div id="pst-scroll-pixel-helper"></div>
+
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+
+
+
+  <dialog id="pst-search-dialog">
+
+<form class="bd-search d-flex align-items-center"
+      action="../../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+
+
+  <div class=" navbar-header-items__start">
+
+      <div class="navbar-item">
+
+
+
+
+
+<a class="navbar-brand logo" href="../../../../index.html">
+
+
+
+
+
+
+    <p class="title logo__title">SciStanPy</p>
+
+</a></div>
+
+  </div>
+
+  <div class=" navbar-header-items">
+
+    <div class="me-auto navbar-header-items__center">
+
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../background/index.html">
+    Background
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+
+    </div>
+
+
+    <div class="navbar-header-items__end">
+
+        <div class="navbar-item navbar-persistent--container">
+
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+
+
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+
+
+
+
+
+
+
+
+          <a href="https://github.com/microsoft/scistanpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+
+    </div>
+
+  </div>
+
+
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+
+
+
+</div>
+
+    </header>
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+
+
+
+
+
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+
+
+
+  <div class="sidebar-header-items sidebar-primary__section">
+
+
+      <div class="sidebar-header-items__center">
+
+
+
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../background/index.html">
+    Background
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+
+
+      </div>
+
+
+
+      <div class="sidebar-header-items__end">
+
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+
+
+
+
+
+
+
+
+          <a href="https://github.com/microsoft/scistanpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+
+      </div>
+
+  </div>
+
+
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+
+      <main id="main-content" class="bd-main" role="main">
+
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+
+    <div class="header-article-items__start">
+
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+
+    <li class="breadcrumb-item"><a href="../../../index.html" class="nav-link">Module code</a></li>
+
+
+    <li class="breadcrumb-item"><a href="../../../scistanpy.html" class="nav-link">scistanpy</a></li>
+
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">scistanpy.model.results.map</span></li>
+  </ul>
+</nav>
+</div>
+
+    </div>
+
+
+</div>
+</div>
+
+
+
+
+<div id="searchbox"></div>
+                <article class="bd-article">
+
+  <h1>Source code for scistanpy.model.results.map</h1><div class="highlight"><pre>
+<span></span><span class="c1"># Copyright (c) Microsoft Corporation.</span>
+<span class="c1"># Licensed under the MIT license.</span>
+
+<span class="sd">&quot;&quot;&quot;Results analysis and visualization for maximum a posteriori (MAP) estimates</span>
+<span class="sd">from :py:meth:`Model.map &lt;scistanpy.model.model.Model.map&gt;`.</span>
+
+<span class="sd">The optimized objective includes the log prior densities of all latent parameters</span>
+<span class="sd">as well as the log-likelihood.</span>
+
+<span class="sd">This module provides analysis tools for these point-estimate</span>
+<span class="sd">results from SciStanPy models. It offers diagnostic plots, calibration</span>
+<span class="sd">checks, and posterior predictive analysis tools designed specifically for MAP-based</span>
+<span class="sd">inference workflows.</span>
+
+<span class="sd">The module centers around three main classes: MAPParam for individual parameter</span>
+<span class="sd">estimates, MAP for complete model results, and MAPInferenceRes class, which wraps</span>
+<span class="sd">ArviZ InferenceData objects with specialized methods for MAP result analysis. Together,</span>
+<span class="sd">these classes provide the estimated parameter values and the fitted probability</span>
+<span class="sd">distributions resulting from MAP estimation, and allow for downstream analysis including</span>
+<span class="sd">uncertainty quantification and posterior predictive sampling. It provides both individual</span>
+<span class="sd">diagnostic tools and analysis workflows that combine multiple checks</span>
+<span class="sd">into unified reporting interfaces.</span>
+
+<span class="sd">Key Features:</span>
+<span class="sd">    - Individual parameter MAP estimates with associated distributions</span>
+<span class="sd">    - Complete model MAP results with loss tracking and diagnostics</span>
+<span class="sd">    - Posterior predictive checking workflows</span>
+<span class="sd">    - Model calibration analysis with quantitative metrics</span>
+<span class="sd">    - Interactive visualization with customizable display options</span>
+<span class="sd">    - Integration with ArviZ for standardized Bayesian workflows</span>
+<span class="sd">    - Memory-efficient handling of large posterior predictive samples</span>
+<span class="sd">    - Flexible output formats for different analysis needs</span>
+
+<span class="sd">Visualization Capabilities:</span>
+<span class="sd">    - Posterior predictive sample plotting with confidence intervals</span>
+<span class="sd">    - Calibration plots with deviation metrics</span>
+<span class="sd">    - Quantile-quantile plots for model validation</span>
+<span class="sd">    - Interactive layouts with customizable dimensions</span>
+
+
+<span class="sd">Performance Considerations:</span>
+<span class="sd">    - Batch sampling prevents memory overflow for large sample requests</span>
+<span class="sd">    - GPU acceleration is preserved through PyTorch distribution objects</span>
+
+<span class="sd">The module is designed to work with SciStanPy&#39;s MAP estimation workflow,</span>
+<span class="sd">providing immediate access to model diagnostics and validation tools</span>
+<span class="sd">once MAP fitting is complete. The MAP results can be used for various purposes</span>
+<span class="sd">including model comparison, uncertainty quantification, and as initialization for</span>
+<span class="sd">more sophisticated inference procedures like MCMC sampling.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+
+<span class="c1"># pylint: disable=too-many-lines</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Generator</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">overload</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">arviz</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">az</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hvplot.pandas</span>  <span class="c1"># pylint: disable=unused-import</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">npt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">xarray</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">xr</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tqdm</span><span class="w"> </span><span class="kn">import</span> <span class="n">tqdm</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">scistanpy</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.base_classes</span><span class="w"> </span><span class="kn">import</span> <span class="n">InferenceRes</span><span class="p">,</span> <span class="n">SciStanPyToNetCDFConverter</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scistanpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">custom_types</span>
+
+
+<div class="viewcode-block" id="MAPToNetCDFConverter">
+<a class="viewcode-back" href="../../../../api/model/results/map.html#scistanpy.model.results.map.MAPToNetCDFConverter">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MAPToNetCDFConverter</span><span class="p">(</span><span class="n">SciStanPyToNetCDFConverter</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Used for building inference objects from MAP results where the posterior predictive</span>
+<span class="sd">    samples are too large to fit into memory at once. In this case, we stream the</span>
+<span class="sd">    posterior predictive samples into the NetCDF file in batches.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">results</span><span class="p">:</span> <span class="s2">&quot;MAP&quot;</span><span class="p">,</span>
+        <span class="n">model</span><span class="p">:</span> <span class="s2">&quot;scistanpy.Model&quot;</span><span class="p">,</span>
+        <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">seed</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="s2">&quot;custom_types.Integer&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">batch_size</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="s2">&quot;custom_types.Integer&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">):</span>
+
+        <span class="c1"># Initialize the base class</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">results</span><span class="o">=</span><span class="n">results</span><span class="p">,</span> <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">)</span>
+
+        <span class="c1"># Record number of draws and chains (always 1 chain)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">num_chains</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">num_draws</span> <span class="o">=</span> <span class="n">n</span>
+
+        <span class="c1"># Record seed and batch size</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">seed</span> <span class="o">=</span> <span class="n">seed</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span> <span class="o">=</span> <span class="n">batch_size</span> <span class="ow">or</span> <span class="mi">1</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_stream_draws</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Generator</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">npt</span><span class="o">.</span><span class="n">ArrayLike</span><span class="p">]],</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+
+        <span class="c1"># Set the random seed if provided</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">seed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span>
+
+        <span class="c1"># Loop until we have the requested number of draws</span>
+        <span class="n">total_draws</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">with</span> <span class="n">tqdm</span><span class="p">(</span><span class="n">total</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">num_draws</span><span class="p">,</span> <span class="n">desc</span><span class="o">=</span><span class="s2">&quot;Bootstrapping PPC samples&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">pbar</span><span class="p">:</span>
+            <span class="k">while</span> <span class="n">total_draws</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_draws</span><span class="p">:</span>
+
+                <span class="c1"># Get a set of draws. Note that the model.draw method returns a</span>
+                <span class="c1"># dictionary of numpy arrays. With `batch_size = None`, it returns</span>
+                <span class="c1"># all requested draws at once. We query this repeatedly to draw</span>
+                <span class="c1"># in batches.</span>
+                <span class="n">batch_size</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_draws</span> <span class="o">-</span> <span class="n">total_draws</span><span class="p">)</span>
+                <span class="n">draws</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span>
+                    <span class="n">n</span><span class="o">=</span><span class="n">batch_size</span><span class="p">,</span>
+                    <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>  <span class="c1"># We have already set the seed globally</span>
+                    <span class="n">as_xarray</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                    <span class="n">batch_size</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                <span class="p">)</span>
+
+                <span class="c1"># Process all draws. Chain ind is always 0 for MAP results. Add</span>
+                <span class="c1"># &#39;_ppc&#39; suffix to observables.</span>
+                <span class="n">new_total</span> <span class="o">=</span> <span class="n">total_draws</span> <span class="o">+</span> <span class="n">batch_size</span>
+                <span class="k">for</span> <span class="n">batch_ind</span><span class="p">,</span> <span class="n">draw_ind</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">total_draws</span><span class="p">,</span> <span class="n">new_total</span><span class="p">)):</span>
+                    <span class="k">yield</span> <span class="mi">0</span><span class="p">,</span> <span class="n">draw_ind</span><span class="p">,</span> <span class="p">{</span>
+                        <span class="p">(</span><span class="n">k</span> <span class="o">+</span> <span class="s2">&quot;_ppc&quot;</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">observable</span> <span class="k">else</span> <span class="n">k</span><span class="p">):</span> <span class="n">v</span><span class="p">[</span><span class="n">batch_ind</span><span class="p">]</span>
+                        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">draws</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                    <span class="p">}</span>
+
+                <span class="c1"># Update the total draws and progress bar</span>
+                <span class="n">total_draws</span> <span class="o">=</span> <span class="n">new_total</span>
+                <span class="n">pbar</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">batch_size</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="MAPParam">
+<a class="viewcode-back" href="../../../../api/model/results/map.html#scistanpy.model.results.map.MAPParam">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MAPParam</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Container for the maximum a posteriori estimate of a single model parameter.</span>
+
+<span class="sd">    This class encapsulates the MAP result for an individual parameter,</span>
+<span class="sd">    including the estimated value and the corresponding fitted probability</span>
+<span class="sd">    distribution. It provides methods for sampling from the fitted distribution</span>
+<span class="sd">    and accessing parameter properties.</span>
+
+<span class="sd">    :param name: Name of the parameter in the model</span>
+<span class="sd">    :type name: str</span>
+<span class="sd">    :param value: Maximum a posteriori estimate of the parameter value.</span>
+<span class="sd">                 Can be None for some distribution types.</span>
+<span class="sd">    :type value: Optional[npt.NDArray]</span>
+<span class="sd">    :param distribution: Fitted probability distribution object</span>
+<span class="sd">    :type distribution: custom_types.SciStanPyDistribution</span>
+
+<span class="sd">    :ivar name: Parameter name identifier</span>
+<span class="sd">    :ivar map: Stored maximum a posteriori estimate</span>
+<span class="sd">    :ivar distribution: Fitted distribution for sampling and analysis</span>
+
+<span class="sd">    The class maintains both point estimates and distributional representations,</span>
+<span class="sd">    enabling both point-based analysis and uncertainty quantification through</span>
+<span class="sd">    sampling from the fitted distribution.</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        .. code-block:: python</span>
+
+<span class="sd">            # Run MAP fitting</span>
+<span class="sd">            map_result = model.map(data=observed_data)</span>
+
+<span class="sd">            # Access a specific parameter (an instance of `MAPParam`) describing</span>
+<span class="sd">            # the MAP results for that parameter</span>
+<span class="sd">            map_param = map_result.mu</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">value</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">],</span>
+        <span class="n">distribution</span><span class="p">:</span> <span class="s2">&quot;custom_types.SciStanPyDistribution&quot;</span><span class="p">,</span>
+    <span class="p">):</span>
+
+        <span class="c1"># Store the inputs</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">map</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">distribution</span> <span class="o">=</span> <span class="n">distribution</span>
+
+<div class="viewcode-block" id="MAPParam.draw">
+<a class="viewcode-back" href="../../../../api/model/results/map.html#scistanpy.model.results.map.MAPParam.draw">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">seed</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">batch_size</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Sample from the fitted parameter distribution.</span>
+
+<span class="sd">        This method generates samples from the parameter&#39;s fitted probability</span>
+<span class="sd">        distribution using batch processing to handle large sample requests.</span>
+
+<span class="sd">        :param n: Total number of samples to generate</span>
+<span class="sd">        :type n: int</span>
+<span class="sd">        :param seed: Random seed for reproducible sampling. Defaults to None.</span>
+<span class="sd">        :type seed: Optional[custom_types.Integer]</span>
+<span class="sd">        :param batch_size: Size of batches for memory-efficient sampling.</span>
+<span class="sd">                          Defaults to None (uses n as batch size).</span>
+<span class="sd">        :type batch_size: Optional[custom_types.Integer]</span>
+
+<span class="sd">        :returns: Array of samples from the fitted distribution</span>
+<span class="sd">        :rtype: npt.NDArray</span>
+
+<span class="sd">        Batch processing prevents memory overflow when requesting large numbers</span>
+<span class="sd">        of samples from complex distributions, particularly important when</span>
+<span class="sd">        working with GPU-based computations.</span>
+
+<span class="sd">        Example:</span>
+<span class="sd">            &gt;&gt;&gt; # Generate 10000 samples in batches of 1000</span>
+<span class="sd">            &gt;&gt;&gt; samples = param.draw(10000, batch_size=1000, seed=42)</span>
+<span class="sd">            &gt;&gt;&gt; print(f&quot;Sample mean: {samples.mean()}&quot;)</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Set the seed if provided</span>
+        <span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+
+        <span class="c1"># If the batch size is not provided, we set it to `n`</span>
+        <span class="n">batch_size</span> <span class="o">=</span> <span class="n">batch_size</span> <span class="ow">or</span> <span class="n">n</span>
+
+        <span class="c1"># Calculate the batch sizes for each sampling iteration</span>
+        <span class="n">batch_sizes</span> <span class="o">=</span> <span class="p">[</span><span class="n">batch_size</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">//</span> <span class="n">batch_size</span><span class="p">)</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">n_remaining</span> <span class="o">:=</span> <span class="n">n</span> <span class="o">%</span> <span class="n">batch_size</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">batch_sizes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">n_remaining</span><span class="p">)</span>
+
+        <span class="c1"># Sample from the distribution</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span>
+            <span class="p">[</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">distribution</span><span class="o">.</span><span class="n">sample</span><span class="p">((</span><span class="n">batch_size</span><span class="p">,))</span><span class="o">.</span><span class="n">detach</span><span class="p">()</span><span class="o">.</span><span class="n">cpu</span><span class="p">()</span><span class="o">.</span><span class="n">numpy</span><span class="p">()</span>
+                <span class="k">for</span> <span class="n">batch_size</span> <span class="ow">in</span> <span class="n">batch_sizes</span>
+            <span class="p">]</span>
+        <span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="MAPInferenceRes">
+<a class="viewcode-back" href="../../../../api/model/results/map.html#scistanpy.model.results.map.MAPInferenceRes">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MAPInferenceRes</span><span class="p">(</span><span class="n">InferenceRes</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Object that holds results from maximum a posteriori estimation.</span>
+
+<span class="sd">    This class extends the base InferenceRes to handle MAP-specific</span>
+<span class="sd">    functionality, particularly the construction of ArviZ InferenceData</span>
+<span class="sd">    objects from MAP results. It supports both in-memory and Dask-based</span>
+<span class="sd">    processing for large datasets.</span>
+
+<span class="sd">    :param model: Original SciStanPy model</span>
+<span class="sd">    :type model: Union[scistanpy.Model, None]</span>
+<span class="sd">    :param results: MAP results object</span>
+<span class="sd">    :type results: Union[MAP, None]</span>
+<span class="sd">    :param data: Observed data used for parameter estimation</span>
+<span class="sd">    :type data: dict[str, npt.NDArray]</span>
+<span class="sd">    :param precision: Numerical precision for stored samples when using Dask.</span>
+<span class="sd">        Options are &quot;double&quot;, &quot;single&quot;, or &quot;half&quot;. Defaults to &quot;single&quot;.</span>
+<span class="sd">    :type precision: Literal[&quot;double&quot;, &quot;single&quot;, &quot;half&quot;]</span>
+<span class="sd">    :param inference_obj: Pre-existing ArviZ InferenceData object or filename.</span>
+<span class="sd">        If None, it will be built from MAP results. Defaults to None.</span>
+<span class="sd">    :type inference_obj: Optional[az.InferenceData | str]</span>
+<span class="sd">    :param mib_per_chunk: Memory chunk size in MiB when using Dask. If None,</span>
+<span class="sd">        defaults to automatic chunk sizing. Defaults to None.</span>
+<span class="sd">    :type mib_per_chunk: Optional[custom_types.Integer]</span>
+<span class="sd">    :param use_dask: Whether to use Dask for parallel processing. Defaults to False.</span>
+<span class="sd">    :type use_dask: bool</span>
+<span class="sd">    :param output_filename: If provided, saves the inference data to this NetCDF</span>
+<span class="sd">        file. If None and `use_dask` is True, a temporary file is used. Defaults to `None`.</span>
+<span class="sd">    :type output_filename: Optional[str]</span>
+<span class="sd">    :param n: Number of samples to generate for the inference object.</span>
+<span class="sd">    :type n: custom_types.Integer</span>
+<span class="sd">    :param seed: Random seed for reproducible sample generation. Defaults to None.</span>
+<span class="sd">    :type seed: Optional[custom_types.Integer]</span>
+<span class="sd">    :param batch_size: Batch size for memory-efficient sampling. Defaults to None.</span>
+<span class="sd">    :type batch_size: Optional[custom_types.Integer]</span>
+<span class="sd">    :param legacy_mle_group: Whether to accept a loaded ``inference_obj`` that</span>
+<span class="sd">        stores the point estimates in an ``mle`` group (written before ``mle``</span>
+<span class="sd">        was renamed ``map``). The group is renamed ``map``. Defaults to False.</span>
+<span class="sd">    :type legacy_mle_group: bool</span>
+
+<span class="sd">    :raises ValueError: If the loaded ``inference_obj`` has an ``mle`` group and</span>
+<span class="sd">        ``legacy_mle_group`` is False.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="n">RESULTS_TO_NETCDF_CONVERTER</span> <span class="o">=</span> <span class="n">MAPToNetCDFConverter</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">model</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="s2">&quot;scistanpy.Model&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">results</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="s2">&quot;MAP&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">data</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">precision</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;double&quot;</span><span class="p">,</span> <span class="s2">&quot;single&quot;</span><span class="p">,</span> <span class="s2">&quot;half&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;single&quot;</span><span class="p">,</span>
+        <span class="n">inference_obj</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">az</span><span class="o">.</span><span class="n">InferenceData</span> <span class="o">|</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">mib_per_chunk</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">use_dask</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">output_filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span>
+        <span class="n">seed</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="s2">&quot;custom_types.Integer&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">batch_size</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="s2">&quot;custom_types.Integer&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">legacy_mle_group</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="p">):</span>
+        <span class="c1"># Store values for &#39;n&#39;, &#39;seed&#39;, and &#39;batch_size&#39;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">=</span> <span class="n">n</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">seed</span> <span class="o">=</span> <span class="n">seed</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span> <span class="o">=</span> <span class="n">batch_size</span>
+
+        <span class="c1"># Call the parent constructor</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span>
+            <span class="n">results</span><span class="o">=</span><span class="n">results</span><span class="p">,</span>
+            <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span>
+            <span class="n">precision</span><span class="o">=</span><span class="n">precision</span><span class="p">,</span>
+            <span class="n">inference_obj</span><span class="o">=</span><span class="n">inference_obj</span><span class="p">,</span>
+            <span class="n">mib_per_chunk</span><span class="o">=</span><span class="n">mib_per_chunk</span><span class="p">,</span>
+            <span class="n">use_dask</span><span class="o">=</span><span class="n">use_dask</span><span class="p">,</span>
+            <span class="n">output_filename</span><span class="o">=</span><span class="n">output_filename</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Files written before the rename store the estimates in an &quot;mle&quot; group</span>
+        <span class="k">if</span> <span class="s2">&quot;mle&quot;</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">inference_obj</span><span class="o">.</span><span class="n">groups</span><span class="p">():</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">legacy_mle_group</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="s2">&quot;The inference object stores the point estimates in an &#39;mle&#39; &quot;</span>
+                    <span class="s2">&quot;group, which has been renamed &#39;map&#39;. Pass &quot;</span>
+                    <span class="s2">&quot;`legacy_mle_group=True` to load it.&quot;</span>
+                <span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">inference_obj</span><span class="o">.</span><span class="n">add_groups</span><span class="p">(</span><span class="nb">map</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_obj</span><span class="o">.</span><span class="n">mle</span><span class="p">)</span>
+            <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="n">inference_obj</span><span class="o">.</span><span class="n">mle</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_build_inference_obj</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">precision</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;double&quot;</span><span class="p">,</span> <span class="s2">&quot;single&quot;</span><span class="p">,</span> <span class="s2">&quot;half&quot;</span><span class="p">],</span>
+        <span class="n">mib_per_chunk</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">output_filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">converter_kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">az</span><span class="o">.</span><span class="n">InferenceData</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Build the ArviZ InferenceData object from MAP results.</span>
+
+<span class="sd">        This method constructs the InferenceData object by drawing samples</span>
+<span class="sd">        from the fitted parameter distributions and organizing them into</span>
+<span class="sd">        the appropriate groups.</span>
+
+<span class="sd">        :param data: Observed data used for parameter estimation</span>
+<span class="sd">        :type data: dict[str, npt.NDArray]</span>
+<span class="sd">        :param precision: Numerical precision for stored samples when using Dask.</span>
+<span class="sd">            Options are &quot;double&quot;, &quot;single&quot;, or &quot;half&quot;. Defaults to &quot;single&quot;.</span>
+<span class="sd">        :type precision: Literal[&quot;double&quot;, &quot;single&quot;, &quot;half&quot;]</span>
+<span class="sd">        :param mib_per_chunk: Memory chunk size in MiB when using Dask. If None,</span>
+<span class="sd">            defaults to automatic chunk sizing. Defaults to None.</span>
+<span class="sd">        :type mib_per_chunk: Optional[custom_types.Integer]</span>
+<span class="sd">        :param output_filename: If provided, saves the inference data to this NetCDF</span>
+<span class="sd">            file. If None and `use_dask` is True, a temporary file is used. Defaults to `None`.</span>
+<span class="sd">        :type output_filename: Optional[str]</span>
+<span class="sd">        :param converter_kwargs: Additional keyword arguments for the converter.</span>
+<span class="sd">        :type converter_kwargs: Any</span>
+
+<span class="sd">        :returns: Structured inference data object with all MAP results if not</span>
+<span class="sd">            using Dask; otherwise, returns the filename of the saved NetCDF file.</span>
+<span class="sd">        :rtype: az.InferenceData | str</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Build the MAP point-estimate dataset.</span>
+        <span class="n">map_dataset</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_build_map_dataset</span><span class="p">()</span>
+
+        <span class="c1"># We use the parent method if running with dask</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">use_dask</span><span class="p">:</span>
+
+            <span class="c1"># Write to a temporary file if no output filename is provided. The</span>
+            <span class="c1"># file is kept, as the data are loaded lazily from it.</span>
+            <span class="k">if</span> <span class="n">output_filename</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">NamedTemporaryFile</span><span class="p">(</span><span class="n">suffix</span><span class="o">=</span><span class="s2">&quot;.nc&quot;</span><span class="p">,</span> <span class="n">delete</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+                    <span class="n">output_filename</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">name</span>
+
+            <span class="n">filename</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_build_inference_obj</span><span class="p">(</span>
+                <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span>
+                <span class="n">precision</span><span class="o">=</span><span class="n">precision</span><span class="p">,</span>
+                <span class="n">mib_per_chunk</span><span class="o">=</span><span class="n">mib_per_chunk</span><span class="p">,</span>
+                <span class="n">output_filename</span><span class="o">=</span><span class="n">output_filename</span><span class="p">,</span>
+                <span class="n">n</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">,</span>
+                <span class="n">seed</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">,</span>
+                <span class="n">batch_size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span><span class="p">,</span>
+                <span class="o">**</span><span class="n">converter_kwargs</span><span class="p">,</span>
+            <span class="p">)</span>
+
+            <span class="c1"># Append the MAP group to the NetCDF file *before* it is loaded</span>
+            <span class="c1"># by the base class, avoiding the file-already-open conflict.</span>
+            <span class="n">map_dataset</span><span class="o">.</span><span class="n">to_netcdf</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;a&quot;</span><span class="p">,</span> <span class="n">group</span><span class="o">=</span><span class="s2">&quot;map&quot;</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="s2">&quot;h5netcdf&quot;</span><span class="p">)</span>
+
+            <span class="k">return</span> <span class="n">filename</span>
+
+        <span class="c1"># Otherwise, we need to draw samples and directly build the inference</span>
+        <span class="c1"># data object</span>
+        <span class="n">draws</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span>
+            <span class="n">n</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">,</span> <span class="n">as_xarray</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Rename the &quot;n&quot; dimension to &quot;sample&quot; and add a dummy &quot;chain&quot; dimension</span>
+        <span class="n">draws</span> <span class="o">=</span> <span class="n">draws</span><span class="o">.</span><span class="n">rename_dims</span><span class="p">({</span><span class="s2">&quot;n&quot;</span><span class="p">:</span> <span class="s2">&quot;draw&quot;</span><span class="p">})</span>
+        <span class="n">draws</span> <span class="o">=</span> <span class="n">draws</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="s2">&quot;chain&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+        <span class="c1"># Now separate out the observables from the latent variables. Build</span>
+        <span class="c1"># the initial inference data object with the latent variables</span>
+        <span class="n">inference_data</span> <span class="o">=</span> <span class="n">az</span><span class="o">.</span><span class="n">convert_to_inference_data</span><span class="p">(</span>
+            <span class="n">draws</span><span class="p">[</span>
+                <span class="p">[</span>
+                    <span class="n">varname</span>
+                    <span class="k">for</span> <span class="n">varname</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">model_varname_to_map</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">all_model_components_dict</span><span class="p">[</span><span class="n">varname</span><span class="p">]</span><span class="o">.</span><span class="n">observable</span>
+                <span class="p">]</span>
+            <span class="p">]</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Add the observables and the observed data to the inference data object</span>
+        <span class="c1"># pylint: disable=protected-access</span>
+        <span class="n">inference_data</span><span class="o">.</span><span class="n">add_groups</span><span class="p">(</span>
+            <span class="n">observed_data</span><span class="o">=</span><span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(</span>
+                <span class="n">data_vars</span><span class="o">=</span><span class="p">{</span>
+                    <span class="n">k</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">_compress_for_xarray</span><span class="p">(</span><span class="n">v</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                <span class="p">}</span>
+            <span class="p">),</span>
+            <span class="n">posterior_predictive</span><span class="o">=</span><span class="n">draws</span><span class="p">[</span>
+                <span class="p">[</span>
+                    <span class="n">varname</span>
+                    <span class="k">for</span> <span class="n">varname</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">model_varname_to_map</span>
+                    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">all_model_components_dict</span><span class="p">[</span><span class="n">varname</span><span class="p">]</span><span class="o">.</span><span class="n">observable</span>
+                <span class="p">]</span>
+            <span class="p">],</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Add the MAP group directly to the in-memory inference data</span>
+        <span class="n">inference_data</span><span class="o">.</span><span class="n">add_groups</span><span class="p">(</span><span class="nb">map</span><span class="o">=</span><span class="n">map_dataset</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">inference_data</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_build_map_dataset</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Build an xarray Dataset of MAP point estimates.</span>
+
+<span class="sd">        Constructs a Dataset containing the MAP values for all parameters</span>
+<span class="sd">        that have non-None estimates. Dimensions match those of the posterior</span>
+<span class="sd">        draws (minus the sample/draw dimension).</span>
+
+<span class="sd">        :returns: Dataset of MAP point estimates.</span>
+<span class="sd">        :rtype: xr.Dataset</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Collect MAP values, prepending a dummy sample axis for</span>
+        <span class="c1"># compatibility with _dict_to_xarray</span>
+        <span class="n">extracted_map</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">all_model_components_dict</span><span class="p">[</span><span class="n">varname</span><span class="p">]:</span> <span class="n">map_param</span><span class="o">.</span><span class="n">map</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">newaxis</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">varname</span><span class="p">,</span> <span class="n">map_param</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">model_varname_to_map</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">map_param</span><span class="o">.</span><span class="n">map</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="p">}</span>
+        <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">extracted_map</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;No MAP estimates found&quot;</span>
+
+        <span class="c1"># pylint: disable=protected-access</span>
+        <span class="n">map_dataset</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">_dict_to_xarray</span><span class="p">(</span><span class="n">extracted_map</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">map_dataset</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="s2">&quot;n&quot;</span><span class="p">,</span> <span class="n">drop</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="MAP">
+<a class="viewcode-back" href="../../../../api/model/results/map.html#scistanpy.model.results.map.MAP">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">MAP</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Complete maximum a posteriori estimation results for a SciStanPy model.</span>
+
+<span class="sd">    This class encapsulates the full results of a call to</span>
+<span class="sd">    :py:meth:`Model.map() &lt;scistanpy.model.model.Model.map&gt;` for MAP parameter</span>
+<span class="sd">    estimation, including parameter estimates, fitted distributions, optimization</span>
+<span class="sd">    diagnostics, and utilities for further analysis. It provides a</span>
+<span class="sd">    comprehensive interface for working with MAP results.</span>
+
+<span class="sd">    :param model: Original SciStanPy model</span>
+<span class="sd">    :type model: scistanpy.Model</span>
+<span class="sd">    :param map_estimate: Dictionary of parameter names to their MAP values</span>
+<span class="sd">    :type map_estimate: dict[str, npt.NDArray]</span>
+<span class="sd">    :param distributions: Dictionary of parameter names to fitted distributions</span>
+<span class="sd">    :type distributions: dict[str, torch.distributions.Distribution]</span>
+<span class="sd">    :param losses: Array of loss values throughout optimization</span>
+<span class="sd">    :type losses: npt.NDArray</span>
+<span class="sd">    :param data: Observed data used for parameter estimation</span>
+<span class="sd">    :type data: dict[str, npt.NDArray]</span>
+
+<span class="sd">    :ivar model: Reference to the original model</span>
+<span class="sd">    :ivar data: Observed data used for fitting</span>
+<span class="sd">    :ivar model_varname_to_map: Mapping from parameter names to MAPParam objects</span>
+<span class="sd">    :ivar losses: DataFrame containing loss trajectory and diagnostics</span>
+
+<span class="sd">    :raises ValueError: If MAP estimate keys are not subset of distribution keys</span>
+<span class="sd">    :raises ValueError: If parameter names conflict with existing attributes</span>
+
+<span class="sd">    The class automatically creates attributes for each parameter, allowing, e.g.,</span>
+<span class="sd">    direct access to a parameter named ``mu`` using the syntax ``map_result.mu``.</span>
+<span class="sd">    It also exposes a</span>
+<span class="sd">    :py:meth:`method for bootstrapping &lt;scistanpy.model.results.map.MAP.get_inference_obj&gt;`</span>
+<span class="sd">    samples from the fit model, providing a relatively cheap way to quantify uncertainty</span>
+<span class="sd">    around MAP estimates.</span>
+
+<span class="sd">    Key Features:</span>
+
+<span class="sd">    - Direct attribute access to individual parameter results</span>
+<span class="sd">    - Comprehensive loss trajectory tracking and visualization</span>
+<span class="sd">    - Efficient sampling from fitted parameter distributions</span>
+<span class="sd">    - Integration with ArviZ for Bayesian workflow compatibility</span>
+<span class="sd">    - Memory-efficient batch processing for large sample requests</span>
+
+<span class="sd">    Example:</span>
+<span class="sd">        .. code-block:: python</span>
+
+<span class="sd">            # Run MAP fitting</span>
+<span class="sd">            map_result = model.map(data=observed_data)</span>
+
+<span class="sd">            # Access optimization diagnostics</span>
+<span class="sd">            loss_plot = map_result.plot_loss_curve(logy=True)</span>
+
+<span class="sd">            # Sample from all fitted distributions</span>
+<span class="sd">            parameter_samples = map_result.draw(n=1000, as_xarray=True)</span>
+
+<span class="sd">            # Sample from a specific parameter</span>
+<span class="sd">            mu_samples = map_result.mu.draw(1000)</span>
+
+<span class="sd">            # Create inference object for detailed analysis</span>
+<span class="sd">            inference_obj = map_result.get_inference_obj(n=2000)</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">model</span><span class="p">:</span> <span class="s2">&quot;scistanpy.Model&quot;</span><span class="p">,</span>
+        <span class="n">map_estimate</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">],</span>
+        <span class="n">distributions</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">distributions</span><span class="o">.</span><span class="n">Distribution</span><span class="p">],</span>
+        <span class="n">losses</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span>
+        <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">],</span>
+    <span class="p">):</span>
+
+        <span class="c1"># The keys of the MAP estimate should be a subset of the keys of the distributions</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">set</span><span class="p">(</span><span class="n">map_estimate</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span><span class="o">.</span><span class="n">issubset</span><span class="p">(</span><span class="n">distributions</span><span class="o">.</span><span class="n">keys</span><span class="p">()):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">&quot;Keys of MAP estimate should be a subset of the keys of the distributions&quot;</span>
+            <span class="p">)</span>
+
+        <span class="c1"># Record the model and data</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">model</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">data</span>
+
+        <span class="c1"># Store inputs. Each key in the MAP estimate will be mapped to an instance</span>
+        <span class="c1"># variable. We only keep named model components here (presumably, unnamed</span>
+        <span class="c1"># components are not of interest)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model_varname_to_map</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">MAPParam</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">key</span><span class="p">:</span> <span class="n">MAPParam</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">map_estimate</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">),</span> <span class="n">distribution</span><span class="o">=</span><span class="n">value</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">distributions</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">named_model_components_dict</span>
+        <span class="p">}</span>
+
+        <span class="c1"># Set an attribute for all MAP parameters</span>
+        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_varname_to_map</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">&quot;MAP parameter </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2"> already exists in the model. Please rename it.&quot;</span>
+                <span class="p">)</span>
+            <span class="nb">setattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
+
+        <span class="c1"># Record the loss trajectory as a pandas dataframe</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">losses</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">&quot;-log pdf/pmf&quot;</span><span class="p">:</span> <span class="n">losses</span><span class="p">,</span>
+                <span class="s2">&quot;iteration&quot;</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">losses</span><span class="p">)),</span>
+                <span class="s2">&quot;shifted log(-log pdf/pmf)&quot;</span><span class="p">:</span> <span class="n">losses</span> <span class="o">-</span> <span class="n">losses</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
+            <span class="p">},</span>
+        <span class="p">)</span>
+
+<div class="viewcode-block" id="MAP.plot_loss_curve">
+<a class="viewcode-back" href="../../../../api/model/results/map.html#scistanpy.model.results.map.MAP.plot_loss_curve">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">plot_loss_curve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">logy</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate interactive plot of the optimization loss trajectory.</span>
+
+<span class="sd">        This method creates a visualization of how the loss function evolved</span>
+<span class="sd">        during the optimization process, providing insights into convergence</span>
+<span class="sd">        behavior and optimization effectiveness.</span>
+
+<span class="sd">        :param logy: Whether to use logarithmic y-axis scaling. Defaults to True.</span>
+<span class="sd">        :type logy: bool</span>
+
+<span class="sd">        :returns: Interactive HoloViews plot of the loss curve</span>
+
+<span class="sd">        The plot automatically handles:</span>
+
+<span class="sd">        - Logarithmic scaling with proper handling of negative/zero values</span>
+<span class="sd">        - Appropriate axis labels and titles based on scaling choice</span>
+<span class="sd">        - Interactive features for detailed examination of convergence</span>
+<span class="sd">        - Warning messages for problematic loss trajectories</span>
+
+<span class="sd">        For logarithmic scaling with non-positive loss values, the method</span>
+<span class="sd">        automatically switches to a shifted logarithmic scale to maintain</span>
+<span class="sd">        visualization quality while issuing appropriate warnings.</span>
+
+<span class="sd">        Example:</span>
+<span class="sd">            &gt;&gt;&gt; # Standard logarithmic loss plot</span>
+<span class="sd">            &gt;&gt;&gt; loss_plot = map_result.plot_loss_curve()</span>
+<span class="sd">            &gt;&gt;&gt; # Linear scale loss plot</span>
+<span class="sd">            &gt;&gt;&gt; linear_plot = map_result.plot_loss_curve(logy=False)</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Get y-label and title</span>
+        <span class="n">y</span> <span class="o">=</span> <span class="s2">&quot;-log pdf/pmf&quot;</span>
+        <span class="k">if</span> <span class="n">logy</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">losses</span><span class="p">[</span><span class="s2">&quot;-log pdf/pmf&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">&quot;Negative values in loss curve. Using shifted log10.&quot;</span><span class="p">)</span>
+                <span class="n">y</span> <span class="o">=</span> <span class="s2">&quot;shifted log(-log pdf/pmf)&quot;</span>
+                <span class="n">ylabel</span> <span class="o">=</span> <span class="n">y</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">ylabel</span> <span class="o">=</span> <span class="s2">&quot;log(-log pdf/pmf)&quot;</span>
+            <span class="n">title</span> <span class="o">=</span> <span class="s2">&quot;Log Loss Curve&quot;</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">ylabel</span> <span class="o">=</span> <span class="s2">&quot;-log pdf/pmf&quot;</span>
+            <span class="n">title</span> <span class="o">=</span> <span class="s2">&quot;Loss Curve&quot;</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">losses</span><span class="o">.</span><span class="n">hvplot</span><span class="o">.</span><span class="n">line</span><span class="p">(</span>
+            <span class="n">x</span><span class="o">=</span><span class="s2">&quot;iteration&quot;</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span> <span class="n">logy</span><span class="o">=</span><span class="n">logy</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="n">ylabel</span>
+        <span class="p">)</span></div>
+
+
+    <span class="nd">@overload</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">n</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">seed</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">]</span> <span class="o">=</span> <span class="o">...</span><span class="p">,</span>
+        <span class="n">as_xarray</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="kc">True</span><span class="p">],</span>
+        <span class="n">batch_size</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">]</span> <span class="o">=</span> <span class="o">...</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span> <span class="o">...</span>
+
+    <span class="nd">@overload</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">n</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">seed</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">]</span> <span class="o">=</span> <span class="o">...</span><span class="p">,</span>
+        <span class="n">as_xarray</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="kc">False</span><span class="p">]</span> <span class="o">=</span> <span class="o">...</span><span class="p">,</span>
+        <span class="n">batch_size</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">]</span> <span class="o">=</span> <span class="o">...</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">]:</span> <span class="o">...</span>
+
+<div class="viewcode-block" id="MAP.draw">
+<a class="viewcode-back" href="../../../../api/model/results/map.html#scistanpy.model.results.map.MAP.draw">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">as_xarray</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate samples from all fitted parameter distributions.</span>
+
+<span class="sd">        This method draws samples from the fitted distributions of all model</span>
+<span class="sd">        parameters. It supports multiple output formats for integration with</span>
+<span class="sd">        different analysis workflows.</span>
+
+<span class="sd">        :param n: Number of samples to draw from each parameter distribution</span>
+<span class="sd">        :type n: custom_types.Integer</span>
+<span class="sd">        :param seed: Random seed for reproducible sampling. Defaults to None.</span>
+<span class="sd">        :type seed: Optional[custom_types.Integer]</span>
+<span class="sd">        :param as_xarray: Whether to return results as xarray Dataset. Defaults to False.</span>
+<span class="sd">        :type as_xarray: bool</span>
+<span class="sd">        :param batch_size: Batch size for memory-efficient sampling. Defaults to None.</span>
+<span class="sd">        :type batch_size: Optional[custom_types.Integer]</span>
+
+<span class="sd">        :returns: Sampled parameter values in requested format</span>
+<span class="sd">        :rtype: Union[dict[str, npt.NDArray], xr.Dataset]</span>
+
+<span class="sd">        Output Formats:</span>
+
+<span class="sd">        - Dictionary (default): Keys are parameter names, values are sample arrays</span>
+<span class="sd">        - xarray Dataset: Structured dataset with proper dimension labels and coordinates</span>
+
+<span class="sd">        This is particularly useful for:</span>
+
+<span class="sd">        - Uncertainty propagation through model predictions</span>
+<span class="sd">        - Bayesian model comparison and validation</span>
+<span class="sd">        - Posterior predictive checking with MAP-based approximations</span>
+<span class="sd">        - Sensitivity analysis of parameter estimates</span>
+
+<span class="sd">        Example:</span>
+<span class="sd">            &gt;&gt;&gt; # Draw samples as dictionary</span>
+<span class="sd">            &gt;&gt;&gt; samples = map_result.draw(1000, seed=42)</span>
+<span class="sd">            &gt;&gt;&gt; # Draw as structured xarray Dataset</span>
+<span class="sd">            &gt;&gt;&gt; dataset = map_result.draw(1000, as_xarray=True, batch_size=100)</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Set the seed if provided</span>
+        <span class="k">if</span> <span class="n">seed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span>
+
+        <span class="c1"># Draw samples</span>
+        <span class="n">draws</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">all_model_components_dict</span><span class="p">[</span><span class="n">k</span><span class="p">]:</span> <span class="n">v</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="n">batch_size</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_varname_to_map</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">}</span>
+
+        <span class="c1"># If returning as an xarray or InferenceData object, convert the draws to</span>
+        <span class="c1"># an xarray format.</span>
+        <span class="k">if</span> <span class="n">as_xarray</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">_dict_to_xarray</span><span class="p">(</span><span class="n">draws</span><span class="p">)</span>  <span class="c1"># pylint: disable=protected-access</span>
+
+        <span class="c1"># If we make it here, we are not returning as an xarray or InferenceData</span>
+        <span class="c1"># object, so we need to convert the parameters to their original names</span>
+        <span class="c1"># and return them as a dictionary</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">k</span><span class="o">.</span><span class="n">model_varname</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">draws</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span></div>
+
+
+<div class="viewcode-block" id="MAP.get_inference_obj">
+<a class="viewcode-back" href="../../../../api/model/results/map.html#scistanpy.model.results.map.MAP.get_inference_obj">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_inference_obj</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">n</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">seed</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">batch_size</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">use_dask</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+        <span class="n">netcdf_filename</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">precision</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">&quot;double&quot;</span><span class="p">,</span> <span class="s2">&quot;single&quot;</span><span class="p">,</span> <span class="s2">&quot;half&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;single&quot;</span><span class="p">,</span>
+        <span class="n">mib_per_chunk</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MAPInferenceRes</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Create ArviZ-compatible inference data object from MAP results.</span>
+
+<span class="sd">        This method constructs a comprehensive inference data structure that</span>
+<span class="sd">        integrates MAP results with the ArviZ ecosystem for Bayesian analysis. Samples</span>
+<span class="sd">        are bootstrapped from the fitted parameter distributions to approximate</span>
+<span class="sd">        posterior distributions. It organizes parameter samples, observed data,</span>
+<span class="sd">        and posterior predictive samples into a standardized format.</span>
+
+<span class="sd">        :param n: Number of samples to generate for the inference object. Defaults to 1000.</span>
+<span class="sd">        :type n: custom_types.Integer</span>
+<span class="sd">        :param seed: Random seed for reproducible sample generation. Defaults to None.</span>
+<span class="sd">        :type seed: Optional[custom_types.Integer]</span>
+<span class="sd">        :param batch_size: Batch size for memory-efficient sampling. Defaults to None.</span>
+<span class="sd">        :type batch_size: Optional[custom_types.Integer]</span>
+<span class="sd">        :param use_dask: Whether to use Dask for parallel processing. Defaults to False.</span>
+<span class="sd">        :type use_dask: bool</span>
+<span class="sd">        :param netcdf_filename: If provided, saves the inference data to this NetCDF</span>
+<span class="sd">            file. If None and `use_dask` is True, a temporary file is used. Defaults</span>
+<span class="sd">            to `None`.</span>
+<span class="sd">        :type netcdf_filename: Optional[str]</span>
+<span class="sd">        :param precision: Numerical precision for stored samples when using Dask.</span>
+<span class="sd">            Options are &quot;double&quot;, &quot;single&quot;, or &quot;half&quot;. Defaults to &quot;single&quot;.</span>
+<span class="sd">        :type precision: Literal[&quot;double&quot;, &quot;single&quot;, &quot;half&quot;]</span>
+<span class="sd">        :param mib_per_chunk: Memory chunk size in MiB when using Dask. If None,</span>
+<span class="sd">            defaults to automatic chunk sizing. Defaults to None.</span>
+<span class="sd">        :type mib_per_chunk: Optional[custom_types.Integer]</span>
+
+<span class="sd">        :returns: Structured inference data object with all MAP results</span>
+<span class="sd">        :rtype: results.MAPInferenceRes</span>
+
+<span class="sd">        The resulting inference object contains:</span>
+
+<span class="sd">        - **Posterior samples**: Draws from fitted parameter distributions</span>
+<span class="sd">        - **Observed data**: Original data used for parameter estimation</span>
+<span class="sd">        - **Posterior predictive**: Samples from observable distributions</span>
+
+<span class="sd">        Data Organization:</span>
+
+<span class="sd">        - Latent parameters are stored in the main posterior group</span>
+<span class="sd">        - Observable parameters become posterior predictive samples</span>
+<span class="sd">        - Observed data is stored separately for comparison</span>
+<span class="sd">        - All data maintains proper dimensional structure and labeling</span>
+
+<span class="sd">        This enables:</span>
+
+<span class="sd">        - Integration with ArviZ plotting and diagnostic functions</span>
+<span class="sd">        - Model comparison</span>
+<span class="sd">        - Posterior predictive checking workflows</span>
+<span class="sd">        - Standardized reporting and visualization</span>
+
+<span class="sd">        .. important::</span>
+<span class="sd">            Samples are drawn using the optimized value of their parent parameters.</span>
+<span class="sd">            For example, if a parameter ``y`` is defined in the model as</span>
+<span class="sd">            ``y ~ Normal(mu, sigma)``, where ``mu`` and ``sigma`` are also parameters</span>
+<span class="sd">            in the model, then samples of ``y`` will be drawn using the MAP values</span>
+<span class="sd">            of ``mu`` and ``sigma``. This means that uncertainty in ``mu`` and</span>
+<span class="sd">            ``sigma`` is not propagated to ``y``. This is a limitation of the</span>
+<span class="sd">            MAP-based approach and should be considered when interpreting results.</span>
+
+<span class="sd">        .. important::</span>
+<span class="sd">            Related to the above, for root-level parameters with constant values</span>
+<span class="sd">            for parent parameters, sampling from the fit distribution is identical</span>
+<span class="sd">            to sampling from the prior distribution. For example, for a parameter,</span>
+<span class="sd">            ``y`` defined in the model as ``y ~ Normal(mu = 0.0, sigma = 1.0)``,</span>
+<span class="sd">            the values of ``mu`` and ``sigma`` will not change during fitting, so</span>
+<span class="sd">            the distribution of ``y`` will remain ``Normal(0.0, 1.0)``.</span>
+
+<span class="sd">        Example:</span>
+<span class="sd">            &gt;&gt;&gt; # Create inference object with default settings</span>
+<span class="sd">            &gt;&gt;&gt; inference_obj = map_result.get_inference_obj()</span>
+<span class="sd">            &gt;&gt;&gt; # Generate larger sample with custom batch size</span>
+<span class="sd">            &gt;&gt;&gt; inference_obj = map_result.get_inference_obj(</span>
+<span class="sd">            ...     n=5000, batch_size=500, seed=42</span>
+<span class="sd">            ... )</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="n">MAPInferenceRes</span><span class="p">(</span>
+            <span class="n">model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
+            <span class="n">results</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span>
+            <span class="n">data</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span>
+            <span class="n">precision</span><span class="o">=</span><span class="n">precision</span><span class="p">,</span>
+            <span class="n">inference_obj</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+            <span class="n">mib_per_chunk</span><span class="o">=</span><span class="n">mib_per_chunk</span><span class="p">,</span>
+            <span class="n">use_dask</span><span class="o">=</span><span class="n">use_dask</span><span class="p">,</span>
+            <span class="n">output_filename</span><span class="o">=</span><span class="n">netcdf_filename</span><span class="p">,</span>
+            <span class="n">n</span><span class="o">=</span><span class="n">n</span><span class="p">,</span>
+            <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">,</span>
+            <span class="n">batch_size</span><span class="o">=</span><span class="n">batch_size</span><span class="p">,</span>
+        <span class="p">)</span></div>
+</div>
+
+</pre></div>
+
+                </article>
+
+
+
+
+
+                <footer class="prev-next-footer d-print-none">
+
+<div class="prev-next-area">
+</div>
+                </footer>
+
+            </div>
+
+
+
+
+          </div>
+          <footer class="bd-footer-content">
+
+          </footer>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+
+    <div class="footer-items__start">
+
+        <div class="footer-item">
+
+  <p class="copyright">
+
+      © Copyright 2026, Microsoft Corporation.
+      <br/>
+
+  </p>
+</div>
+
+    </div>
+
+
+
+    <div class="footer-items__end">
+
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.3.0.
+  </p>
+</div>
+
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+
+    </div>
+
+</div>
+
+  </footer>
+  </body>
+</html>

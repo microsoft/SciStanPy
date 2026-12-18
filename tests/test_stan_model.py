@@ -9,7 +9,9 @@ These tests verify Stan code generation without requiring CmdStan.
 # pylint: disable=missing-function-docstring, missing-class-docstring
 
 import copy
+import gc
 import os
+import shutil
 
 import numpy as np
 import pytest
@@ -169,6 +171,10 @@ class TestDataBlock:
         prog = StanProgram(m)
         data_code = prog.data_block
         assert "int" in data_code
+
+    def test_half_normal_scale_declared_positive(self):
+        data_code = StanProgram(HierarchicalModel()).data_block
+        assert "real<lower=0> sigma__sigma;" in data_code
 
 
 # ---------------------------------------------------------------------------
@@ -531,6 +537,21 @@ class TestStanModelWrapper:
         assert os.path.getmtime(path) == 0
         uncompiled_stan_model(HierarchicalModel())
         assert os.path.getmtime(path) > 0
+
+    def test_only_the_program_is_written(self, uncompiled_stan_model):
+        stan_model = uncompiled_stan_model(SimpleModel())
+        assert os.listdir(stan_model.output_dir) == ["model.stan"]
+
+    def test_temporary_output_dir_outlives_model(self, monkeypatch):
+        """Sampling results are read lazily from the output directory, so it must
+        not be removed when the StanModel is garbage collected."""
+        monkeypatch.setattr(CmdStanModel, "__init__", lambda self, **kwargs: None)
+        stan_model = StanModel(SimpleModel())
+        output_dir = stan_model.output_dir
+        del stan_model
+        gc.collect()
+        assert os.path.isfile(os.path.join(output_dir, "model.stan"))
+        shutil.rmtree(output_dir)
 
     def test_seed_only_passed_to_functions_that_take_it(self, uncompiled_stan_model):
         stan_model = uncompiled_stan_model(SimpleModel())

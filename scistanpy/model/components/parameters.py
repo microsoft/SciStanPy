@@ -945,12 +945,9 @@ class Parameter(
         in mathematical notation, useful for model inspection and debugging.
         """
         right_side = (
-            self.get_right_side(None)
-            .replace("[start:end]", "")
-            .replace("__", ".")
-            .capitalize()
+            self.get_right_side(None).replace("[start:end]", "").replace("__", ".")
         )
-        return f"{self.model_varname} ~ {right_side}"
+        return f"{self.model_varname} ~ {right_side[:1].upper()}{right_side[1:]}"
 
     @property
     def torch_dist_instance(self) -> "custom_types.SciStanPyDistribution":
@@ -1364,6 +1361,7 @@ class HalfNormal(ContinuousDistribution):
     """
 
     LOWER_BOUND = 0.0
+    POSITIVE_PARAMS = {"sigma"}
     STAN_DIST = "normal"
     CDF_FUNCTION_BASE = "halfnormal"
     SCIPY_DIST = stats.halfnorm

@@ -1,0 +1,65 @@
+/* SciStanPy documentation styles, layered on pydata-sphinx-theme */
+
+/* A narrower navigation sidebar leaves room for 88-character code lines */
+@media (min-width: 960px) {
+    .bd-sidebar-primary {
+        --pst-sidebar-primary-width: 18%;
+    }
+}
+
+/* Landing page */
+section#scistanpy>h1 {
+    font-size: 3.2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.25rem;
+}
+
+.hero-tagline {
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--pst-color-primary);
+    margin-bottom: 0.75rem;
+}
+
+.hero-lead {
+    font-size: 1.15rem;
+    max-width: 46rem;
+}
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1.5rem 0 2.5rem;
+}
+
+.hero-buttons p {
+    margin: 0;
+}
+
+/* Gallery cards: thumbnails of uniform height on a white background */
+.gallery-card .sd-card-img-top {
+    height: 11rem;
+    object-fit: contain;
+    background-color: #fff;
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--pst-color-border);
+}
+
+.gallery-card .sd-card-footer {
+    font-size: 0.85rem;
+    color: var(--pst-color-text-muted);
+}
+
+/* Notebook images keep their aspect ratio when scaled to fit the page. The
+   important flag overrides the inline height set from the image metadata. */
+.cell_output img {
+    max-width: 100%;
+    height: auto !important;
+}
+
+/* Notebook download link in the secondary sidebar */
+.download-notebook {
+    margin-top: 1rem;
+}

@@ -18,6 +18,7 @@ construction through simple attribute assignment. It supports multiple backends
 including Stan for Hamiltonian Monte Carlo sampling and PyTorch for maximum a
 posteriori (MAP) estimation.
 """
+
 # TODO: Save batches of posterior samples to disk during MAP to reduce memory usage
 
 # pylint: disable=too-many-lines
@@ -29,6 +30,7 @@ import pickle
 import warnings
 from typing import TYPE_CHECKING, Any, Iterable, Literal, Optional, Union, overload
 
+import cloudpickle
 import numpy as np
 import numpy.typing as npt
 import panel as pn
@@ -105,9 +107,9 @@ def run_delayed_mcmc(filepath: str) -> "hmc_results.SampleResults":
 
     Example:
         >>> # First, create delayed run
-        >>> model.mcmc(output_dir = ".", delay_run=True, chains=4, iter_sampling=2000)
+        >>> model.mcmc(output_dir="fits", delay_run=True, chains=4, iter_sampling=2000)
         >>> # Later, execute the run
-        >>> results = run_delayed_mcmc(f"{model.stan_executable_path}-delay.pkl")
+        >>> results = run_delayed_mcmc("fits/model-delay.pkl")
     """
     # Load the pickled object
     with open(filepath, "rb") as f:
@@ -149,13 +151,13 @@ class Model:
 
     Example:
         >>> class MyModel(Model):
-        ...     def __init__(self):
-        ...         super().__init__()
-        ...         self.mu = ssp.parameters.Normal(0.0, 1.0)
-        ...         self.sigma = ssp.parameters.HalfNormal(1.0)
-        ...         self.y = ssp.parameters.Normal(self.mu, self.sigma, observable=True)
+        ...     def __init__(self, y):
+        ...         super().__init__(default_data={"y": y})
+        ...         self.mu = ssp.parameters.Normal(mu=0.0, sigma=1.0)
+        ...         self.sigma = ssp.parameters.HalfNormal(sigma=1.0)
+        ...         self.y = ssp.parameters.Normal(mu=self.mu, sigma=self.sigma, shape=y.shape)
         >>>
-        >>> model = MyModel()
+        >>> model = MyModel(y=np.random.normal(size=20))
         >>> prior_samples = model.draw(n=1000)
         >>> model.prior_predictive()  # Interactive dashboard for prior exploration
         >>> map_result = model.map() # Maximum a posteriori estimation
@@ -874,9 +876,7 @@ class Model:
         # Fit the model
         return kwargs["data"], self.map(**kwargs)
 
-    def simulate_mle(
-        self, **kwargs
-    ) -> tuple[dict[str, npt.NDArray], "map_module.MAP"]:
+    def simulate_mle(self, **kwargs) -> tuple[dict[str, npt.NDArray], "map_module.MAP"]:
         """Deprecated alias of :py:meth:`simulate_map`."""
         warnings.warn(
             "`Model.simulate_mle` is deprecated; use `Model.simulate_map` instead.",
@@ -962,7 +962,9 @@ class Model:
         :param delay_run: Whether to delay execution. If `True`, a pickle file that
             can be used for delayed execution will be saved to `output_dir`. A string
             can also be provided to save the pickle file to an alternate location.
-            Defaults to False (meaning immediate execution).
+            The file includes the model's class, so it can be loaded in another
+            process even if the class was defined in a notebook or script. Defaults
+            to False (meaning immediate execution).
         :type delay_run: Union[bool, str]
         :param sample_kwargs: Additional arguments passed to Stan sampling. See
             the `cmdstanpy.CmdStanModel.sample` for options.
@@ -1018,7 +1020,8 @@ class Model:
                 ),
                 "wb",
             ) as f:
-                pickle.dump(
+                # Unlike pickle, cloudpickle saves classes defined in __main__ by value
+                cloudpickle.dump(
                     {
                         "stan_model": model,
                         "sample_kwargs": sample_kwargs,

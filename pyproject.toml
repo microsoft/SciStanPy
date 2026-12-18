@@ -18,6 +18,7 @@ classifiers=[
 dependencies = [
     "arviz>=0.21",
     "biopython",
+    "cloudpickle",
     "cmdstanpy[all]",
     "dask",
     "datashader",

@@ -878,7 +878,8 @@ class SampleResults(InferenceRes):
     def calculate_diagnostics(self) -> xr.Dataset:
         """Shortcut to running
         :py:meth:`~scistanpy.model.results.base_classes.InferenceRes.calculate_summaries`
-        with ``kind="diagnostics"`` and no other arguments.
+        with ``kind="diagnostics"`` and no rounding, so that diagnostic tests use
+        exact values.
 
         :returns: Dataset containing diagnostic metrics
         :rtype: xr.Dataset
@@ -886,7 +887,7 @@ class SampleResults(InferenceRes):
         The method is designed as a simple interface for users who only need
         diagnostic information without summary statistics.
         """
-        return self.calculate_summaries(kind="diagnostics")
+        return self.calculate_summaries(kind="diagnostics", round_to=None)
 
     def evaluate_sample_stats(
         self,

@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Quickstart &#8212; SciStanPy</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=b8d5afa8" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=1983794d"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=fd10adb8"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'getting_started/quickstart';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Why SciStanPy?" href="why_scistanpy.html" />
+    <link rel="prev" title="Installation" href="installation.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.0.41" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">SciStanPy</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../background/index.html">
+    Background
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/microsoft/scistanpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../background/index.html">
+    Background
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/microsoft/scistanpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="why_scistanpy.html">Why SciStanPy?</a></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Getting started</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Quickstart</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="quickstart">
+<h1>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">#</a></h1>
+<p>This tour fits a model of enzyme kinetics to a classic dataset. Along the way you
+will</p>
+<ol class="arabic simple">
+<li><p>write a Bayesian model as a Python class,</p></li>
+<li><p>look at what the model predicts before it sees any data,</p></li>
+<li><p>find the most probable parameter values with PyTorch,</p></li>
+<li><p>sample the full posterior distribution with Stan,</p></li>
+<li><p>check the fit, and</p></li>
+<li><p>answer a scientific question with the posterior.</p></li>
+</ol>
+<p>The whole tour takes about a minute of computation on a laptop. To run it
+yourself, <a class="reference internal" href="installation.html"><span class="doc">install SciStanPy and CmdStan</span></a>, then
+<a class="reference download internal" download="" href="../_downloads/936876747889a221c8620cab3a326fb7/quickstart.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">download</span> <span class="pre">this</span> <span class="pre">notebook</span></code></a>.</p>
+<section id="the-data">
+<h2>The data<a class="headerlink" href="#the-data" title="Link to this heading">#</a></h2>
+<p><a class="reference external" href="https://vincentarelbundock.github.io/Rdatasets/doc/datasets/Puromycin.html">Treloar (1974)</a>
+measured the initial velocity of an enzymatic reaction at several substrate
+concentrations, once with enzyme from untreated cells and once with enzyme from
+cells treated with the antibiotic puromycin. Our question: <strong>does puromycin change
+the enzyme’s maximum velocity, its affinity for the substrate, or both?</strong></p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">arviz</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">az</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">scistanpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ssp</span>
+
+<span class="n">ssp</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># Makes prior draws, initializations, and sampling reproducible</span>
+
+<span class="c1"># Substrate concentration (ppm) and initial reaction rate (counts/min²)</span>
+<span class="n">conc_treated</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.06</span><span class="p">,</span> <span class="mf">0.06</span><span class="p">,</span> <span class="mf">0.11</span><span class="p">,</span> <span class="mf">0.11</span><span class="p">,</span> <span class="mf">0.22</span><span class="p">,</span> <span class="mf">0.22</span><span class="p">,</span> <span class="mf">0.56</span><span class="p">,</span> <span class="mf">0.56</span><span class="p">,</span> <span class="mf">1.10</span><span class="p">,</span> <span class="mf">1.10</span><span class="p">]</span>
+<span class="n">rate_treated</span> <span class="o">=</span> <span class="p">[</span><span class="mi">76</span><span class="p">,</span> <span class="mi">47</span><span class="p">,</span> <span class="mi">97</span><span class="p">,</span> <span class="mi">107</span><span class="p">,</span> <span class="mi">123</span><span class="p">,</span> <span class="mi">139</span><span class="p">,</span> <span class="mi">159</span><span class="p">,</span> <span class="mi">152</span><span class="p">,</span> <span class="mi">191</span><span class="p">,</span> <span class="mi">201</span><span class="p">,</span> <span class="mi">207</span><span class="p">,</span> <span class="mi">200</span><span class="p">]</span>
+<span class="n">conc_untreated</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.02</span><span class="p">,</span> <span class="mf">0.06</span><span class="p">,</span> <span class="mf">0.06</span><span class="p">,</span> <span class="mf">0.11</span><span class="p">,</span> <span class="mf">0.11</span><span class="p">,</span> <span class="mf">0.22</span><span class="p">,</span> <span class="mf">0.22</span><span class="p">,</span> <span class="mf">0.56</span><span class="p">,</span> <span class="mf">0.56</span><span class="p">,</span> <span class="mf">1.10</span><span class="p">]</span>
+<span class="n">rate_untreated</span> <span class="o">=</span> <span class="p">[</span><span class="mi">67</span><span class="p">,</span> <span class="mi">51</span><span class="p">,</span> <span class="mi">84</span><span class="p">,</span> <span class="mi">86</span><span class="p">,</span> <span class="mi">98</span><span class="p">,</span> <span class="mi">115</span><span class="p">,</span> <span class="mi">131</span><span class="p">,</span> <span class="mi">124</span><span class="p">,</span> <span class="mi">144</span><span class="p">,</span> <span class="mi">158</span><span class="p">,</span> <span class="mi">160</span><span class="p">]</span>
+
+<span class="n">conc</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">conc_treated</span> <span class="o">+</span> <span class="n">conc_untreated</span><span class="p">)</span>
+<span class="n">rate</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">rate_treated</span> <span class="o">+</span> <span class="n">rate_untreated</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">treated</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">12</span> <span class="o">+</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">11</span><span class="p">)</span>  <span class="c1"># 0 = untreated, 1 = treated with puromycin</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="write-the-model">
+<span id="1-write-the-model"></span><h2>1. Write the model<a class="headerlink" href="#write-the-model" title="Link to this heading">#</a></h2>
+<p>The Michaelis–Menten equation describes how the rate of an enzymatic reaction
+depends on substrate concentration <span class="math notranslate nohighlight">\(c\)</span>: it rises linearly at low concentrations
+and saturates at the maximum velocity <span class="math notranslate nohighlight">\(V_\max\)</span>, reaching half of it when
+<span class="math notranslate nohighlight">\(c = K_m\)</span>. We give each condition <span class="math notranslate nohighlight">\(s \in \{\text{untreated}, \text{treated}\}\)</span>
+its own <span class="math notranslate nohighlight">\(V_\max\)</span> and <span class="math notranslate nohighlight">\(K_m\)</span> and assume normally distributed measurement noise:</p>
+<div class="math notranslate nohighlight">
+\[\text{rate}_i \sim \operatorname{Normal}\left(
+    \frac{V_{\max, s_i}\, c_i}{K_{m, s_i} + c_i},\ \sigma
+\right)\]</div>
+<p>In SciStanPy, that model is a Python class. Each attribute assigned in <code class="docutils literal notranslate"><span class="pre">__init__</span></code>
+becomes a named variable, and arithmetic and indexing work just as they do in
+NumPy:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">MichaelisMenten</span><span class="p">(</span><span class="n">ssp</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">conc</span><span class="p">,</span> <span class="n">treated</span><span class="p">,</span> <span class="n">rate</span><span class="p">):</span>
+        <span class="c1"># Register the observed data so that fitting methods can find it</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">default_data</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;rate&quot;</span><span class="p">:</span> <span class="n">rate</span><span class="p">})</span>
+
+        <span class="c1"># Priors: one maximum velocity and one Michaelis constant per condition</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">v_max</span> <span class="o">=</span> <span class="n">ssp</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">LogNormal</span><span class="p">(</span><span class="n">mu</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">200.0</span><span class="p">),</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">k_m</span> <span class="o">=</span> <span class="n">ssp</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">LogNormal</span><span class="p">(</span><span class="n">mu</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mf">0.1</span><span class="p">),</span> <span class="n">sigma</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">noise</span> <span class="o">=</span> <span class="n">ssp</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">HalfNormal</span><span class="p">(</span><span class="n">sigma</span><span class="o">=</span><span class="mf">20.0</span><span class="p">)</span>
+
+        <span class="c1"># Mechanism: look up each measurement&#39;s parameters, then apply the equation.</span>
+        <span class="c1"># `togglable=False` marks data, which gets no slider in the prior predictive</span>
+        <span class="c1"># dashboard below.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">conc</span> <span class="o">=</span> <span class="n">ssp</span><span class="o">.</span><span class="n">Constant</span><span class="p">(</span><span class="n">conc</span><span class="p">,</span> <span class="n">togglable</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">v_max_i</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">v_max</span><span class="p">[</span><span class="n">treated</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">k_m_i</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">k_m</span><span class="p">[</span><span class="n">treated</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">expected_rate</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">v_max_i</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">conc</span> <span class="o">/</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">k_m_i</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">conc</span><span class="p">)</span>
+
+        <span class="c1"># Likelihood: the measured rates scatter around the expected rates</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rate</span> <span class="o">=</span> <span class="n">ssp</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">Normal</span><span class="p">(</span><span class="n">mu</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">expected_rate</span><span class="p">,</span> <span class="n">sigma</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">noise</span><span class="p">)</span>
+
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">MichaelisMenten</span><span class="p">(</span><span class="n">conc</span><span class="p">,</span> <span class="n">treated</span><span class="p">,</span> <span class="n">rate</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Constants
+=========
+conc = [0.02 0.02 0.06 0.06 0.11 0.11 0.22 0.22 0.56 0.56 1.1  1.1  0.02 0.02
+ 0.06 0.06 0.11 0.11 0.22 0.22 0.56 0.56 1.1 ]
+k_m.mu = -2.3025850929940455
+k_m.sigma = 1.0
+k_m_i.idx_0 = [2 2 2 2 2 2 2 2 2 2 2 2 1 1 1 1 1 1 1 1 1 1 1]
+noise.sigma = 20.0
+v_max.mu = 5.298317366548036
+v_max.sigma = 0.5
+v_max_i.idx_0 = [2 2 2 2 2 2 2 2 2 2 2 2 1 1 1 1 1 1 1 1 1 1 1]
+
+Transformed Parameters
+======================
+v_max_i = v_max[v_max_i.idx_0]
+k_m_i = k_m[k_m_i.idx_0]
+expected_rate = (v_max_i .* conc) ./ (k_m_i + conc)
+
+Parameters
+==========
+k_m ~ Lognormal(k_m.mu, k_m.sigma)
+noise ~ Normal(0, noise.sigma)
+v_max ~ Lognormal(v_max.mu, v_max.sigma)
+
+Observables
+===========
+rate ~ Normal(expected_rate, noise)
+</pre></div>
+</div>
+</div>
+</div>
+<p>Creating the model built and validated a graph of its components. SciStanPy
+checked that all shapes broadcast, recognized <code class="docutils literal notranslate"><span class="pre">rate</span></code> as the observed variable
+(nothing else depends on it), and turned the numbers passed to the distributions
+into named constants. Those constants become data in the Stan program, so you can
+change a prior without recompiling.</p>
+</section>
+<section id="check-the-priors">
+<span id="2-check-the-priors"></span><h2>2. Check the priors<a class="headerlink" href="#check-the-priors" title="Link to this heading">#</a></h2>
+<p>Before fitting, make sure the priors produce plausible data. <code class="docutils literal notranslate"><span class="pre">draw</span></code> samples every
+variable in the model with NumPy and SciPy:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">prior</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
+<span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">draws</span><span class="o">.</span><span class="n">shape</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">draws</span> <span class="ow">in</span> <span class="n">prior</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>{&#39;v_max&#39;: (200, 2),
+ &#39;v_max_i&#39;: (200, 23),
+ &#39;conc&#39;: (200, 23),
+ &#39;k_m&#39;: (200, 2),
+ &#39;k_m_i&#39;: (200, 23),
+ &#39;expected_rate&#39;: (200, 23),
+ &#39;noise&#39;: (200,),
+ &#39;rate&#39;: (200, 23)}
+</pre></div>
+</div>
+</div>
+</div>
+<p>Each prior draw of <span class="math notranslate nohighlight">\(V_\max\)</span> and <span class="math notranslate nohighlight">\(K_m\)</span> defines a saturation curve. Plotting some of
+them next to the data shows that the priors are broad, but not absurd:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">plot_curves</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">v_max</span><span class="p">,</span> <span class="n">k_m</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">alpha</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Plot Michaelis-Menten curves for paired draws of v_max and k_m.&quot;&quot;&quot;</span>
+    <span class="n">grid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span>
+    <span class="n">curves</span> <span class="o">=</span> <span class="n">v_max</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">grid</span> <span class="o">/</span> <span class="p">(</span><span class="n">k_m</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">grid</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">curves</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="n">alpha</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">([],</span> <span class="p">[],</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">v_max_prior</span><span class="p">,</span> <span class="n">k_m_prior</span> <span class="o">=</span> <span class="n">prior</span><span class="p">[</span><span class="s2">&quot;v_max&quot;</span><span class="p">][:</span><span class="mi">50</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">prior</span><span class="p">[</span><span class="s2">&quot;k_m&quot;</span><span class="p">][:</span><span class="mi">50</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>  <span class="c1"># 50 draws</span>
+<span class="n">plot_curves</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">v_max_prior</span><span class="p">,</span> <span class="n">k_m_prior</span><span class="p">,</span> <span class="s2">&quot;tab:gray&quot;</span><span class="p">,</span> <span class="s2">&quot;prior draws&quot;</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">)</span>
+<span class="n">colors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">treated</span><span class="p">,</span> <span class="s2">&quot;tab:orange&quot;</span><span class="p">,</span> <span class="s2">&quot;tab:blue&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">conc</span><span class="p">,</span> <span class="n">rate</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">colors</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s2">&quot;k&quot;</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span>
+    <span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Substrate concentration (ppm)&quot;</span><span class="p">,</span>
+    <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;Initial rate (counts/min²)&quot;</span><span class="p">,</span>
+    <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">600</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/57c77d60d627a43526f4484c0b8e7035d9785d54e004a5ec7078f61f33dd4c9a.png"><img alt="../_images/57c77d60d627a43526f4484c0b8e7035d9785d54e004a5ec7078f61f33dd4c9a.png" src="../_images/57c77d60d627a43526f4484c0b8e7035d9785d54e004a5ec7078f61f33dd4c9a.png" style="width: 540px; height: 376px;" />
+</a>
+</div>
+</div>
+<p>In Jupyter, <a class="reference internal" href="../api/model/model.html#scistanpy.model.model.Model.prior_predictive" title="scistanpy.model.model.Model.prior_predictive"><code class="xref py py-meth docutils literal notranslate"><span class="pre">prior_predictive()</span></code></a> goes further:
+it opens a dashboard with a slider for every hyperparameter, so you can tune the
+priors and watch their predictions update. (Interactive outputs appear as static
+images on this page.)</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">prior_predictive</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/7389f62be2cf27140645813d4a14517978b2643b1b4164848409b6feed74d9b3.png"><img alt="../_images/7389f62be2cf27140645813d4a14517978b2643b1b4164848409b6feed74d9b3.png" src="../_images/7389f62be2cf27140645813d4a14517978b2643b1b4164848409b6feed74d9b3.png" style="width: 1193px;" />
+</a>
+</div>
+</div>
+</section>
+<section id="find-the-most-probable-parameters-with-pytorch">
+<span id="3-find-the-most-probable-parameters-with-pytorch"></span><h2>3. Find the most probable parameters with PyTorch<a class="headerlink" href="#find-the-most-probable-parameters-with-pytorch" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../api/model/model.html#scistanpy.model.model.Model.map" title="scistanpy.model.model.Model.map"><code class="xref py py-meth docutils literal notranslate"><span class="pre">map()</span></code></a> compiles the model to a PyTorch module
+and maximizes the posterior density with gradient descent. This is fast, runs on
+GPUs (<code class="docutils literal notranslate"><span class="pre">device=&quot;cuda&quot;</span></code>), and is a good first check of a new model:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">map_fit</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">lr</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">early_stop</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>  <span class="c1"># Adam learning rate and patience</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Vmax (untreated, treated):&quot;</span><span class="p">,</span> <span class="n">map_fit</span><span class="o">.</span><span class="n">v_max</span><span class="o">.</span><span class="n">map</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Km   (untreated, treated):&quot;</span><span class="p">,</span> <span class="n">map_fit</span><span class="o">.</span><span class="n">k_m</span><span class="o">.</span><span class="n">map</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Vmax (untreated, treated): [160.  212.2]
+Km   (untreated, treated): [0.0473 0.0634]
+</pre></div>
+</div>
+</div>
+</div>
+<p>These estimates closely match the nonlinear least-squares fits reported by Bates
+and Watts (1988). A point estimate cannot tell us how certain we should be, though.
+For that, we need the posterior distribution.</p>
+</section>
+<section id="sample-the-posterior-with-stan">
+<span id="4-sample-the-posterior-with-stan"></span><h2>4. Sample the posterior with Stan<a class="headerlink" href="#sample-the-posterior-with-stan" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../api/model/model.html#scistanpy.model.model.Model.mcmc" title="scistanpy.model.model.Model.mcmc"><code class="xref py py-meth docutils literal notranslate"><span class="pre">mcmc()</span></code></a> writes a Stan program for the model,
+compiles it, and samples it with Stan’s No-U-Turn sampler (four chains by
+default). Here is the program SciStanPy writes:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">to_stan</span><span class="p">()</span><span class="o">.</span><span class="n">code</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>data {
+    vector[23] conc;
+    real k_m__mu;
+    real&lt;lower=0&gt; k_m__sigma;
+    array[23] int k_m_i__idx_0;
+    real&lt;lower=0&gt; noise__sigma;
+    vector[23] rate;
+    real v_max__mu;
+    real&lt;lower=0&gt; v_max__sigma;
+    array[23] int v_max_i__idx_0;
+}
+
+parameters {
+    vector&lt;lower=0.0&gt;[2] k_m;
+    real&lt;lower=0.0&gt; noise;
+    vector&lt;lower=0.0&gt;[2] v_max;
+}
+
+transformed parameters {
+    vector[23] k_m_i;
+    vector[23] v_max_i;
+    vector[23] expected_rate;
+
+    k_m_i = k_m[k_m_i__idx_0];
+    v_max_i = v_max[v_max_i__idx_0];
+    expected_rate = (v_max_i .* conc) ./ (k_m_i + conc);
+}
+
+model {
+    k_m ~ lognormal(k_m__mu, k_m__sigma);
+    noise ~ normal(0, noise__sigma);
+    v_max ~ lognormal(v_max__mu, v_max__sigma);
+    rate ~ normal(expected_rate, noise);
+}
+
+generated quantities {
+    array[23] real rate_ppc;
+
+    rate_ppc = normal_rng(expected_rate, noise);
+}
+</pre></div>
+</div>
+</div>
+</div>
+<p>Types, sizes, bounds, and indexing were all inferred from the Python model, and a
+posterior predictive variable (<code class="docutils literal notranslate"><span class="pre">rate_ppc</span></code>) was added for model checking. Now sample:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">results</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">mcmc</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Always check that the sampler worked before trusting its output.
+<a class="reference internal" href="../api/model/results/hmc.html#scistanpy.model.results.hmc.SampleResults.diagnose" title="scistanpy.model.results.hmc.SampleResults.diagnose"><code class="xref py py-meth docutils literal notranslate"><span class="pre">diagnose()</span></code></a> checks for
+divergent transitions, tree-depth saturation, low E-BFMI, high <span class="math notranslate nohighlight">\(\hat{R}\)</span>, and low
+effective sample sizes:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">results</span><span class="o">.</span><span class="n">diagnose</span><span class="p">();</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Sample diagnostic tests results&#39; summaries:
+-------------------------------------------
+0 of 4000 (0.00%) samples reached the maximum tree depth.
+0 of 4000 (0.00%) samples diverged.
+
+Chain diagnostic tests results&#39; summaries:
+------------------------------------------
+0 of 4 (0.00%) chains had a low E-BFMI.
+
+R_hat diagnostic tests results&#39; summaries:
+------------------------------------------
+0 of 2 (0.00%) r_hats tests failed for v_max.
+0 of 2 (0.00%) r_hats tests failed for k_m.
+0 of 1 (0.00%) r_hats tests failed for noise.
+0 of 23 (0.00%) r_hats tests failed for v_max_i.
+0 of 23 (0.00%) r_hats tests failed for k_m_i.
+0 of 23 (0.00%) r_hats tests failed for expected_rate.
+
+Ess_bulk diagnostic tests results&#39; summaries:
+---------------------------------------------
+0 of 2 (0.00%) ess_bulks tests failed for v_max.
+0 of 2 (0.00%) ess_bulks tests failed for k_m.
+0 of 1 (0.00%) ess_bulks tests failed for noise.
+0 of 23 (0.00%) ess_bulks tests failed for v_max_i.
+0 of 23 (0.00%) ess_bulks tests failed for k_m_i.
+0 of 23 (0.00%) ess_bulks tests failed for expected_rate.
+
+Ess_tail diagnostic tests results&#39; summaries:
+---------------------------------------------
+0 of 2 (0.00%) ess_tails tests failed for v_max.
+0 of 2 (0.00%) ess_tails tests failed for k_m.
+0 of 1 (0.00%) ess_tails tests failed for noise.
+0 of 23 (0.00%) ess_tails tests failed for v_max_i.
+0 of 23 (0.00%) ess_tails tests failed for k_m_i.
+0 of 23 (0.00%) ess_tails tests failed for expected_rate.
+</pre></div>
+</div>
+</div>
+</div>
+<p>All checks passed. The samples are stored as an
+<a class="reference external" href="https://python.arviz.org/">ArviZ</a> <code class="docutils literal notranslate"><span class="pre">InferenceData</span></code> object, so the whole ArviZ
+toolbox is available:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">az</span><span class="o">.</span><span class="n">summary</span><span class="p">(</span><span class="n">results</span><span class="o">.</span><span class="n">inference_obj</span><span class="p">,</span> <span class="n">var_names</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;v_max&quot;</span><span class="p">,</span> <span class="s2">&quot;k_m&quot;</span><span class="p">,</span> <span class="s2">&quot;noise&quot;</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>mean</th>
+      <th>sd</th>
+      <th>hdi_3%</th>
+      <th>hdi_97%</th>
+      <th>mcse_mean</th>
+      <th>mcse_sd</th>
+      <th>ess_bulk</th>
+      <th>ess_tail</th>
+      <th>r_hat</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>v_max[0]</th>
+      <td>161.143</td>
+      <td>7.778</td>
+      <td>147.086</td>
+      <td>176.146</td>
+      <td>0.173</td>
+      <td>0.152</td>
+      <td>2061.0</td>
+      <td>2112.0</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>v_max[1]</th>
+      <td>212.784</td>
+      <td>7.292</td>
+      <td>198.735</td>
+      <td>226.889</td>
+      <td>0.158</td>
+      <td>0.137</td>
+      <td>2141.0</td>
+      <td>2352.0</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>k_m[0]</th>
+      <td>0.050</td>
+      <td>0.010</td>
+      <td>0.031</td>
+      <td>0.068</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>2050.0</td>
+      <td>2053.0</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>k_m[1]</th>
+      <td>0.065</td>
+      <td>0.009</td>
+      <td>0.048</td>
+      <td>0.082</td>
+      <td>0.000</td>
+      <td>0.000</td>
+      <td>2168.0</td>
+      <td>2107.0</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>noise</th>
+      <td>11.012</td>
+      <td>1.905</td>
+      <td>7.732</td>
+      <td>14.565</td>
+      <td>0.041</td>
+      <td>0.039</td>
+      <td>2172.0</td>
+      <td>2353.0</td>
+      <td>1.0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="check-the-fit">
+<span id="5-check-the-fit"></span><h2>5. Check the fit<a class="headerlink" href="#check-the-fit" title="Link to this heading">#</a></h2>
+<p>Next, compare the data with the model’s predictions.
+<a class="reference internal" href="../api/model/results/base_classes.html#scistanpy.model.results.base_classes.InferenceRes.run_ppc" title="scistanpy.model.results.base_classes.InferenceRes.run_ppc"><code class="xref py py-meth docutils literal notranslate"><span class="pre">run_ppc()</span></code></a> shows where
+each observation falls within its posterior predictive distribution and whether
+the observations are distributed across those predictions as they should be if
+the model is well calibrated:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">results</span><span class="o">.</span><span class="n">run_ppc</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/02fd373fdd72e323d7e15703a8d7f985d213121d8811decf051f65f705a54936.png"><img alt="../_images/02fd373fdd72e323d7e15703a8d7f985d213121d8811decf051f65f705a54936.png" src="../_images/02fd373fdd72e323d7e15703a8d7f985d213121d8811decf051f65f705a54936.png" style="width: 608px;" />
+</a>
+</div>
+</div>
+<p>The observations fall within their predictive intervals, and the calibration curve
+(bottom) stays close to the diagonal.</p>
+</section>
+<section id="answer-the-question">
+<span id="6-answer-the-question"></span><h2>6. Answer the question<a class="headerlink" href="#answer-the-question" title="Link to this heading">#</a></h2>
+<p>Questions about differences between conditions are questions about the joint
+posterior, which we can answer directly from the samples:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">samples</span> <span class="o">=</span> <span class="n">az</span><span class="o">.</span><span class="n">extract</span><span class="p">(</span><span class="n">results</span><span class="o">.</span><span class="n">inference_obj</span><span class="p">)</span>  <span class="c1"># Pools chains and draws</span>
+<span class="n">v_max_untreated</span><span class="p">,</span> <span class="n">v_max_treated</span> <span class="o">=</span> <span class="n">samples</span><span class="p">[</span><span class="s2">&quot;v_max&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+<span class="n">k_m_untreated</span><span class="p">,</span> <span class="n">k_m_treated</span> <span class="o">=</span> <span class="n">samples</span><span class="p">[</span><span class="s2">&quot;k_m&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
+
+<span class="n">vmax_ratio</span> <span class="o">=</span> <span class="n">v_max_treated</span> <span class="o">/</span> <span class="n">v_max_untreated</span>
+<span class="n">km_ratio</span> <span class="o">=</span> <span class="n">k_m_treated</span> <span class="o">/</span> <span class="n">k_m_untreated</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">ratio</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">&quot;Vmax&quot;</span><span class="p">,</span> <span class="n">vmax_ratio</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;Km&quot;</span><span class="p">,</span> <span class="n">km_ratio</span><span class="p">)]:</span>
+    <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">ratio</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.03</span><span class="p">,</span> <span class="mf">0.97</span><span class="p">])</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> treated/untreated: </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">ratio</span><span class="p">)</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;(94% interval </span><span class="si">{</span><span class="n">low</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">high</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">), &quot;</span>
+        <span class="sa">f</span><span class="s2">&quot;P(ratio &gt; 1) = </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">ratio</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Vmax treated/untreated: 1.32 (94% interval 1.18-1.47), P(ratio &gt; 1) = 1.000
+Km treated/untreated: 1.32 (94% interval 0.84-2.08), P(ratio &gt; 1) = 0.881
+</pre></div>
+</div>
+</div>
+</div>
+<p>Puromycin treatment increases the maximum velocity by about a third, with near
+certainty. The data also favor a higher <span class="math notranslate nohighlight">\(K_m\)</span> (lower affinity), but less
+decisively. The posterior curves, with 94% credible bands, show both effects:</p>
+<div class="cell tag_thumbnail docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">grid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">state</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">&quot;tab:blue&quot;</span><span class="p">,</span> <span class="s2">&quot;untreated&quot;</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;tab:orange&quot;</span><span class="p">,</span> <span class="s2">&quot;treated&quot;</span><span class="p">)]:</span>
+    <span class="n">v</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">samples</span><span class="p">[</span><span class="s2">&quot;v_max&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">state</span><span class="p">],</span> <span class="n">samples</span><span class="p">[</span><span class="s2">&quot;k_m&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="n">state</span><span class="p">]</span>
+    <span class="n">curves</span> <span class="o">=</span> <span class="n">v</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">grid</span> <span class="o">/</span> <span class="p">(</span><span class="n">k</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">+</span> <span class="n">grid</span><span class="p">)</span>
+    <span class="n">low</span><span class="p">,</span> <span class="n">median</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="n">curves</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.03</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.97</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">fill_between</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">median</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+    <span class="n">is_state</span> <span class="o">=</span> <span class="n">treated</span> <span class="o">==</span> <span class="n">state</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">conc</span><span class="p">[</span><span class="n">is_state</span><span class="p">],</span> <span class="n">rate</span><span class="p">[</span><span class="n">is_state</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s2">&quot;k&quot;</span><span class="p">,</span> <span class="n">zorder</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;Substrate concentration (ppm)&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;Initial rate (counts/min²)&quot;</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<a class="reference internal image-reference" href="../_images/5413f8438647cdbe75ebf3dbd399f92bbbae0cbbac058d4fe6b88741220f08a4.png"><img alt="../_images/5413f8438647cdbe75ebf3dbd399f92bbbae0cbbac058d4fe6b88741220f08a4.png" src="../_images/5413f8438647cdbe75ebf3dbd399f92bbbae0cbbac058d4fe6b88741220f08a4.png" style="width: 540px; height: 371px;" />
+</a>
+</div>
+</div>
+</section>
+<section id="next-steps">
+<h2>Next steps<a class="headerlink" href="#next-steps" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Learn the concepts behind what you just did in the <a class="reference internal" href="../user_guide/index.html"><span class="doc">User guide</span></a>.</p></li>
+<li><p>See hierarchical models, count data, growth curves, and a large-scale genomics
+application in the <a class="reference internal" href="../examples/index.html"><span class="doc">Examples</span></a>.</p></li>
+<li><p>Browse every distribution and operation in the <a class="reference internal" href="../api/index.html"><span class="doc">API reference</span></a>.</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="installation.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Installation</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="why_scistanpy.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Why SciStanPy?</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-data">The data</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#write-the-model">1. Write the model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#check-the-priors">2. Check the priors</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#find-the-most-probable-parameters-with-pytorch">3. Find the most probable parameters with PyTorch</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sample-the-posterior-with-stan">4. Sample the posterior with Stan</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#check-the-fit">5. Check the fit</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#answer-the-question">6. Answer the question</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#next-steps">Next steps</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+<div class="download-notebook">
+    <a href="../_sources/getting_started/quickstart.ipynb" download>
+        <i class="fa-solid fa-download"></i> Download notebook
+    </a>
+</div></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/microsoft/scistanpy/edit/main/docs_source/getting_started/quickstart.ipynb">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          Edit on GitHub
+        
+      
+    </a>
+  </div>
+</div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, Microsoft Corporation.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.3.0.
+  </p>
+</div>
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

@@ -135,6 +135,10 @@ class TestHalfNormal:
         p = parameters.HalfNormal(sigma=1.0)
         assert p.STAN_DIST == "normal"
 
+    def test_negative_scale_raises(self):
+        with pytest.raises(ValueError, match="lower bound"):
+            parameters.HalfNormal(sigma=-1.0)
+
 
 # ---------------------------------------------------------------------------
 # UnitNormal distribution
@@ -602,3 +606,8 @@ class TestParameterStr:
         s = str(p)
         assert "my_param" in s
         assert "Normal" in s or "normal" in s.lower()
+
+    def test_str_keeps_case_of_names(self):
+        k = parameters.Binomial(N=10, theta=0.5)
+        k.model_varname = "k"
+        assert str(k) == "k ~ Binomial(k.N, k.theta)"

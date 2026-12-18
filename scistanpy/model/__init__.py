@@ -58,9 +58,9 @@ Example:
     >>> class Regressor(ssp.Model):
     >>>     def __init__(self):
     >>>         super().__init__()
-    >>>         self.mu = ssp.parameters.Normal(0.0, 1.0)
-    >>>         self.sigma = ssp.parameters.HalfNormal(1.0)
-    >>>         self.y = ssp.parameters.Normal(self.mu, self.sigma)
+    >>>         self.mu = ssp.parameters.Normal(mu=0.0, sigma=1.0)
+    >>>         self.sigma = ssp.parameters.HalfNormal(sigma=1.0)
+    >>>         self.y = ssp.parameters.Normal(mu=self.mu, sigma=self.sigma)
     >>> # Create a model instance
     >>> model = Regressor()
     >>> # Prior predictive checks in Jupyter

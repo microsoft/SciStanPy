@@ -1041,7 +1041,7 @@ class InferenceRes(ABC):
         var_names: list[str] | None = None,
         filter_vars: Literal[None, "like", "regex"] = None,
         kind: Literal["all", "stats", "diagnostics"] = "stats",
-        round_to: "custom_types.Integer" = 2,
+        round_to: "custom_types.Integer | None" = 2,
         circ_var_names: list[str] | None = None,
         stat_focus: str = "mean",
         stat_funcs: Optional[Union[dict[str, Callable], Callable]] = None,
@@ -1068,8 +1068,9 @@ class InferenceRes(ABC):
         :type filter_vars: {None, "like", "regex"}, optional
         :param kind: Type of statistics to compute
         :type kind: {"all", "stats", "diagnostics"}, default "stats"
-        :param round_to: Number of decimal places for rounding results
-        :type round_to: int, default 2
+        :param round_to: Number of decimal places for rounding results, or None to
+            skip rounding
+        :type round_to: int or None, default 2
         :param circ_var_names: Names of circular variables for specialized handling, by default None
         :type circ_var_names: list[str], optional
         :param stat_focus: Primary statistic for focus in ArviZ computations
@@ -1177,7 +1178,8 @@ class InferenceRes(ABC):
                 filter_vars=filter_vars,
                 fmt="xarray",
                 kind=kind,
-                round_to=round_to,
+                # ArviZ treats None as "use the default" and "none" as "no rounding"
+                round_to="none" if round_to is None else round_to,
                 circ_var_names=circ_var_names,
                 stat_focus=stat_focus,
                 stat_funcs=stat_funcs,
@@ -1742,7 +1744,7 @@ class InferenceRes(ABC):
             return plots
 
         # Otherwise, display the plots
-        plots, widget = pn.panel(
+        layout = pn.panel(
             hv.Layout(
                 [
                     hv.HoloMap(plots[0], kdims="Variable").opts(
@@ -1761,6 +1763,11 @@ class InferenceRes(ABC):
             .opts(shared_axes=False)
             .cols(1)
         )
+
+        # Panel adds a variable selector only when there are several observables
+        if not isinstance(layout, pn.layout.ListPanel):
+            return pn.Column(layout)
+        plots, widget = layout
         widget.align = ("start", "start")
 
         return pn.Column(widget, plots)

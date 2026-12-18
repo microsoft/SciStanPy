@@ -10,6 +10,7 @@ import os
 
 import arviz as az
 import numpy as np
+import panel as pn
 import pytest
 import xarray as xr
 
@@ -166,6 +167,26 @@ class TestMAPInference:
         assert "map" in groups and "mle" not in groups
         np.testing.assert_allclose(loaded.inference_obj.map.mu, result.mu.map)
 
+    @pytest.mark.parametrize("n_observables", [1, 2])
+    def test_run_ppc_dashboard(self, n_observables):
+        """The dashboard has a variable selector only for several observables."""
+
+        class PPCModel(Model):
+            def __init__(self):
+                super().__init__()
+                self.mu = Normal(mu=0.0, sigma=1.0)
+                self.y = Normal(mu=self.mu, sigma=1.0, shape=(5,))
+                if n_observables == 2:
+                    self.z = Normal(mu=self.mu, sigma=2.0, shape=(3,))
+
+        data = {"y": np.random.randn(5), "z": np.random.randn(3)}
+        if n_observables == 1:
+            del data["z"]
+        result = PPCModel().map(data=data, epochs=5, seed=0)
+        dashboard = result.get_inference_obj(n=20, seed=0).run_ppc()
+        assert isinstance(dashboard, pn.Column)
+        assert isinstance(dashboard[0], pn.WidgetBox) == (n_observables > 1)
+
 
 # ---------------------------------------------------------------------------
 # HMC diagnostics
@@ -229,6 +250,12 @@ class TestHMCDiagnostics:
         assert len(sample_failures["diverged"][0]) == 3
         assert chain_failures["low_ebfmi"][0].tolist() == [3]
         assert set(variable_failures) == {"r_hat", "ess_bulk", "ess_tail"}
+
+    def test_diagnostics_are_not_rounded(self):
+        """Thresholds apply to exact values, not values rounded for display."""
+        res, _ = _synthetic_sample_results()
+        r_hat = res.calculate_diagnostics().mu.sel(metric="r_hat")
+        np.testing.assert_allclose(r_hat, az.rhat(res.inference_obj.posterior).mu)
 
 
 # ---------------------------------------------------------------------------

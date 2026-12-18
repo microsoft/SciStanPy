@@ -1,34 +1,417 @@
 <!DOCTYPE html>
 
-<html lang="en" data-content_root="../../../../">
+
+<html lang="en" data-content_root="../../../../" >
+
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>scistanpy.model.stan.stan_model &#8212; SciStanPy Alpha documentation</title>
-    <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=5ecbeea2" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/basic.css?v=b08954a9" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/alabaster.css?v=27fed22d" />
-    <script src="../../../../_static/documentation_options.js?v=6b921976"></script>
+    <title>scistanpy.model.stan.stan_model &#8212; SciStanPy</title>
+
+
+
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=4295b905" />
+
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../../../_static/documentation_options.js?v=1983794d"></script>
     <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../../_static/copybutton.js?v=fd10adb8"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/scistanpy/model/stan/stan_model';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="author" title="About these documents" href="../../../../about.html" />
     <link rel="index" title="Index" href="../../../../genindex.html" />
     <link rel="search" title="Search" href="../../../../search.html" />
-
-  <link rel="stylesheet" href="../../../../_static/custom.css" type="text/css" />
-
-
-
-
-
-  </head><body>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.0.41" />
 
 
-    <div class="document">
-      <div class="documentwrapper">
-        <div class="bodywrapper">
+    <script src="../../../../_static/searchtools.js"></script>
+    <script src="../../../../_static/language_data.js"></script>
+    <script src="../../../../searchindex.js"></script>
+
+  </head>
+  <body data-default-mode="">
 
 
-          <div class="body" role="main">
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+
+  <div id="pst-scroll-pixel-helper"></div>
+
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+
+
+
+  <dialog id="pst-search-dialog">
+
+<form class="bd-search d-flex align-items-center"
+      action="../../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+
+
+  <div class=" navbar-header-items__start">
+
+      <div class="navbar-item">
+
+
+
+
+
+<a class="navbar-brand logo" href="../../../../index.html">
+
+
+
+
+
+
+    <p class="title logo__title">SciStanPy</p>
+
+</a></div>
+
+  </div>
+
+  <div class=" navbar-header-items">
+
+    <div class="me-auto navbar-header-items__center">
+
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../background/index.html">
+    Background
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+
+    </div>
+
+
+    <div class="navbar-header-items__end">
+
+        <div class="navbar-item navbar-persistent--container">
+
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+
+
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+
+
+
+
+
+
+
+
+          <a href="https://github.com/microsoft/scistanpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+
+    </div>
+
+  </div>
+
+
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+
+
+
+</div>
+
+    </header>
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+
+
+
+
+
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+
+
+
+  <div class="sidebar-header-items sidebar-primary__section">
+
+
+      <div class="sidebar-header-items__center">
+
+
+
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../background/index.html">
+    Background
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+
+
+      </div>
+
+
+
+      <div class="sidebar-header-items__end">
+
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+
+
+
+
+
+
+
+
+          <a href="https://github.com/microsoft/scistanpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+
+      </div>
+
+  </div>
+
+
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+
+      <main id="main-content" class="bd-main" role="main">
+
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+
+    <div class="header-article-items__start">
+
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+
+    <li class="breadcrumb-item"><a href="../../../index.html" class="nav-link">Module code</a></li>
+
+
+    <li class="breadcrumb-item"><a href="../../../scistanpy.html" class="nav-link">scistanpy</a></li>
+
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">scistanpy.model.stan.stan_model</span></li>
+  </ul>
+</nav>
+</div>
+
+    </div>
+
+
+</div>
+</div>
+
+
+
+
+<div id="searchbox"></div>
+                <article class="bd-article">
 
   <h1>Source code for scistanpy.model.stan.stan_model</h1><div class="highlight"><pre>
 <span></span><span class="c1"># Copyright (c) Microsoft Corporation.</span>
@@ -56,14 +439,16 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">atexit</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os.path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">weakref</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">mkdtemp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">TYPE_CHECKING</span><span class="p">,</span>
     <span class="n">Any</span><span class="p">,</span>
@@ -104,9 +489,85 @@
 <span class="c1"># Function for combining a list of Stan code lines</span>
 <span class="n">DEFAULT_INDENTATION</span> <span class="o">=</span> <span class="mi">4</span>
 
+<span class="c1"># Identifiers rejected by stanc 2.36 as variable names. Names containing a double</span>
+<span class="c1"># underscore are reserved as well but are already rejected by `Model`.</span>
+<span class="n">STAN_RESERVED_WORDS</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">    for in while repeat until if then else true false target functions model data</span>
+<span class="s2">    parameters quantities transformed generated lower upper offset multiplier</span>
+<span class="s2">    print reject fatal_error return break continue profile array tuple int real</span>
+<span class="s2">    complex vector row_vector matrix complex_vector complex_row_vector</span>
+<span class="s2">    complex_matrix ordered positive_ordered simplex unit_vector sum_to_zero_vector</span>
+<span class="s2">    cholesky_factor_corr cholesky_factor_cov corr_matrix cov_matrix</span>
+<span class="s2">    column_stochastic_matrix row_stochastic_matrix void auto struct typedef export</span>
+<span class="s2">    extern static var</span>
+<span class="s2">    &quot;&quot;&quot;</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+
 <span class="c1"># Parameter and return types for decorated functions</span>
 <span class="n">P</span> <span class="o">=</span> <span class="n">ParamSpec</span><span class="p">(</span><span class="s2">&quot;P&quot;</span><span class="p">)</span>
 <span class="n">R</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">&quot;R&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_in_model_block</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Whether a node belongs in the model and transformed parameters blocks:</span>
+<span class="sd">    loops, parameters, and transformed parameters assigned to their own variable.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="p">(</span><span class="n">scistanpy</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">Parameter</span><span class="p">,</span> <span class="n">StanForLoop</span><span class="p">))</span> <span class="ow">or</span> <span class="p">(</span>
+        <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">transformed_parameters</span><span class="o">.</span><span class="n">TransformedParameter</span><span class="p">)</span>
+        <span class="ow">and</span> <span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">is_named</span> <span class="ow">or</span> <span class="n">node</span><span class="o">.</span><span class="n">force_name</span><span class="p">)</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_in_generated_quantities_block</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Whether a node belongs in the generated quantities block: loops and</span>
+<span class="sd">    observables.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">StanForLoop</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span>
+        <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">scistanpy</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">Parameter</span><span class="p">)</span> <span class="ow">and</span> <span class="n">node</span><span class="o">.</span><span class="n">observable</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_in_transformed_data_block</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Whether a node belongs in the transformed data block: loops and transformed</span>
+<span class="sd">    data.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="p">(</span><span class="n">transformed_data</span><span class="o">.</span><span class="n">TransformedData</span><span class="p">,</span> <span class="n">StanForLoop</span><span class="p">))</span>
+
+
+<span class="c1"># For each block written from the loop hierarchy: the method that writes the code</span>
+<span class="c1"># of a node (shared by components and loops), the filter selecting the nodes, and</span>
+<span class="c1"># the header that opens the block</span>
+<span class="n">_BLOCKS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="nb">bool</span><span class="p">],</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;model&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;get_target_incrementation&quot;</span><span class="p">,</span> <span class="n">_in_model_block</span><span class="p">,</span> <span class="s2">&quot;model {&quot;</span><span class="p">),</span>
+    <span class="s2">&quot;transformed_parameters&quot;</span><span class="p">:</span> <span class="p">(</span>
+        <span class="s2">&quot;get_transformation_assignment&quot;</span><span class="p">,</span>
+        <span class="n">_in_model_block</span><span class="p">,</span>
+        <span class="s2">&quot;transformed parameters {&quot;</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="s2">&quot;generated_quantities&quot;</span><span class="p">:</span> <span class="p">(</span>
+        <span class="s2">&quot;get_generated_quantities&quot;</span><span class="p">,</span>
+        <span class="n">_in_generated_quantities_block</span><span class="p">,</span>
+        <span class="s2">&quot;generated quantities {&quot;</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="s2">&quot;transformed_data&quot;</span><span class="p">:</span> <span class="p">(</span>
+        <span class="s2">&quot;get_transformed_data_assignment&quot;</span><span class="p">,</span>
+        <span class="n">_in_transformed_data_block</span><span class="p">,</span>
+        <span class="s2">&quot;transformed data {&quot;</span><span class="p">,</span>
+    <span class="p">),</span>
+<span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_can_combine_loops</span><span class="p">(</span><span class="n">prev_loop</span><span class="p">:</span> <span class="s2">&quot;StanForLoop&quot;</span><span class="p">,</span> <span class="n">loop</span><span class="p">:</span> <span class="s2">&quot;StanForLoop&quot;</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Whether two adjacent for-loops at the same level can be written as one.</span>
+
+<span class="sd">    The loops must have the same depth and range, and no loop nested in the second</span>
+<span class="sd">    may have that range too. Otherwise, a nested loop could read a component of the</span>
+<span class="sd">    first loop that is not yet computed.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">loop</span><span class="o">.</span><span class="n">end</span> <span class="o">==</span> <span class="n">prev_loop</span><span class="o">.</span><span class="n">end</span>
+        <span class="ow">and</span> <span class="n">loop</span><span class="o">.</span><span class="n">depth</span> <span class="o">==</span> <span class="n">prev_loop</span><span class="o">.</span><span class="n">depth</span>
+        <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span>
+            <span class="n">nested_loop</span><span class="o">.</span><span class="n">end</span> <span class="o">!=</span> <span class="n">prev_loop</span><span class="o">.</span><span class="n">end</span>
+            <span class="k">for</span> <span class="n">nested_loop</span> <span class="ow">in</span> <span class="n">loop</span><span class="o">.</span><span class="n">recurse_for_loops</span><span class="p">(</span><span class="n">yield_self</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
 
 
 <div class="viewcode-block" id="StanCodeBase">
@@ -254,150 +715,38 @@
 <span class="sd">        - Proper Stan syntax generation and formatting</span>
 <span class="sd">        - Empty block handling and omission</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">method_name</span><span class="p">,</span> <span class="n">include</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_BLOCKS</span><span class="p">[</span><span class="n">block_name</span><span class="p">]</span>
 
-        <span class="k">def</span><span class="w"> </span><span class="nf">filter_generated_quantities</span><span class="p">(</span>
-            <span class="n">nested_component</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span>
-                <span class="n">StanCodeBase</span><span class="p">,</span> <span class="n">abstract_model_component</span><span class="o">.</span><span class="n">AbstractModelComponent</span>
-            <span class="p">],</span>
-        <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">            </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">            Filters hierarchy of loops for the generated quantities block. We take</span>
-<span class="sd">            observables.</span>
-<span class="sd">            &quot;&quot;&quot;</span>
-            <span class="k">return</span> <span class="p">(</span>
-                <span class="nb">isinstance</span><span class="p">(</span><span class="n">nested_component</span><span class="p">,</span> <span class="n">scistanpy</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">Parameter</span><span class="p">)</span>
-                <span class="ow">and</span> <span class="n">nested_component</span><span class="o">.</span><span class="n">observable</span>
-            <span class="p">)</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">nested_component</span><span class="p">,</span> <span class="n">StanForLoop</span><span class="p">)</span>
-
-        <span class="c1"># Functions for filtering the tree</span>
-        <span class="k">def</span><span class="w"> </span><span class="nf">filter_model_transformed_params</span><span class="p">(</span>
-            <span class="n">nested_component</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span>
-                <span class="n">StanCodeBase</span><span class="p">,</span> <span class="n">abstract_model_component</span><span class="o">.</span><span class="n">AbstractModelComponent</span>
-            <span class="p">],</span>
-        <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">            </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">            Filters hierarchy of loops for the model and transformed parameters</span>
-<span class="sd">            blocks. We take Parameters and named TransformedParameters.</span>
-<span class="sd">            &quot;&quot;&quot;</span>
-            <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span>
-                <span class="n">nested_component</span><span class="p">,</span> <span class="p">(</span><span class="n">scistanpy</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">Parameter</span><span class="p">,</span> <span class="n">StanForLoop</span><span class="p">)</span>
-            <span class="p">)</span> <span class="ow">or</span> <span class="p">(</span>
-                <span class="nb">isinstance</span><span class="p">(</span>
-                    <span class="n">nested_component</span><span class="p">,</span> <span class="n">transformed_parameters</span><span class="o">.</span><span class="n">TransformedParameter</span>
-                <span class="p">)</span>
-                <span class="ow">and</span> <span class="p">(</span><span class="n">nested_component</span><span class="o">.</span><span class="n">is_named</span> <span class="ow">or</span> <span class="n">nested_component</span><span class="o">.</span><span class="n">force_name</span><span class="p">)</span>
-            <span class="p">)</span>
-
-        <span class="k">def</span><span class="w"> </span><span class="nf">filter_transformed_data</span><span class="p">(</span>
-            <span class="n">nested_component</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span>
-                <span class="n">StanCodeBase</span><span class="p">,</span> <span class="n">abstract_model_component</span><span class="o">.</span><span class="n">AbstractModelComponent</span>
-            <span class="p">],</span>
-        <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">            </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">            Filters hierarchy of loops for the transformed data block. We take</span>
-<span class="sd">            TransformedData only.</span>
-<span class="sd">            &quot;&quot;&quot;</span>
-            <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span>
-                <span class="n">nested_component</span><span class="p">,</span>
-                <span class="p">(</span><span class="n">transformed_data</span><span class="o">.</span><span class="n">TransformedData</span><span class="p">,</span> <span class="n">StanForLoop</span><span class="p">),</span>
-            <span class="p">)</span>
-
-        <span class="k">def</span><span class="w"> </span><span class="nf">filter_components</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="p">(</span>
-            <span class="nb">list</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="n">StanCodeBase</span><span class="p">,</span> <span class="n">abstract_model_component</span><span class="o">.</span><span class="n">AbstractModelComponent</span><span class="p">]]</span>
-        <span class="p">):</span>
-<span class="w">            </span><span class="sd">&quot;&quot;&quot;Filters components to those we want and combines for-loops.&quot;&quot;&quot;</span>
-            <span class="c1"># First combine for-loops at this level that are identical. First we filter.</span>
-            <span class="c1"># Then, we iterate over and check for for loops with the same start and end</span>
-            <span class="c1"># values that are next to one another and share the same parent loop. If</span>
-            <span class="c1"># they do, we combine them.</span>
-            <span class="n">filtered_components</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="n">prev_loop</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">StanForLoop</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-            <span class="k">for</span> <span class="n">current_component</span> <span class="ow">in</span> <span class="nb">filter</span><span class="p">(</span><span class="n">filter_func</span><span class="p">,</span> <span class="bp">self</span><span class="p">):</span>
-
-                <span class="c1"># If the current component has no assignments, skip it. It has</span>
-                <span class="c1"># no impact on this block.</span>
-                <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">current_component</span><span class="p">,</span> <span class="n">func</span><span class="p">)(</span><span class="bp">self</span><span class="o">.</span><span class="n">allowed_index_names</span><span class="p">)</span> <span class="o">==</span> <span class="s2">&quot;&quot;</span><span class="p">:</span>
-                    <span class="k">continue</span>
-
-                <span class="c1"># If this is a for loop, perform a series of checks to see if we can</span>
-                <span class="c1"># combine it with the previous loop (if there was one).</span>
-                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">current_component</span><span class="p">,</span> <span class="n">StanForLoop</span><span class="p">):</span>
-
-                    <span class="c1"># Combine with the previous for-loop if it is compatible. Loops</span>
-                    <span class="c1"># are compatible if depths and end values are the same AND if</span>
-                    <span class="c1"># subloops do NOT have equal end values (this avoids cases where</span>
-                    <span class="c1"># a nested loop calls a component in an outer loop that is not</span>
-                    <span class="c1"># yet populated).</span>
-                    <span class="k">if</span> <span class="p">(</span>
-                        <span class="n">prev_loop</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-                        <span class="ow">and</span> <span class="n">current_component</span><span class="o">.</span><span class="n">end</span> <span class="o">==</span> <span class="n">prev_loop</span><span class="o">.</span><span class="n">end</span>
-                        <span class="ow">and</span> <span class="n">current_component</span><span class="o">.</span><span class="n">depth</span> <span class="o">==</span> <span class="n">prev_loop</span><span class="o">.</span><span class="n">depth</span>
-                        <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span>
-                            <span class="n">nested_loop</span><span class="o">.</span><span class="n">end</span> <span class="o">!=</span> <span class="n">prev_loop</span><span class="o">.</span><span class="n">end</span>
-                            <span class="k">for</span> <span class="n">nested_loop</span> <span class="ow">in</span> <span class="n">current_component</span><span class="o">.</span><span class="n">recurse_for_loops</span><span class="p">(</span>
-                                <span class="n">yield_self</span><span class="o">=</span><span class="kc">False</span>
-                            <span class="p">)</span>
-                            <span class="k">if</span> <span class="n">filter_func</span><span class="p">(</span><span class="n">nested_loop</span><span class="p">)</span>
-                        <span class="p">)</span>
-                    <span class="p">):</span>
-
-                        <span class="c1"># Extend a copy of the previous loop with the current component</span>
-                        <span class="n">combined_loop</span> <span class="o">=</span> <span class="n">prev_loop</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-                        <span class="n">combined_loop</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">current_component</span><span class="p">)</span>
-
-                        <span class="c1"># Set the previous loop to the combined loop</span>
-                        <span class="n">filtered_components</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">combined_loop</span>
-                        <span class="n">prev_loop</span> <span class="o">=</span> <span class="n">combined_loop</span>
-                        <span class="k">continue</span>
-
-                    <span class="c1"># If not compatible, just set the previous loop to this one</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="n">prev_loop</span> <span class="o">=</span> <span class="n">current_component</span>
-
-                <span class="c1"># If not a for-loop, there is no previous loop</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="n">prev_loop</span> <span class="o">=</span> <span class="kc">None</span>
-
-                <span class="c1"># Record the current component</span>
-                <span class="n">filtered_components</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">current_component</span><span class="p">)</span>
-
-            <span class="k">return</span> <span class="n">filtered_components</span>
-
-        <span class="c1"># We need a dictionary that will map from block name to the prefix for the</span>
-        <span class="c1"># block we are writing,</span>
-        <span class="n">dispatcher</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">&quot;model&quot;</span><span class="p">:</span> <span class="p">{</span>
-                <span class="s2">&quot;func&quot;</span><span class="p">:</span> <span class="s2">&quot;get_target_incrementation&quot;</span><span class="p">,</span>
-                <span class="s2">&quot;prefix&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">target_inc_prefix</span><span class="p">,</span>
-                <span class="s2">&quot;filter&quot;</span><span class="p">:</span> <span class="n">filter_model_transformed_params</span><span class="p">,</span>
-            <span class="p">},</span>
-            <span class="s2">&quot;transformed_parameters&quot;</span><span class="p">:</span> <span class="p">{</span>
-                <span class="s2">&quot;func&quot;</span><span class="p">:</span> <span class="s2">&quot;get_transformation_assignment&quot;</span><span class="p">,</span>
-                <span class="s2">&quot;prefix&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">transformation_assi_prefix</span><span class="p">,</span>
-                <span class="s2">&quot;filter&quot;</span><span class="p">:</span> <span class="n">filter_model_transformed_params</span><span class="p">,</span>
-            <span class="p">},</span>
-            <span class="s2">&quot;generated_quantities&quot;</span><span class="p">:</span> <span class="p">{</span>
-                <span class="s2">&quot;func&quot;</span><span class="p">:</span> <span class="s2">&quot;get_generated_quantities&quot;</span><span class="p">,</span>
-                <span class="s2">&quot;prefix&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">generated_quantities_prefix</span><span class="p">,</span>
-                <span class="s2">&quot;filter&quot;</span><span class="p">:</span> <span class="n">filter_generated_quantities</span><span class="p">,</span>
-            <span class="p">},</span>
-            <span class="s2">&quot;transformed_data&quot;</span><span class="p">:</span> <span class="p">{</span>
-                <span class="s2">&quot;func&quot;</span><span class="p">:</span> <span class="s2">&quot;get_transformed_data_assignment&quot;</span><span class="p">,</span>
-                <span class="s2">&quot;prefix&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">transformed_data_prefix</span><span class="p">,</span>
-                <span class="s2">&quot;filter&quot;</span><span class="p">:</span> <span class="n">filter_transformed_data</span><span class="p">,</span>
-            <span class="p">},</span>
-        <span class="p">}</span>
-
-        <span class="c1"># Get the function, prefix, and filter for the block</span>
-        <span class="n">func</span> <span class="o">=</span> <span class="n">dispatcher</span><span class="p">[</span><span class="n">block_name</span><span class="p">][</span><span class="s2">&quot;func&quot;</span><span class="p">]</span>
-        <span class="n">prefix</span> <span class="o">=</span> <span class="n">dispatcher</span><span class="p">[</span><span class="n">block_name</span><span class="p">][</span><span class="s2">&quot;prefix&quot;</span><span class="p">]</span>
-        <span class="n">filter_func</span> <span class="o">=</span> <span class="n">dispatcher</span><span class="p">[</span><span class="n">block_name</span><span class="p">][</span><span class="s2">&quot;filter&quot;</span><span class="p">]</span>
-
-        <span class="c1"># Get assignments and incrementations</span>
+        <span class="c1"># Write the code of every component at this level that belongs in the block,</span>
+        <span class="c1"># skipping those that contribute nothing. Adjacent for-loops are combined</span>
+        <span class="c1"># into one loop if compatible (see `_can_combine_loops`); the code of a</span>
+        <span class="c1"># combined loop is written once all of its parts are known.</span>
+        <span class="n">components</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span>
+            <span class="n">Union</span><span class="p">[</span><span class="n">StanForLoop</span><span class="p">,</span> <span class="n">abstract_model_component</span><span class="o">.</span><span class="n">AbstractModelComponent</span><span class="p">]</span>
+        <span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">assignments</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">component</span> <span class="ow">in</span> <span class="nb">filter</span><span class="p">(</span><span class="n">include</span><span class="p">,</span> <span class="bp">self</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">code</span> <span class="o">:=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">component</span><span class="p">,</span> <span class="n">method_name</span><span class="p">)(</span><span class="bp">self</span><span class="o">.</span><span class="n">allowed_index_names</span><span class="p">)):</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="nb">isinstance</span><span class="p">(</span><span class="n">component</span><span class="p">,</span> <span class="n">StanForLoop</span><span class="p">)</span>
+                <span class="ow">and</span> <span class="n">components</span>
+                <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">prev_loop</span> <span class="o">:=</span> <span class="n">components</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">StanForLoop</span><span class="p">)</span>
+                <span class="ow">and</span> <span class="n">_can_combine_loops</span><span class="p">(</span><span class="n">prev_loop</span><span class="p">,</span> <span class="n">component</span><span class="p">)</span>
+            <span class="p">):</span>
+                <span class="n">components</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">prev_loop</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+                <span class="n">components</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">component</span><span class="p">)</span>
+                <span class="n">assignments</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+                <span class="k">continue</span>
+            <span class="n">components</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">component</span><span class="p">)</span>
+            <span class="n">assignments</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
         <span class="n">assignments</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">assignment</span>
-            <span class="k">for</span> <span class="n">component</span> <span class="ow">in</span> <span class="n">filter_components</span><span class="p">()</span>
-            <span class="k">if</span> <span class="p">(</span><span class="n">assignment</span> <span class="o">:=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">component</span><span class="p">,</span> <span class="n">func</span><span class="p">)(</span><span class="bp">self</span><span class="o">.</span><span class="n">allowed_index_names</span><span class="p">))</span>
+            <span class="p">(</span>
+                <span class="nb">getattr</span><span class="p">(</span><span class="n">component</span><span class="p">,</span> <span class="n">method_name</span><span class="p">)(</span><span class="bp">self</span><span class="o">.</span><span class="n">allowed_index_names</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">code</span> <span class="ow">is</span> <span class="kc">None</span>
+                <span class="k">else</span> <span class="n">code</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">component</span><span class="p">,</span> <span class="n">code</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">components</span><span class="p">,</span> <span class="n">assignments</span><span class="p">)</span>
         <span class="p">]</span>
 
         <span class="c1"># Null string if no assignments</span>
@@ -410,7 +759,7 @@
         <span class="c1"># Otherwise, combine lines, add a prefix, and finalize the line</span>
         <span class="k">return</span> <span class="p">(</span>
             <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span>
-            <span class="o">+</span> <span class="n">prefix</span>
+            <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_block_prefix</span><span class="p">(</span><span class="n">block_name</span><span class="p">)</span>
             <span class="o">+</span> <span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">+</span> <span class="n">declarations</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">declarations</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
             <span class="o">+</span> <span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="k">if</span> <span class="n">n_model_components</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
             <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">combine_lines</span><span class="p">(</span><span class="n">assignments</span><span class="p">,</span> <span class="n">indentation_level</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">depth</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
@@ -497,15 +846,15 @@
 <div class="viewcode-block" id="StanCodeBase.finalize_line">
 <a class="viewcode-back" href="../../../../api/model/stan/stan_model.html#scistanpy.model.stan.stan_model.StanCodeBase.finalize_line">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">finalize_line</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">indendation_level</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">indentation_level</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Apply proper indentation and Stan syntax formatting to code lines.</span>
 
 <span class="sd">        :param text: Raw code text to format</span>
 <span class="sd">        :type text: str</span>
-<span class="sd">        :param indendation_level: Indentation level (uses current depth if None).</span>
+<span class="sd">        :param indentation_level: Indentation level (uses current depth if None).</span>
 <span class="sd">                                 Defaults to None.</span>
-<span class="sd">        :type indendation_level: Optional[custom_types.Integer]</span>
+<span class="sd">        :type indentation_level: Optional[custom_types.Integer]</span>
 
 <span class="sd">        :returns: Properly formatted Stan code line</span>
 <span class="sd">        :rtype: str</span>
@@ -517,12 +866,12 @@
 <span class="sd">        - Proper formatting for control structures and comments</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="c1"># Get the indentation level</span>
-        <span class="n">indendation_level</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">depth</span> <span class="k">if</span> <span class="n">indendation_level</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">indendation_level</span>
+        <span class="n">indentation_level</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">depth</span> <span class="k">if</span> <span class="n">indentation_level</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">indentation_level</span>
         <span class="p">)</span>
 
         <span class="c1"># Pad the input text with spaces</span>
-        <span class="n">formatted</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="s1">&#39; &#39;</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">DEFAULT_INDENTATION</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">indendation_level</span><span class="si">}{</span><span class="n">text</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="n">formatted</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="s1">&#39; &#39;</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">DEFAULT_INDENTATION</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">indentation_level</span><span class="si">}{</span><span class="n">text</span><span class="si">}</span><span class="s2">&quot;</span>
 
         <span class="c1"># Add a semicolon to the end if not a bracket or blank</span>
         <span class="k">if</span> <span class="n">text</span> <span class="ow">and</span> <span class="n">text</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">&quot;{&quot;</span><span class="p">,</span> <span class="s2">&quot;}&quot;</span><span class="p">,</span> <span class="s2">&quot;;&quot;</span><span class="p">}</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">text</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;#&quot;</span><span class="p">):</span>
@@ -556,7 +905,7 @@
 
         <span class="c1"># Combine the lines</span>
         <span class="k">return</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">finalize_line</span><span class="p">(</span><span class="n">el</span><span class="p">,</span> <span class="n">indendation_level</span><span class="o">=</span><span class="n">indentation_level</span><span class="p">)</span> <span class="k">for</span> <span class="n">el</span> <span class="ow">in</span> <span class="n">lines</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">finalize_line</span><span class="p">(</span><span class="n">el</span><span class="p">,</span> <span class="n">indentation_level</span><span class="o">=</span><span class="n">indentation_level</span><span class="p">)</span> <span class="k">for</span> <span class="n">el</span> <span class="ow">in</span> <span class="n">lines</span>
         <span class="p">)</span></div>
 
 
@@ -602,41 +951,20 @@
 <span class="sd">        :rtype: tuple[str, ...]</span>
 <span class="sd">        &quot;&quot;&quot;</span>
 
-    <span class="nd">@property</span>
+<div class="viewcode-block" id="StanCodeBase.get_block_prefix">
+<a class="viewcode-back" href="../../../../api/model/stan/stan_model.html#scistanpy.model.stan.stan_model.StanCodeBase.get_block_prefix">[docs]</a>
     <span class="nd">@abstractmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">target_inc_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get the prefix for model block target incrementation.</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_block_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">block_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get the line that opens this level of code in a program block (the block</span>
+<span class="sd">        header for the program, the for-loop header for a loop).</span>
 
-<span class="sd">        :returns: Stan code prefix for model block</span>
-<span class="sd">        :rtype: str</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="sd">        :param block_name: Name of the program block being written</span>
+<span class="sd">        :type block_name: str</span>
 
-    <span class="nd">@property</span>
-    <span class="nd">@abstractmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">transformation_assi_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get the prefix for transformed parameters block.</span>
-
-<span class="sd">        :returns: Stan code prefix for transformed parameters block</span>
-<span class="sd">        :rtype: str</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-
-    <span class="nd">@property</span>
-    <span class="nd">@abstractmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">generated_quantities_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get the prefix for generated quantities block.</span>
-
-<span class="sd">        :returns: Stan code prefix for generated quantities block</span>
-<span class="sd">        :rtype: str</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-
-    <span class="nd">@property</span>
-    <span class="nd">@abstractmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">transformed_data_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get the prefix for transformed data block.</span>
-
-<span class="sd">        :returns: Stan code prefix for transformed data block</span>
+<span class="sd">        :returns: Opening line of Stan code</span>
 <span class="sd">        :rtype: str</span>
 <span class="sd">        &quot;&quot;&quot;</span></div>
+</div>
 
 
 
@@ -670,13 +998,7 @@
 <span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">parent_loop</span><span class="p">:</span> <span class="n">StanCodeBase</span><span class="p">,</span> <span class="n">record_in_parent</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize the for-loop.</span>
-
-<span class="sd">        Args:</span>
-<span class="sd">            index: The index variable for the loop</span>
-<span class="sd">            start: The starting value of the loop</span>
-<span class="sd">            end: The ending value of the loop</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize the for-loop.&quot;&quot;&quot;</span>
         <span class="c1"># Initialize the list</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">parent_loop</span><span class="p">)</span>
 
@@ -871,41 +1193,19 @@
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">program</span><span class="o">.</span><span class="n">allowed_index_names</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">depth</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
 
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">target_inc_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get Stan code prefix for model block loops.</span>
+<div class="viewcode-block" id="StanForLoop.get_block_prefix">
+<a class="viewcode-back" href="../../../../api/model/stan/stan_model.html#scistanpy.model.stan.stan_model.StanForLoop.get_block_prefix">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_block_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">block_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>  <span class="c1"># pylint: disable=W0613</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get the for-loop header, which is the same in every program block.</span>
 
-<span class="sd">        :returns: Stan for-loop syntax for model block</span>
+<span class="sd">        :param block_name: Name of the program block being written (unused)</span>
+<span class="sd">        :type block_name: str</span>
+
+<span class="sd">        :returns: Stan for-loop syntax</span>
 <span class="sd">        :rtype: str</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">finalize_line</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">&quot;for (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">loop_index</span><span class="si">}</span><span class="s2"> in 1:</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">end</span><span class="si">}</span><span class="s2">) </span><span class="se">{{</span><span class="s2">&quot;</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">transformation_assi_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get Stan code prefix for transformed parameters block loops.</span>
-
-<span class="sd">        :returns: Stan for-loop syntax for transformed parameters block</span>
-<span class="sd">        :rtype: str</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">target_inc_prefix</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">generated_quantities_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get Stan code prefix for generated quantities block loops.</span>
-
-<span class="sd">        :returns: Stan for-loop syntax for generated quantities block</span>
-<span class="sd">        :rtype: str</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">target_inc_prefix</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">transformed_data_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get Stan code prefix for transformed data block loops.</span>
-
-<span class="sd">        :returns: Stan for-loop syntax for transformed data block</span>
-<span class="sd">        :rtype: str</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">target_inc_prefix</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">finalize_line</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span> <span class="o">+</span> <span class="sa">f</span><span class="s2">&quot;for (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">loop_index</span><span class="si">}</span><span class="s2"> in 1:</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">end</span><span class="si">}</span><span class="s2">) </span><span class="se">{{</span><span class="s2">&quot;</span></div>
+</div>
 
 
 
@@ -954,6 +1254,15 @@
 
         <span class="c1"># Note the model</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">model</span>
+
+        <span class="c1"># Report all names that Stan would reject at once</span>
+        <span class="k">if</span> <span class="n">reserved</span> <span class="o">:=</span> <span class="nb">sorted</span><span class="p">(</span>
+            <span class="n">STAN_RESERVED_WORDS</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">named_model_components_dict</span><span class="p">)</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">&quot;The following model variable names are reserved words in Stan and &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;must be renamed to build a Stan program: </span><span class="si">{</span><span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">reserved</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="p">)</span>
 
         <span class="c1"># Build the map from model node to depth in the tree of nodes</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">node_to_depth</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span>
@@ -1108,9 +1417,6 @@
             <span class="p">)</span>
         <span class="p">)</span>
 
-        <span class="c1"># The first component in the order of operations must be at definition depth 0</span>
-        <span class="k">assert</span> <span class="n">order_of_operations</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">assign_depth</span> <span class="o">==</span> <span class="mi">0</span>
-
         <span class="c1"># Set up for compilation. We define the `target_loop`, which is the loop</span>
         <span class="c1"># to which components will be actively added. We also defined the `previous_component`,</span>
         <span class="c1"># which is the component one operation back.</span>
@@ -1118,39 +1424,49 @@
         <span class="n">previous_component</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># Item one operation back</span>
         <span class="k">for</span> <span class="n">component</span> <span class="ow">in</span> <span class="n">order_of_operations</span><span class="p">:</span>
 
-            <span class="c1"># If the current or previous component is defined a depth 0, then the</span>
-            <span class="c1"># program is the target loop. We will need to add as many for-loops</span>
-            <span class="c1"># as we have levels of indentation in the current component.</span>
+            <span class="c1"># If there is no previous component or the current or previous component</span>
+            <span class="c1"># is defined at depth 0, then the program is the target loop. We will</span>
+            <span class="c1"># need to add as many for-loops as we have levels of indentation in the</span>
+            <span class="c1"># current component.</span>
             <span class="k">if</span> <span class="p">(</span>
-                <span class="n">component</span><span class="o">.</span><span class="n">assign_depth</span> <span class="o">==</span> <span class="mi">0</span>
+                <span class="n">previous_component</span> <span class="ow">is</span> <span class="kc">None</span>
+                <span class="ow">or</span> <span class="n">component</span><span class="o">.</span><span class="n">assign_depth</span> <span class="o">==</span> <span class="mi">0</span>
                 <span class="ow">or</span> <span class="n">previous_component</span><span class="o">.</span><span class="n">assign_depth</span> <span class="o">==</span> <span class="mi">0</span>
                 <span class="ow">or</span> <span class="n">component</span><span class="o">.</span><span class="n">FORCE_LOOP_RESET</span>
             <span class="p">):</span>
                 <span class="n">target_loop</span> <span class="o">=</span> <span class="bp">self</span>
                 <span class="n">n_loops</span> <span class="o">=</span> <span class="n">component</span><span class="o">.</span><span class="n">assign_depth</span>
 
-            <span class="c1"># In any other case, we need to determine which dimensions of the current</span>
-            <span class="c1"># component are compatible with the previous component and find the</span>
-            <span class="c1"># appropriate parent loop.</span>
+            <span class="c1"># In any other case, we need to determine which loops of the previous</span>
+            <span class="c1"># component can be reused by the current component.</span>
             <span class="k">else</span><span class="p">:</span>
 
-                <span class="c1"># We need to determine the extent to which the shapes of the current</span>
-                <span class="c1"># and previous components are compatible. This is the number of</span>
-                <span class="c1"># shared leading dimensions between the two components&#39; shapes.</span>
-                <span class="n">compat_level</span> <span class="o">=</span> <span class="n">previous_component</span><span class="o">.</span><span class="n">get_shared_leading</span><span class="p">(</span><span class="n">component</span><span class="p">)</span>
-                <span class="k">assert</span> <span class="n">compat_level</span> <span class="o">&gt;=</span> <span class="mi">0</span>
+                <span class="c1"># Loops can only be shared over leading dimensions that have identical</span>
+                <span class="c1"># sizes in both components. A singleton dimension is not compatible</span>
+                <span class="c1"># with a larger one here: the singleton component&#39;s statement would</span>
+                <span class="c1"># be repeated on every iteration (e.g., counting a prior repeatedly).</span>
+                <span class="c1"># Components must also have the same number of dimensions. Otherwise,</span>
+                <span class="c1"># left-aligned loop dimensions do not correspond to the right-aligned</span>
+                <span class="c1"># (broadcast) dimensions used for indexing, and a component could</span>
+                <span class="c1"># read elements of a loop-mate that are not computed yet. Finally,</span>
+                <span class="c1"># we cannot share more loops than the current component needs.</span>
+                <span class="n">compat_level</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="nb">min</span><span class="p">(</span>
+                        <span class="n">previous_component</span><span class="o">.</span><span class="n">get_shared_leading</span><span class="p">(</span><span class="n">component</span><span class="p">),</span>
+                        <span class="n">component</span><span class="o">.</span><span class="n">assign_depth</span><span class="p">,</span>
+                    <span class="p">)</span>
+                    <span class="k">if</span> <span class="n">previous_component</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="n">component</span><span class="o">.</span><span class="n">ndim</span>
+                    <span class="k">else</span> <span class="mi">0</span>
+                <span class="p">)</span>
 
                 <span class="c1"># Get the parent loop of the current component that is compatible</span>
-                <span class="c1"># with the the current component. Note that we also update our referenced</span>
-                <span class="c1"># loop in this step. Note that the target loop must be a for-loop</span>
-                <span class="c1"># at this point as the previous `if` block handles all cases where</span>
-                <span class="c1"># the target loop is the program.</span>
+                <span class="c1"># with the the current component. Note that the target loop must be</span>
+                <span class="c1"># a for-loop at this point as the previous `if` block handles all</span>
+                <span class="c1"># cases where the target loop is the program.</span>
                 <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">target_loop</span><span class="p">,</span> <span class="n">StanForLoop</span><span class="p">)</span>
                 <span class="n">target_loop</span> <span class="o">=</span> <span class="n">target_loop</span><span class="o">.</span><span class="n">get_parent_loop</span><span class="p">(</span><span class="n">compat_level</span><span class="p">)</span>
 
-                <span class="c1"># How many for-loops do we need to add? The definition depth of</span>
-                <span class="c1"># the current component must be greater than or equal to the depth</span>
-                <span class="c1"># of the current loop</span>
+                <span class="c1"># How many for-loops do we need to add?</span>
                 <span class="n">n_loops</span> <span class="o">=</span> <span class="n">component</span><span class="o">.</span><span class="n">assign_depth</span> <span class="o">-</span> <span class="n">target_loop</span><span class="o">.</span><span class="n">depth</span>
                 <span class="k">assert</span> <span class="n">n_loops</span> <span class="o">&gt;=</span> <span class="mi">0</span>
 
@@ -1164,15 +1480,7 @@
 
         <span class="c1"># Squash any singletons</span>
         <span class="k">for</span> <span class="n">loop</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">recurse_for_loops</span><span class="p">():</span>
-            <span class="n">loop</span><span class="o">.</span><span class="n">squash</span><span class="p">()</span>
-
-        <span class="c1"># Remove all squashed loops</span>
-        <span class="bp">self</span><span class="p">[:]</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">component</span>
-            <span class="k">for</span> <span class="n">component</span> <span class="ow">in</span> <span class="bp">self</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">component</span><span class="p">,</span> <span class="n">StanForLoop</span><span class="p">)</span>
-            <span class="ow">or</span> <span class="n">component</span><span class="o">.</span><span class="n">parent_loop</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-        <span class="p">]</span></div>
+            <span class="n">loop</span><span class="o">.</span><span class="n">squash</span><span class="p">()</span></div>
 
 
 <div class="viewcode-block" id="StanProgram.recurse_for_loops">
@@ -1236,25 +1544,9 @@
 <span class="sd">        components and generates appropriate include statements and function</span>
 <span class="sd">        definitions for the Stan functions block.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># Get all model components.</span>
-        <span class="n">model_components</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">all_model_components</span><span class="p">)</span>
-
-        <span class="c1"># If there is a MultinomialLogit component, remove all Multinomial components.</span>
-        <span class="c1"># This is because the MultinomialLogit component will include the Multinomial</span>
-        <span class="c1"># functions, so we don&#39;t need to include them again.</span>
-        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span>
-            <span class="nb">isinstance</span><span class="p">(</span><span class="n">component</span><span class="p">,</span> <span class="n">scistanpy</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">MultinomialLogit</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">component</span> <span class="ow">in</span> <span class="n">model_components</span>
-        <span class="p">):</span>
-            <span class="n">model_components</span> <span class="o">=</span> <span class="p">[</span>
-                <span class="n">component</span>
-                <span class="k">for</span> <span class="n">component</span> <span class="ow">in</span> <span class="n">model_components</span>
-                <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">component</span><span class="p">,</span> <span class="n">scistanpy</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">Multinomial</span><span class="p">)</span>
-            <span class="p">]</span>
-
         <span class="c1"># Get all supporting functions</span>
         <span class="n">supporting_functions</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">component</span> <span class="ow">in</span> <span class="n">model_components</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">component</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">all_model_components</span><span class="p">:</span>
             <span class="n">supporting_functions</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">component</span><span class="o">.</span><span class="n">get_supporting_functions</span><span class="p">())</span>
 
         <span class="c1"># There is no need to include a functions block if there are no functions</span>
@@ -1344,7 +1636,7 @@
 
             <span class="c1"># If the component is defined in raw form, we declare the raw variable.</span>
             <span class="c1"># The true variable will be defined in the transformed parameters block.</span>
-            <span class="k">if</span> <span class="n">component</span><span class="o">.</span><span class="n">HAS_RAW_VARNAME</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">component</span><span class="o">.</span><span class="n">has_raw_varname</span><span class="p">:</span>
                 <span class="n">declarations</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">component</span><span class="o">.</span><span class="n">get_raw_stan_parameter_declaration</span><span class="p">())</span>
 
             <span class="c1"># Otherwise, add regular declarations for parameters.</span>
@@ -1393,7 +1685,7 @@
             <span class="p">)</span>
             <span class="ow">or</span> <span class="p">(</span>
                 <span class="nb">isinstance</span><span class="p">(</span><span class="n">component</span><span class="p">,</span> <span class="n">scistanpy</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">Parameter</span><span class="p">)</span>
-                <span class="ow">and</span> <span class="n">component</span><span class="o">.</span><span class="n">HAS_RAW_VARNAME</span>
+                <span class="ow">and</span> <span class="n">component</span><span class="o">.</span><span class="n">has_raw_varname</span>
             <span class="p">)</span>
         <span class="p">]</span>
 
@@ -1437,41 +1729,19 @@
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_allowed_index_names</span>
 
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">target_inc_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get prefix for model block.</span>
+<div class="viewcode-block" id="StanProgram.get_block_prefix">
+<a class="viewcode-back" href="../../../../api/model/stan/stan_model.html#scistanpy.model.stan.stan_model.StanProgram.get_block_prefix">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_block_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">block_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get the header that opens a program block (e.g., ``model {``).</span>
 
-<span class="sd">        :returns: Stan model block opening syntax</span>
+<span class="sd">        :param block_name: Name of the program block being written</span>
+<span class="sd">        :type block_name: str</span>
+
+<span class="sd">        :returns: Stan block opening syntax</span>
 <span class="sd">        :rtype: str</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="s2">&quot;model {&quot;</span>
+        <span class="k">return</span> <span class="n">_BLOCKS</span><span class="p">[</span><span class="n">block_name</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span></div>
 
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">transformation_assi_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get prefix for transformed parameters block.</span>
-
-<span class="sd">        :returns: Stan transformed parameters block opening syntax</span>
-<span class="sd">        :rtype: str</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="s2">&quot;transformed parameters {&quot;</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">generated_quantities_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get prefix for generated quantities block.</span>
-
-<span class="sd">        :returns: Stan generated quantities block opening syntax</span>
-<span class="sd">        :rtype: str</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="s2">&quot;generated quantities {&quot;</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">transformed_data_prefix</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Get prefix for transformed data block.</span>
-
-<span class="sd">        :returns: Stan transformed data block opening syntax</span>
-<span class="sd">        :rtype: str</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="s2">&quot;transformed data {&quot;</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">code</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -1540,9 +1810,9 @@
         <span class="n">kwargs</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">func</span><span class="o">.</span><span class="vm">__code__</span><span class="o">.</span><span class="n">co_varnames</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="n">args</span><span class="p">[</span><span class="mi">1</span><span class="p">:])))</span>
 
         <span class="c1"># If a seed is not provided, use the global random number generator to get</span>
-        <span class="c1"># one</span>
-        <span class="k">if</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;seed&quot;</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;seed&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">scistanpy</span><span class="o">.</span><span class="n">RNG</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="o">**</span><span class="mi">32</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="c1"># one. Not all CmdStanPy methods take a seed (e.g., `log_prob`).</span>
+        <span class="k">if</span> <span class="s2">&quot;seed&quot;</span> <span class="ow">in</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">func</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span> <span class="ow">and</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;seed&quot;</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;seed&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">scistanpy</span><span class="o">.</span><span class="n">RNG</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="o">**</span><span class="mi">32</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
 
         <span class="c1"># `data` must be a key in the kwargs</span>
         <span class="k">if</span> <span class="s2">&quot;data&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
@@ -1560,7 +1830,7 @@
         <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">json_path</span><span class="p">,</span> <span class="s2">&quot;w&quot;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
             <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span>
                 <span class="p">{</span>
-                    <span class="n">k</span><span class="p">:</span> <span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="k">else</span> <span class="n">v</span><span class="p">)</span>
+                    <span class="n">k</span><span class="p">:</span> <span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">generic</span><span class="p">))</span> <span class="k">else</span> <span class="n">v</span><span class="p">)</span>
                     <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;data&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
                 <span class="p">},</span>
                 <span class="n">f</span><span class="p">,</span>
@@ -1628,14 +1898,16 @@
         <span class="n">user_header</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">DEFAULT_USER_HEADER</span><span class="p">,</span>
         <span class="n">model_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DEFAULT_MODEL_NAME</span><span class="p">,</span>
     <span class="p">):</span>
-        <span class="c1"># Set default options</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_stanc_options</span> <span class="o">=</span> <span class="n">stanc_options</span> <span class="ow">or</span> <span class="n">DEFAULT_STANC_OPTIONS</span>
-        <span class="n">cpp_options</span> <span class="o">=</span> <span class="n">cpp_options</span> <span class="ow">or</span> <span class="n">DEFAULT_CPP_OPTIONS</span>
+        <span class="c1"># Set default options. Copies are made so that neither the defaults nor</span>
+        <span class="c1"># the caller&#39;s dictionaries are modified.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stanc_options</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">stanc_options</span> <span class="ow">or</span> <span class="n">DEFAULT_STANC_OPTIONS</span><span class="p">)</span>
+        <span class="n">cpp_options</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">cpp_options</span> <span class="ow">or</span> <span class="n">DEFAULT_CPP_OPTIONS</span><span class="p">)</span>
 
         <span class="c1"># Add the &quot;include_paths&quot; kwarg</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_stanc_options</span><span class="p">[</span><span class="s2">&quot;include-paths&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_stanc_options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;include-paths&quot;</span><span class="p">,</span> <span class="p">[])</span> <span class="o">+</span> <span class="n">stan</span><span class="o">.</span><span class="n">STAN_INCLUDE_PATHS</span>
-        <span class="p">)</span>
+        <span class="n">include_paths</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_stanc_options</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;include-paths&quot;</span><span class="p">,</span> <span class="p">[]))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_stanc_options</span><span class="p">[</span><span class="s2">&quot;include-paths&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">include_paths</span> <span class="o">+</span> <span class="p">[</span>
+            <span class="n">path</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">stan</span><span class="o">.</span><span class="n">STAN_INCLUDE_PATHS</span> <span class="k">if</span> <span class="n">path</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">include_paths</span>
+        <span class="p">]</span>
 
         <span class="c1"># Note the underlying SciStanPy model</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">model</span>
@@ -1652,14 +1924,10 @@
         <span class="c1"># Write the Stan program</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">write_stan_program</span><span class="p">()</span>
 
-        <span class="c1"># Initialize the CmdStanModel</span>
+        <span class="c1"># Initialize the CmdStanModel. CmdStanPy reuses an existing executable only</span>
+        <span class="c1"># if it is newer than the Stan program and all included function files.</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">stan_file</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">stan_program_path</span><span class="p">,</span>
-            <span class="n">exe_file</span><span class="o">=</span><span class="p">(</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">stan_executable_path</span>
-                <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stan_executable_path</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">force_compile</span>
-                <span class="k">else</span> <span class="kc">None</span>
-            <span class="p">),</span>
             <span class="n">force_compile</span><span class="o">=</span><span class="n">force_compile</span><span class="p">,</span>
             <span class="n">stanc_options</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_stanc_options</span><span class="p">,</span>
             <span class="n">cpp_options</span><span class="o">=</span><span class="n">cpp_options</span><span class="p">,</span>
@@ -1667,22 +1935,21 @@
         <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_set_output_dir</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">output_dir</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Configure output directory with automatic cleanup for temporary directories.</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Configure the output directory, creating a temporary one if needed.</span>
 
 <span class="sd">        :param output_dir: Directory path or None for temporary directory</span>
 <span class="sd">        :type output_dir: Optional[str]</span>
 
 <span class="sd">        :raises FileNotFoundError: If specified directory doesn&#39;t exist</span>
 
-<span class="sd">        Sets up the output directory for Stan files, creating a temporary</span>
-<span class="sd">        directory with automatic cleanup if none is specified.</span>
+<span class="sd">        Sets up the output directory for Stan files. If none is specified, a</span>
+<span class="sd">        temporary directory is created and removed when the Python process exits.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># Make a temporary directory if none is specified. Set up a weak reference</span>
-        <span class="c1"># to clean up the temporary directory when the model is deleted.</span>
+        <span class="c1"># Results are read lazily from files in this directory, so it must outlive</span>
+        <span class="c1"># the model</span>
         <span class="k">if</span> <span class="n">output_dir</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">tempdir</span> <span class="o">=</span> <span class="n">TemporaryDirectory</span><span class="p">()</span>
-            <span class="n">weakref</span><span class="o">.</span><span class="n">finalize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tempdir</span><span class="o">.</span><span class="n">cleanup</span><span class="p">)</span>
-            <span class="n">output_dir</span> <span class="o">=</span> <span class="n">tempdir</span><span class="o">.</span><span class="n">name</span>
+            <span class="n">output_dir</span> <span class="o">=</span> <span class="n">mkdtemp</span><span class="p">()</span>
+            <span class="n">atexit</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">,</span> <span class="n">output_dir</span><span class="p">,</span> <span class="n">ignore_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
         <span class="c1"># Make sure the output directory exists</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">output_dir</span><span class="p">):</span>
@@ -1701,19 +1968,33 @@
 <span class="sd">        consistency and readability.</span>
 
 <span class="sd">        The written file can be inspected, modified, or used independently</span>
-<span class="sd">        of SciStanPy for debugging or optimization purposes.</span>
+<span class="sd">        of SciStanPy for debugging or optimization purposes. An existing file with</span>
+<span class="sd">        identical contents is left untouched so that its timestamp (and therefore</span>
+<span class="sd">        any executable compiled from it) remains valid.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># Write the raw code</span>
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stan_program_path</span><span class="p">,</span> <span class="s2">&quot;w&quot;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="c1"># Write and format the code in a temporary file</span>
+        <span class="n">tmp_path</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">stan_executable_path</span><span class="si">}</span><span class="s2">-tmp.stan&quot;</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">tmp_path</span><span class="p">,</span> <span class="s2">&quot;w&quot;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
             <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">code</span><span class="p">())</span>
 
         <span class="c1"># Format the code</span>
         <span class="n">format_stan_file</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">stan_program_path</span><span class="p">,</span>
+            <span class="n">tmp_path</span><span class="p">,</span>
             <span class="n">overwrite_file</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="n">canonicalize</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">backup</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
             <span class="n">stanc_options</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_stanc_options</span><span class="p">,</span>
-        <span class="p">)</span></div>
+        <span class="p">)</span>
+
+        <span class="c1"># Replace the program only if it changed</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">tmp_path</span><span class="p">,</span> <span class="s2">&quot;r&quot;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+            <span class="n">new_code</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stan_program_path</span><span class="p">):</span>
+            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stan_program_path</span><span class="p">,</span> <span class="s2">&quot;r&quot;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span> <span class="o">==</span> <span class="n">new_code</span><span class="p">:</span>
+                    <span class="n">os</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">tmp_path</span><span class="p">)</span>
+                    <span class="k">return</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">tmp_path</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">stan_program_path</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="StanModel.gather_inputs">
@@ -1806,54 +2087,33 @@
 
 <span class="sd">        This method draws samples from the model&#39;s prior distribution to</span>
 <span class="sd">        provide reasonable starting values for MCMC sampling, which can</span>
-<span class="sd">        improve convergence and sampling efficiency.</span>
+<span class="sd">        improve convergence and sampling efficiency. Values are given for the</span>
+<span class="sd">        variables declared in the Stan ``parameters`` block, which are raw</span>
+<span class="sd">        variables for non-centered and log-simplex parameters.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># Draw from the prior distribution of the model, keeping only the draws</span>
-        <span class="c1"># for the non-observable parameters</span>
-        <span class="n">draws</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="n">component</span><span class="o">.</span><span class="n">model_varname</span><span class="p">:</span> <span class="n">draw</span>
-            <span class="k">for</span> <span class="n">component</span><span class="p">,</span> <span class="n">draw</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span>
-                <span class="n">n</span><span class="o">=</span><span class="n">chains</span><span class="p">,</span> <span class="n">named_only</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span>
-            <span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">component</span><span class="p">,</span> <span class="n">scistanpy</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">Parameter</span><span class="p">)</span>
-            <span class="ow">and</span> <span class="ow">not</span> <span class="n">component</span><span class="o">.</span><span class="n">observable</span>
-        <span class="p">}</span>
+        <span class="c1"># Draw from the prior distribution of the model, keeping all components</span>
+        <span class="c1"># so that the parents of every parameter are available</span>
+        <span class="n">draws</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="n">chains</span><span class="p">,</span> <span class="n">named_only</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span>
 
-        <span class="c1"># The draws should overlap perfectly with the parameters of the model</span>
-        <span class="k">assert</span> <span class="nb">set</span><span class="p">(</span><span class="n">draws</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">program</span><span class="o">.</span><span class="n">all_paramnames</span>
-
-        <span class="c1"># Separate the draws into one dictionary per chain</span>
-        <span class="k">return</span> <span class="p">[{</span><span class="n">name</span><span class="p">:</span> <span class="n">draw</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">draw</span> <span class="ow">in</span> <span class="n">draws</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">chains</span><span class="p">)]</span>
-
-<div class="viewcode-block" id="StanModel.get_varnames_to_dimnames">
-<a class="viewcode-back" href="../../../../api/model/stan/stan_model.html#scistanpy.model.stan.stan_model.StanModel.get_varnames_to_dimnames">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">get_varnames_to_dimnames</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Create mapping from variable names to dimension names for ArviZ.</span>
-
-<span class="sd">        :returns: Dictionary mapping variable names to their dimension names</span>
-<span class="sd">        :rtype: dict[str, list[str]]</span>
-
-<span class="sd">        This mapping is essential for creating properly structured ArviZ</span>
-<span class="sd">        InferenceData objects with appropriate coordinate information.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># Get the mapping from level and size of a dimension to the name of the</span>
-        <span class="c1"># dimension</span>
-        <span class="n">name_mapper</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">get_dimname_map</span><span class="p">()</span>
-
-        <span class="c1"># Loop over all variables and create a mapping of dimension names</span>
-        <span class="k">return</span> <span class="p">{</span>
-            <span class="n">varname</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">,</span> <span class="s2">&quot;__&quot;</span><span class="p">):</span> <span class="nb">tuple</span><span class="p">(</span>
-                <span class="nb">reversed</span><span class="p">(</span>
-                    <span class="p">[</span>
-                        <span class="n">name_mapper</span><span class="p">[</span><span class="n">k</span><span class="p">]</span>
-                        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">[</span><span class="n">varname</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
-                        <span class="k">if</span> <span class="n">k</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">1</span>
-                    <span class="p">]</span>
+        <span class="c1"># Build the initial values for each chain</span>
+        <span class="n">inits</span> <span class="o">=</span> <span class="p">[{}</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">chains</span><span class="p">)]</span>
+        <span class="k">for</span> <span class="n">param</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">:</span>
+            <span class="n">parent_draws</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="n">name</span><span class="p">:</span> <span class="n">draws</span><span class="p">[</span><span class="n">parent</span><span class="p">]</span>
+                <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">parent</span> <span class="ow">in</span> <span class="n">param</span><span class="o">.</span><span class="n">_parents</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>  <span class="c1"># pylint: disable=protected-access</span>
+            <span class="p">}</span>
+            <span class="k">for</span> <span class="n">chain</span><span class="p">,</span> <span class="n">chain_inits</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">inits</span><span class="p">):</span>
+                <span class="n">chain_inits</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+                    <span class="n">param</span><span class="o">.</span><span class="n">get_stan_inits</span><span class="p">(</span>
+                        <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">draws</span><span class="p">[</span><span class="n">param</span><span class="p">][</span><span class="n">chain</span><span class="p">]),</span>
+                        <span class="p">{</span>
+                            <span class="n">name</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">draw</span><span class="p">[</span><span class="n">chain</span><span class="p">])</span>
+                            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">draw</span> <span class="ow">in</span> <span class="n">parent_draws</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                        <span class="p">},</span>
+                    <span class="p">)</span>
                 <span class="p">)</span>
-            <span class="p">)</span>
-            <span class="k">for</span> <span class="n">varname</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">program</span><span class="o">.</span><span class="n">all_varnames</span>
-        <span class="p">}</span></div>
 
+        <span class="k">return</span> <span class="n">inits</span>
 
 <div class="viewcode-block" id="StanModel.sample">
 <a class="viewcode-back" href="../../../../api/model/stan/stan_model.html#scistanpy.model.stan.stan_model.StanModel.sample">[docs]</a>
@@ -1911,10 +2171,12 @@
         <span class="c1"># Run the sample function</span>
         <span class="n">fit</span> <span class="o">=</span> <span class="n">updated_parent_sample</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
-        <span class="c1"># Build the results object</span>
+        <span class="c1"># Build the results object. The observed data are the data used for</span>
+        <span class="c1"># sampling, not the model&#39;s default data.</span>
         <span class="k">return</span> <span class="n">scistanpy</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">SampleResults</span><span class="p">(</span>
             <span class="n">model</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
             <span class="n">results</span><span class="o">=</span><span class="n">fit</span><span class="p">,</span>
+            <span class="n">data</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;data&quot;</span><span class="p">),</span>
             <span class="n">precision</span><span class="o">=</span><span class="n">precision</span><span class="p">,</span>
             <span class="n">mib_per_chunk</span><span class="o">=</span><span class="n">mib_per_chunk</span><span class="p">,</span>
             <span class="n">use_dask</span><span class="o">=</span><span class="n">use_dask</span><span class="p">,</span>
@@ -2004,69 +2266,74 @@
 
 </pre></div>
 
+                </article>
+
+
+
+
+
+                <footer class="prev-next-footer d-print-none">
+
+<div class="prev-next-area">
+</div>
+                </footer>
+
+            </div>
+
+
+
+
           </div>
+          <footer class="bd-footer-content">
 
-        </div>
-      </div>
-      <div class="sphinxsidebar" role="navigation" aria-label="Main">
-        <div class="sphinxsidebarwrapper">
-<h1 class="logo"><a href="../../../../index.html">SciStanPy</a></h1>
+          </footer>
 
-
-
-
-
-
-
-
-
-<search id="searchbox" style="display: none" role="search">
-    <div class="searchformwrapper">
-    <form class="search" action="../../../../search.html" method="get">
-      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
-      <input type="submit" value="Go" />
-    </form>
+      </main>
     </div>
-</search>
-<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../../api/index.html">SciStanPy API Reference</a></li>
-</ul>
+  </div>
 
-<div class="relations">
-<h3>Related Topics</h3>
-<ul>
-  <li><a href="../../../../index.html">Documentation overview</a><ul>
-  <li><a href="../../../index.html">Module code</a><ul>
-  <li><a href="../../../scistanpy.html">scistanpy</a><ul>
-  </ul></li>
-  </ul></li>
-  </ul></li>
-</ul>
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+
+    <div class="footer-items__start">
+
+        <div class="footer-item">
+
+  <p class="copyright">
+
+      © Copyright 2026, Microsoft Corporation.
+      <br/>
+
+  </p>
 </div>
 
-
-
-
-
-
-
-
-        </div>
-      </div>
-      <div class="clearer"></div>
-    </div>
-    <div class="footer">
-      &#169;2025, Microsoft Corporation.
-
-      |
-      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 8.3.0</a>
-      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
-
     </div>
 
 
 
+    <div class="footer-items__end">
 
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.3.0.
+  </p>
+</div>
+
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+
+    </div>
+
+</div>
+
+  </footer>
   </body>
 </html>

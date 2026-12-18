@@ -1,30 +1,88 @@
-# SciStanPy: Intuitive Bayesian Modeling for Scientists
+# SciStanPy: Bayesian modeling for scientists
 
-Welcome to SciStanPy, a Python framework that makes Bayesian statistical modeling accessible to scientists and researchers. This page covers installation only. For comprehensive documentation along with examples, see the [documentation](https://microsoft.github.io/scistanpy/).
+**[Documentation](https://microsoft.github.io/scistanpy/)** |
+**[Quickstart](https://microsoft.github.io/scistanpy/getting_started/quickstart.html)** |
+**[Examples](https://microsoft.github.io/scistanpy/examples/index.html)**
+
+SciStanPy lets you describe how your data were generated as an ordinary Python
+class, then fit it with the best tools available. From one model definition,
+SciStanPy
+
+- writes, compiles, and runs an optimized, readable **Stan** program for full
+  Bayesian inference with Hamiltonian Monte Carlo;
+- builds a **PyTorch** module for fast maximum a posteriori estimation on CPUs or
+  GPUs, or for use inside other PyTorch code;
+- simulates from the prior with **NumPy and SciPy** for prior predictive checks and
+  simulation studies.
+
+It also provides numerically stable log-space distributions for high-dimensional
+compositional and count data, an interactive prior predictive dashboard, every
+standard MCMC diagnostic, posterior predictive checks, and out-of-memory handling of
+very large posteriors.
+
+```python
+import numpy as np
+import scistanpy as ssp
+
+
+class MichaelisMenten(ssp.Model):
+    def __init__(self, conc, treated, rate):
+        super().__init__(default_data={"rate": rate})
+        self.v_max = ssp.parameters.LogNormal(mu=np.log(200.0), sigma=0.5, shape=(2,))
+        self.k_m = ssp.parameters.LogNormal(mu=np.log(0.1), sigma=1.0, shape=(2,))
+        self.noise = ssp.parameters.HalfNormal(sigma=20.0)
+        self.conc = ssp.Constant(conc, togglable=False)
+        self.v_max_i = self.v_max[treated]
+        self.k_m_i = self.k_m[treated]
+        self.expected_rate = self.v_max_i * self.conc / (self.k_m_i + self.conc)
+        self.rate = ssp.parameters.Normal(mu=self.expected_rate, sigma=self.noise)
+
+
+model = MichaelisMenten(conc, treated, rate)
+model.prior_predictive()  # Tune the priors in an interactive dashboard
+map_fit = model.map()  # Most probable parameters, with PyTorch
+results = model.mcmc()  # Full posterior, with Stan
+results.diagnose()  # MCMC diagnostics
+results.run_ppc()  # Posterior predictive checks
+```
+
+<img src="docs_source/_static/thumbnails/quickstart.png" alt="Posterior Michaelis-Menten curves" width="480">
+
+The [quickstart](https://microsoft.github.io/scistanpy/getting_started/quickstart.html)
+walks through this analysis, and the
+[examples](https://microsoft.github.io/scistanpy/examples/index.html) cover
+hierarchical models, dose–response analysis, growth curves, and deep mutational
+scanning.
 
 # Installation
 
-To start, clone SciStanPy from GitHub:
+SciStanPy requires Python 3.12 or later. Clone the repository and install it with
+`pip`, then install CmdStan:
 
 ```bash
-git clone https://github.com/microsoft/SciStanPy.git
-```
-
-If you are not planning to contribute to SciStanPy, you can install with `pip` as below from the root directory.
-
-```bash
+git clone https://github.com/microsoft/scistanpy.git
+cd scistanpy
 pip install .
+install_cmdstan
 ```
 
-Once Python dependencies are installed with `pip`, install `cmdstan` with the command `install_cmdstan`. Installation of SciStanPy is now complete! Take a look [here](https://microsoft.github.io/scistanpy/) for a quick-start guide.
+Building CmdStan requires a C++ toolchain. See the
+[installation guide](https://microsoft.github.io/scistanpy/getting_started/installation.html)
+for details, including GPU support.
 
-If you are a developer looking to contribute to SciStanPy (or if you are a casual user who wants to use the development environment), install via `conda` as below:
+To contribute to SciStanPy, or to use its development environment, create the conda
+environment instead. It includes CmdStan and the tools needed to run the tests and
+build the documentation:
 
 ```bash
 conda env create -f conda.yml
 conda activate scistanpy
-install_cmdstanpy
 ```
+
+# Citing SciStanPy
+
+If you use SciStanPy in your research, please cite it as described on the
+[About page](https://microsoft.github.io/scistanpy/about.html) of the documentation.
 
 # Contributing
 

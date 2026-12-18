@@ -1,0 +1,8 @@
+{# Link to download the notebook that a page was built from #}
+{%- if page_source_suffix == ".ipynb" %}
+<div class="download-notebook">
+    <a href="{{ pathto('_sources/' + pagename + page_source_suffix, 1) }}" download>
+        <i class="fa-solid fa-download"></i> Download notebook
+    </a>
+</div>
+{%- endif %}

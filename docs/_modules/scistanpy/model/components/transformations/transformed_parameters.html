@@ -1,34 +1,417 @@
 <!DOCTYPE html>
 
-<html lang="en" data-content_root="../../../../../">
+
+<html lang="en" data-content_root="../../../../../" >
+
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>scistanpy.model.components.transformations.transformed_parameters &#8212; SciStanPy Alpha documentation</title>
-    <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=5ecbeea2" />
-    <link rel="stylesheet" type="text/css" href="../../../../../_static/basic.css?v=b08954a9" />
-    <link rel="stylesheet" type="text/css" href="../../../../../_static/alabaster.css?v=27fed22d" />
-    <script src="../../../../../_static/documentation_options.js?v=6b921976"></script>
+    <title>scistanpy.model.components.transformations.transformed_parameters &#8212; SciStanPy</title>
+
+
+
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../../../_static/custom.css?v=4295b905" />
+
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../../../../_static/documentation_options.js?v=1983794d"></script>
     <script src="../../../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../../../_static/copybutton.js?v=fd10adb8"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/scistanpy/model/components/transformations/transformed_parameters';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="author" title="About these documents" href="../../../../../about.html" />
     <link rel="index" title="Index" href="../../../../../genindex.html" />
     <link rel="search" title="Search" href="../../../../../search.html" />
-
-  <link rel="stylesheet" href="../../../../../_static/custom.css" type="text/css" />
-
-
-
-
-
-  </head><body>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.0.41" />
 
 
-    <div class="document">
-      <div class="documentwrapper">
-        <div class="bodywrapper">
+    <script src="../../../../../_static/searchtools.js"></script>
+    <script src="../../../../../_static/language_data.js"></script>
+    <script src="../../../../../searchindex.js"></script>
+
+  </head>
+  <body data-default-mode="">
 
 
-          <div class="body" role="main">
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+
+  <div id="pst-scroll-pixel-helper"></div>
+
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+
+
+
+  <dialog id="pst-search-dialog">
+
+<form class="bd-search d-flex align-items-center"
+      action="../../../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+
+
+  <div class=" navbar-header-items__start">
+
+      <div class="navbar-item">
+
+
+
+
+
+<a class="navbar-brand logo" href="../../../../../index.html">
+
+
+
+
+
+
+    <p class="title logo__title">SciStanPy</p>
+
+</a></div>
+
+  </div>
+
+  <div class=" navbar-header-items">
+
+    <div class="me-auto navbar-header-items__center">
+
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../background/index.html">
+    Background
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+
+    </div>
+
+
+    <div class="navbar-header-items__end">
+
+        <div class="navbar-item navbar-persistent--container">
+
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+
+
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+
+
+
+
+
+
+
+
+          <a href="https://github.com/microsoft/scistanpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+
+    </div>
+
+  </div>
+
+
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+
+
+
+</div>
+
+    </header>
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+
+
+
+
+
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+
+
+
+  <div class="sidebar-header-items sidebar-primary__section">
+
+
+      <div class="sidebar-header-items__center">
+
+
+
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../background/index.html">
+    Background
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+
+
+      </div>
+
+
+
+      <div class="sidebar-header-items__end">
+
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+
+
+
+
+
+
+
+
+          <a href="https://github.com/microsoft/scistanpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+
+      </div>
+
+  </div>
+
+
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+
+      <main id="main-content" class="bd-main" role="main">
+
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+
+    <div class="header-article-items__start">
+
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+
+    <li class="breadcrumb-item"><a href="../../../../index.html" class="nav-link">Module code</a></li>
+
+
+    <li class="breadcrumb-item"><a href="../../../../scistanpy.html" class="nav-link">scistanpy</a></li>
+
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">scistanpy.model.components.transformations.transformed_parameters</span></li>
+  </ul>
+</nav>
+</div>
+
+    </div>
+
+
+</div>
+</div>
+
+
+
+
+<div id="searchbox"></div>
+                <article class="bd-article">
 
   <h1>Source code for scistanpy.model.components.transformations.transformed_parameters</h1><div class="highlight"><pre>
 <span></span><span class="c1"># Copyright (c) Microsoft Corporation.</span>
@@ -44,6 +427,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">abstractmethod</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">overload</span>
 
@@ -366,17 +750,37 @@
     <span class="c1"># The transformation is renamed to be more specific in the child classes</span>
     <span class="n">get_transformation_assignment</span> <span class="o">=</span> <span class="n">Transformation</span><span class="o">.</span><span class="n">_transformation</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_parameters</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">model_params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="s2">&quot;custom_types.CombinableParameterType&quot;</span><span class="p">],</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Validate parameters, including that the operation accepts all of them.</span>
+
+<span class="sd">        :raises TypeError: If ``run_np_torch_op`` does not accept a parameter name.</span>
+<span class="sd">            All parents are passed to it by name when drawing and in PyTorch, so</span>
+<span class="sd">            an unexpected name would otherwise fail only later.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">signature</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">run_np_torch_op</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">arg</span><span class="o">.</span><span class="n">kind</span> <span class="ow">is</span> <span class="n">inspect</span><span class="o">.</span><span class="n">Parameter</span><span class="o">.</span><span class="n">VAR_KEYWORD</span> <span class="k">for</span> <span class="n">arg</span> <span class="ow">in</span> <span class="n">signature</span><span class="p">):</span>
+            <span class="n">accepted</span> <span class="o">=</span> <span class="p">{</span><span class="n">arg</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">arg</span> <span class="ow">in</span> <span class="n">signature</span><span class="p">}</span>
+            <span class="k">if</span> <span class="n">unexpected</span> <span class="o">:=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">model_params</span><span class="p">)</span> <span class="o">-</span> <span class="n">accepted</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> got unexpected argument(s): &quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">unexpected</span><span class="p">)</span><span class="si">}</span><span class="s2">. Accepted: </span><span class="si">{</span><span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">accepted</span><span class="p">))</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="p">)</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_validate_parameters</span><span class="p">(</span><span class="n">model_params</span><span class="p">)</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">_draw</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">level_draws</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Union</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span> <span class="s2">&quot;custom_types.Float&quot;</span><span class="p">]],</span>
-        <span class="n">seed</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="s2">&quot;custom_types.Integer&quot;</span><span class="p">],</span>  <span class="c1"># pylint: disable=unused-argument</span>
+        <span class="n">seed</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">,</span>  <span class="c1"># pylint: disable=unused-argument</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">,</span> <span class="s2">&quot;custom_types.Float&quot;</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Draw samples by applying transformation to parent samples.</span>
 
 <span class="sd">        :param level_draws: Samples from parent parameters</span>
 <span class="sd">        :type level_draws: dict[str, Union[npt.NDArray, custom_types.Float]]</span>
-<span class="sd">        :param seed: Random seed (unused for deterministic transformations)</span>
-<span class="sd">        :type seed: Optional[custom_types.Integer]</span>
+<span class="sd">        :param seed: Random generator (unused for deterministic transformations)</span>
+<span class="sd">        :type seed: np.random.Generator</span>
 
 <span class="sd">        :returns: Transformed samples</span>
 <span class="sd">        :rtype: Union[npt.NDArray, custom_types.Float]</span>
@@ -396,7 +800,7 @@
 <div class="viewcode-block" id="TransformedParameter.run_np_torch_op">
 <a class="viewcode-back" href="../../../../../api/model/components/transformations/transformed_parameters.html#scistanpy.model.components.transformations.transformed_parameters.TransformedParameter.run_np_torch_op">[docs]</a>
     <span class="nd">@abstractmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">draws</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">draws</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Execute the mathematical operation using NumPy or PyTorch.</span>
 
 <span class="sd">        :param draws: Input values for the operation</span>
@@ -518,7 +922,7 @@
 <div class="viewcode-block" id="BinaryTransformedParameter.run_np_torch_op">
 <a class="viewcode-back" href="../../../../../api/model/components/transformations/transformed_parameters.html#scistanpy.model.components.transformations.transformed_parameters.BinaryTransformedParameter.run_np_torch_op">[docs]</a>
     <span class="nd">@abstractmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">,</span> <span class="n">dist2</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">,</span> <span class="n">dist2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Execute binary operation on two inputs.</span>
 
 <span class="sd">        :param dist1: First operand</span>
@@ -575,6 +979,11 @@
 <span class="sd">    and can optionally override ``write_stan_operation`` for custom Stan formatting.</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
+    <span class="n">STAN_FUNCTION</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Name of the Stan function applied to the parameter (e.g., ``exp``). If set,</span>
+<span class="sd">    the operation is written as a call to this function rather than with the prefix</span>
+<span class="sd">    operator ``STAN_OPERATOR``.&quot;&quot;&quot;</span>
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">dist1</span><span class="p">:</span> <span class="s2">&quot;custom_types.CombinableParameterType&quot;</span><span class="p">,</span>
@@ -592,7 +1001,7 @@
 <div class="viewcode-block" id="UnaryTransformedParameter.run_np_torch_op">
 <a class="viewcode-back" href="../../../../../api/model/components/transformations/transformed_parameters.html#scistanpy.model.components.transformations.transformed_parameters.UnaryTransformedParameter.run_np_torch_op">[docs]</a>
     <span class="nd">@abstractmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Execute unary operation on single input.</span>
 
 <span class="sd">        :param dist1: Input operand</span>
@@ -607,17 +1016,20 @@
 <div class="viewcode-block" id="UnaryTransformedParameter.write_stan_operation">
 <a class="viewcode-back" href="../../../../../api/model/components/transformations/transformed_parameters.html#scistanpy.model.components.transformations.transformed_parameters.UnaryTransformedParameter.write_stan_operation">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">write_stan_operation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate Stan code for unary operations using STAN_OPERATOR.</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate Stan code for unary operations using ``STAN_FUNCTION`` or</span>
+<span class="sd">        ``STAN_OPERATOR``.</span>
 
 <span class="sd">        :param dist1: Formatted string for the parameter</span>
 <span class="sd">        :type dist1: str</span>
 
-<span class="sd">        :returns: Stan code with prefix operator</span>
+<span class="sd">        :returns: Stan code calling the function or applying the prefix operator</span>
 <span class="sd">        :rtype: str</span>
 
-<span class="sd">        Generates Stan code in the format ``&quot;OPERATOR dist1&quot;`` for</span>
-<span class="sd">        standard unary operations.</span>
+<span class="sd">        Generates Stan code in the format ``&quot;FUNCTION(dist1)&quot;`` if ``STAN_FUNCTION``</span>
+<span class="sd">        is set and ``&quot;OPERATOR dist1&quot;`` otherwise.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">STAN_FUNCTION</span><span class="p">:</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">STAN_FUNCTION</span><span class="si">}</span><span class="s2">(</span><span class="si">{</span><span class="n">dist1</span><span class="si">}</span><span class="s2">)&quot;</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">write_stan_operation</span><span class="p">()</span>
         <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">STAN_OPERATOR</span><span class="si">}{</span><span class="n">dist1</span><span class="si">}</span><span class="s2">&quot;</span></div>
 </div>
@@ -844,7 +1256,8 @@
 <span class="sd">            abs_x = ssp.operations.abs_(x) # Effectively half-normal distribution</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
-    <span class="n">LOWER_BOUND</span><span class="p">:</span> <span class="s2">&quot;custom_types.Float&quot;</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">LOWER_BOUND</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">STAN_FUNCTION</span> <span class="o">=</span> <span class="s2">&quot;abs&quot;</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute element-wise absolute value.</span>
@@ -853,18 +1266,7 @@
 
 <span class="sd">        :returns: Absolute value of input</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="n">utils</span><span class="o">.</span><span class="n">choose_module</span><span class="p">(</span><span class="n">dist1</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">dist1</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">write_stan_operation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate Stan absolute value function call.</span>
-
-<span class="sd">        :param dist1: Formatted parameter string</span>
-<span class="sd">        :type dist1: str</span>
-
-<span class="sd">        :returns: Stan ``abs()`` function call</span>
-<span class="sd">        :rtype: str</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;abs(</span><span class="si">{</span><span class="n">dist1</span><span class="si">}</span><span class="s2">)&quot;</span></div>
+        <span class="k">return</span> <span class="n">utils</span><span class="o">.</span><span class="n">choose_module</span><span class="p">(</span><span class="n">dist1</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">dist1</span><span class="p">)</span></div>
 
 
 
@@ -889,6 +1291,7 @@
 <span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="n">POSITIVE_PARAMS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;dist1&quot;</span><span class="p">}</span>
+    <span class="n">STAN_FUNCTION</span> <span class="o">=</span> <span class="s2">&quot;log&quot;</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute element-wise natural logarithm.</span>
@@ -897,18 +1300,7 @@
 
 <span class="sd">        :returns: Natural logarithm of input</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="n">utils</span><span class="o">.</span><span class="n">choose_module</span><span class="p">(</span><span class="n">dist1</span><span class="p">)</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">dist1</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">write_stan_operation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate Stan logarithm function call.</span>
-
-<span class="sd">        :param dist1: Formatted parameter string</span>
-<span class="sd">        :type dist1: str</span>
-
-<span class="sd">        :returns: Stan ``log()`` function call</span>
-<span class="sd">        :rtype: str</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;log(</span><span class="si">{</span><span class="n">dist1</span><span class="si">}</span><span class="s2">)&quot;</span></div>
+        <span class="k">return</span> <span class="n">utils</span><span class="o">.</span><span class="n">choose_module</span><span class="p">(</span><span class="n">dist1</span><span class="p">)</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">dist1</span><span class="p">)</span></div>
 
 
 
@@ -932,22 +1324,12 @@
 <span class="sd">            exp_x = ssp.operations.exp(x) # Log-normally distributed</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
-    <span class="n">LOWER_BOUND</span><span class="p">:</span> <span class="s2">&quot;custom_types.Float&quot;</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">LOWER_BOUND</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">STAN_FUNCTION</span> <span class="o">=</span> <span class="s2">&quot;exp&quot;</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">):</span>
 
-        <span class="k">return</span> <span class="n">utils</span><span class="o">.</span><span class="n">choose_module</span><span class="p">(</span><span class="n">dist1</span><span class="p">)</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">dist1</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">write_stan_operation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate Stan exponential function call.</span>
-
-<span class="sd">        :param dist1: Formatted parameter string</span>
-<span class="sd">        :type dist1: str</span>
-
-<span class="sd">        :returns: Stan exp() function call</span>
-<span class="sd">        :rtype: str</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;exp(</span><span class="si">{</span><span class="n">dist1</span><span class="si">}</span><span class="s2">)&quot;</span></div>
+        <span class="k">return</span> <span class="n">utils</span><span class="o">.</span><span class="n">choose_module</span><span class="p">(</span><span class="n">dist1</span><span class="p">)</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">dist1</span><span class="p">)</span></div>
 
 
 
@@ -973,15 +1355,15 @@
 <span class="sd">    Example:</span>
 <span class="sd">        .. code-block:: python</span>
 
-<span class="sd">            x = ssp.parameters.Exponential(rate=1.0, shape=(4, 5))</span>
+<span class="sd">            x = ssp.parameters.Exponential(beta=1.0, shape=(4, 5))</span>
 
 <span class="sd">            # Normalize along last dimension (size 5)</span>
 <span class="sd">            normalized_x = ssp.operations.normalize(x)</span>
 <span class="sd">            # Each of the 4 vectors of length 5 sums to 1</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
-    <span class="n">LOWER_BOUND</span><span class="p">:</span> <span class="s2">&quot;custom_types.Float&quot;</span> <span class="o">=</span> <span class="mf">0.0</span>
-    <span class="n">UPPER_BOUND</span><span class="p">:</span> <span class="s2">&quot;custom_types.Float&quot;</span> <span class="o">=</span> <span class="mf">1.0</span>
+    <span class="n">LOWER_BOUND</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">UPPER_BOUND</span> <span class="o">=</span> <span class="mf">1.0</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute normalization by dividing by sum along last dimension.</span>
@@ -990,7 +1372,7 @@
 
 <span class="sd">        :returns: Normalized values that sum to 1 along last dimension</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">generic</span><span class="p">)):</span>
             <span class="k">return</span> <span class="n">dist1</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
         <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">):</span>
             <span class="k">return</span> <span class="n">dist1</span> <span class="o">/</span> <span class="n">dist1</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdim</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -1048,7 +1430,7 @@
 <span class="sd">            # probability space</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
-    <span class="n">UPPER_BOUND</span><span class="p">:</span> <span class="s2">&quot;custom_types.Float&quot;</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">UPPER_BOUND</span> <span class="o">=</span> <span class="mf">0.0</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute log-space normalization using log-sum-exp.</span>
@@ -1059,7 +1441,7 @@
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">):</span>
             <span class="k">return</span> <span class="n">dist1</span> <span class="o">-</span> <span class="n">torch</span><span class="o">.</span><span class="n">logsumexp</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">generic</span><span class="p">)):</span>
             <span class="k">return</span> <span class="n">dist1</span> <span class="o">-</span> <span class="n">sp</span><span class="o">.</span><span class="n">logsumexp</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
@@ -1154,8 +1536,9 @@
 <span class="sd">        The method automatically selects between PyTorch and NumPy reduction</span>
 <span class="sd">        functions and applies them along the last dimension.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># Keepdim can only be provided if called as a static method</span>
-        <span class="k">if</span> <span class="bp">self</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="c1"># Keepdim can only be provided if called as a static method (i.e., not</span>
+        <span class="c1"># through a model component instance with an initialized model).</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">&quot;keepdims&quot;</span><span class="p">):</span>
             <span class="n">keepdim</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">keepdim</span><span class="p">)</span>
         <span class="k">elif</span> <span class="n">keepdim</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -1165,10 +1548,14 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">keepdim</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">keepdims</span>
 
+        <span class="c1"># Resolve the class for function dispatch. When called from</span>
+        <span class="c1"># Operation.__call__, self is the class itself; otherwise it&#39;s an instance.</span>
+        <span class="bp">cls</span> <span class="o">=</span> <span class="bp">self</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">type</span><span class="p">)</span> <span class="k">else</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">):</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="n">TORCH_FUNC</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="n">keepdim</span><span class="o">=</span><span class="n">keepdim</span><span class="p">,</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+            <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">TORCH_FUNC</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="n">keepdim</span><span class="o">=</span><span class="n">keepdim</span><span class="p">,</span> <span class="n">dim</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="n">NP_FUNC</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="n">keepdim</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+            <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">NP_FUNC</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="n">keepdim</span><span class="p">,</span> <span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Reduction.get_index_offset">
 <a class="viewcode-back" href="../../../../../api/model/components/transformations/transformed_parameters.html#scistanpy.model.components.transformations.transformed_parameters.Reduction.get_index_offset">[docs]</a>
@@ -1196,10 +1583,25 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">get_assign_depth</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Reductions require one additional level of loop nesting to properly</span>
 <span class="sd">        iterate over the dimension being reduced. Thus, the assignment depth</span>
-<span class="sd">        is always one greater than the parent class.</span>
+<span class="sd">        is always one greater than the parent class. A reduction to a scalar is</span>
+<span class="sd">        assigned directly.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mi">0</span>
         <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">get_assign_depth</span><span class="p">()</span> <span class="o">+</span> <span class="mi">1</span></div>
 
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">force_name</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Reductions are always assigned to their own variable.</span>
+
+<span class="sd">        :returns: Always True</span>
+<span class="sd">        :rtype: bool</span>
+
+<span class="sd">        Each element of a reduction is computed inside its own loop, so the reduction</span>
+<span class="sd">        cannot be written inline in a vectorized statement of another component.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="kc">True</span>
 
 <div class="viewcode-block" id="Reduction.get_transformation_assignment">
 <a class="viewcode-back" href="../../../../../api/model/components/transformations/transformed_parameters.html#scistanpy.model.components.transformations.transformed_parameters.Reduction.get_transformation_assignment">[docs]</a>
@@ -1241,7 +1643,7 @@
 <span class="sd">    Example:</span>
 <span class="sd">        .. code-block:: python</span>
 
-<span class="sd">            weights = ssp.parameters.Exponential(rate=1.0, shape=(10, 5))</span>
+<span class="sd">            weights = ssp.parameters.Exponential(beta=1.0, shape=(10, 5))</span>
 <span class="sd">            log_weights = ssp.operations.log(weights)  # Log-space weights</span>
 <span class="sd">            log_partition = ssp.operations.logsumexp(log_weights)  # Shape (10,)</span>
 <span class="sd">            log_partition2 = ssp.operations.logsumexp(log_weights, keepdims=True)  # Shape (10, 1)</span>
@@ -1249,17 +1651,7 @@
 
     <span class="n">TORCH_FUNC</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">logsumexp</span>
     <span class="n">NP_FUNC</span> <span class="o">=</span> <span class="n">sp</span><span class="o">.</span><span class="n">logsumexp</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">write_stan_operation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate Stan log_sum_exp function call.</span>
-
-<span class="sd">        :param dist1: Formatted parameter string</span>
-<span class="sd">        :type dist1: str</span>
-
-<span class="sd">        :returns: Stan log_sum_exp function call</span>
-<span class="sd">        :rtype: str</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;log_sum_exp(</span><span class="si">{</span><span class="n">dist1</span><span class="si">}</span><span class="s2">)&quot;</span></div>
+    <span class="n">STAN_FUNCTION</span> <span class="o">=</span> <span class="s2">&quot;log_sum_exp&quot;</span></div>
 
 
 
@@ -1269,29 +1661,19 @@
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Sum reduction transformation.</span>
 
 <span class="sd">    Computes the sum of values along the last dimension. This is accessed through</span>
-<span class="sd">    the :py:func:`~scistanpy.operations.sum` function.</span>
+<span class="sd">    the :py:func:`~scistanpy.operations.sum_` function.</span>
 
 <span class="sd">    Example:</span>
 <span class="sd">        .. code-block:: python</span>
 
-<span class="sd">            rates = ssp.parameters.Exponential(rate=1.0, shape=(10, 5))</span>
-<span class="sd">            summed = ssp.operations.sum(rates, keepdims=False) # Shape (10,)</span>
-<span class="sd">            summed2 = ssp.operations.sum(rates, keepdims=True)  # Shape (10, 1)</span>
+<span class="sd">            rates = ssp.parameters.Exponential(beta=1.0, shape=(10, 5))</span>
+<span class="sd">            summed = ssp.operations.sum_(rates, keepdims=False) # Shape (10,)</span>
+<span class="sd">            summed2 = ssp.operations.sum_(rates, keepdims=True)  # Shape (10, 1)</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
     <span class="n">TORCH_FUNC</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">sum</span>
     <span class="n">NP_FUNC</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">write_stan_operation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate Stan sum function call.</span>
-
-<span class="sd">        :param dist1: Formatted parameter string</span>
-<span class="sd">        :type dist1: str</span>
-
-<span class="sd">        :returns: Stan sum function call</span>
-<span class="sd">        :rtype: str</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;sum(</span><span class="si">{</span><span class="n">dist1</span><span class="si">}</span><span class="s2">)&quot;</span></div>
+    <span class="n">STAN_FUNCTION</span> <span class="o">=</span> <span class="s2">&quot;sum&quot;</span></div>
 
 
 
@@ -1304,6 +1686,8 @@
 <span class="sd">    This transformation is accessed through the :py:func:`~scistanpy.operations.log1p_exp`</span>
 <span class="sd">    function.</span>
 <span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="n">STAN_FUNCTION</span> <span class="o">=</span> <span class="s2">&quot;log1p_exp&quot;</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute log(1 + exp(x)) with numerical stability.</span>
@@ -1319,24 +1703,13 @@
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">):</span>
             <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">logaddexp</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">dist1</span><span class="o">.</span><span class="n">device</span><span class="p">),</span> <span class="n">dist1</span><span class="p">)</span>
         <span class="c1"># If using numpy, use the logaddexp function from scipy.</span>
-        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">generic</span><span class="p">)):</span>
             <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">logaddexp</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">dist1</span><span class="p">)</span>
         <span class="c1"># Error if the type is not supported</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
                 <span class="s2">&quot;Unsupported type for dist1. Expected torch.Tensor or np.ndarray.&quot;</span>
-            <span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">write_stan_operation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate Stan log1p_exp function call.</span>
-
-<span class="sd">        :param dist1: Formatted parameter string</span>
-<span class="sd">        :type dist1: str</span>
-
-<span class="sd">        :returns: Stan ``log1p_exp`` function call</span>
-<span class="sd">        :rtype: str</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;log1p_exp(</span><span class="si">{</span><span class="n">dist1</span><span class="si">}</span><span class="s2">)&quot;</span></div>
+            <span class="p">)</span></div>
 
 
 
@@ -1368,8 +1741,9 @@
 <span class="sd">        &gt;&gt;&gt; probabilities = SigmoidParameter(logits)</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
-    <span class="n">UPPER_BOUND</span><span class="p">:</span> <span class="s2">&quot;custom_types.Float&quot;</span> <span class="o">=</span> <span class="mf">1.0</span>
-    <span class="n">LOWER_BOUND</span><span class="p">:</span> <span class="s2">&quot;custom_types.Float&quot;</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">UPPER_BOUND</span> <span class="o">=</span> <span class="mf">1.0</span>
+    <span class="n">LOWER_BOUND</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">STAN_FUNCTION</span> <span class="o">=</span> <span class="s2">&quot;inv_logit&quot;</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute sigmoid function with numerical stability.</span>
@@ -1391,25 +1765,14 @@
 
         <span class="c1"># If using numpy, we manually calculate the sigmoid function using a more</span>
         <span class="c1"># numerically stable approach.</span>
-        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">generic</span><span class="p">)):</span>
             <span class="k">return</span> <span class="n">utils</span><span class="o">.</span><span class="n">stable_sigmoid</span><span class="p">(</span><span class="n">dist1</span><span class="p">)</span>
 
         <span class="c1"># If using a different type, raise an error.</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
                 <span class="s2">&quot;Unsupported type for dist1. Expected torch.Tensor or np.ndarray.&quot;</span>
-            <span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">write_stan_operation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate Stan inverse logit function call.</span>
-
-<span class="sd">        :param dist1: Formatted parameter string</span>
-<span class="sd">        :type dist1: str</span>
-
-<span class="sd">        :returns: Stan ``inv_logit()`` function call</span>
-<span class="sd">        :rtype: str</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;inv_logit(</span><span class="si">{</span><span class="n">dist1</span><span class="si">}</span><span class="s2">)&quot;</span></div>
+            <span class="p">)</span></div>
 
 
 
@@ -1423,25 +1786,52 @@
 <span class="sd">    in the range (-∞, 0). It is commonly used in logistic regression, binary</span>
 <span class="sd">    classification, and scenarios where log-probabilities are required.</span>
 
-<span class="sd">    This transformation is accessed through the :py:func:`~scistanpy.operations.logsigmoid`</span>
+<span class="sd">    This transformation is accessed through the :py:func:`~scistanpy.operations.log_sigmoid`</span>
 <span class="sd">    function.</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
-    <span class="n">UPPER_BOUND</span><span class="p">:</span> <span class="s2">&quot;custom_types.Float&quot;</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">UPPER_BOUND</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="n">STAN_FUNCTION</span> <span class="o">=</span> <span class="s2">&quot;log_inv_logit&quot;</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">):</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">):</span>
             <span class="k">return</span> <span class="n">F</span><span class="o">.</span><span class="n">logsigmoid</span><span class="p">(</span><span class="n">dist1</span><span class="p">)</span>  <span class="c1"># pylint: disable=not-callable</span>
-        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
-            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">utils</span><span class="o">.</span><span class="n">stable_sigmoid</span><span class="p">(</span><span class="n">dist1</span><span class="p">))</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">dist1</span><span class="p">,</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">generic</span><span class="p">)):</span>
+            <span class="k">return</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">logaddexp</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="o">-</span><span class="n">dist1</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
                 <span class="s2">&quot;Unsupported type for dist1. Expected torch.Tensor or np.ndarray.&quot;</span>
+            <span class="p">)</span></div>
+
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">_NonNegativeIfParent</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Lower bound of zero for a component that is non-negative only when one of</span>
+<span class="sd">    its parents is (e.g., the amplitude of a growth curve).</span>
+
+<span class="sd">    :param parent_name: Name of the parent that must be non-negative</span>
+<span class="sd">    :type parent_name: str</span>
+
+<span class="sd">    Accessed on an instance, this gives ``0.0`` when the parent is a constant with</span>
+<span class="sd">    non-negative values, a simplex, or a component with a non-negative lower</span>
+<span class="sd">    bound, and ``None`` otherwise (including before parents are set and when</span>
+<span class="sd">    accessed on the class).</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">parent_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">parent_name</span> <span class="o">=</span> <span class="n">parent_name</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__get__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">instance</span><span class="p">,</span> <span class="n">owner</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+        <span class="n">parent</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">instance</span><span class="p">,</span> <span class="s2">&quot;_parents&quot;</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parent_name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">parent</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">parent</span><span class="p">,</span> <span class="n">scistanpy</span><span class="o">.</span><span class="n">Constant</span><span class="p">):</span>
+            <span class="n">nonnegative</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">parent</span><span class="o">.</span><span class="n">value</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">nonnegative</span> <span class="o">=</span> <span class="n">parent</span><span class="o">.</span><span class="n">IS_SIMPLEX</span> <span class="ow">or</span> <span class="p">(</span>
+                <span class="n">parent</span><span class="o">.</span><span class="n">LOWER_BOUND</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">parent</span><span class="o">.</span><span class="n">LOWER_BOUND</span> <span class="o">&gt;=</span> <span class="mi">0</span>
             <span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">write_stan_operation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dist1</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;log_inv_logit(</span><span class="si">{</span><span class="n">dist1</span><span class="si">}</span><span class="s2">)&quot;</span></div>
-
+        <span class="k">return</span> <span class="mf">0.0</span> <span class="k">if</span> <span class="n">nonnegative</span> <span class="k">else</span> <span class="kc">None</span>
 
 
 <div class="viewcode-block" id="ExponentialGrowth">
@@ -1464,6 +1854,8 @@
 <span class="sd">        &gt;&gt;&gt; growth = ssp.operations.exponential_growth(t=time, A=baseline, r=rate)</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
+    <span class="n">LOWER_BOUND</span> <span class="o">=</span> <span class="n">_NonNegativeIfParent</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">)</span>
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
@@ -1479,17 +1871,19 @@
 <span class="sd">        :param r: Rate parameter</span>
 <span class="sd">        :param kwargs: Additional arguments</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Skip the single-parent (`dist1`) constructor of the unary base class</span>
         <span class="nb">super</span><span class="p">(</span><span class="n">UnaryTransformedParameter</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">t</span><span class="o">=</span><span class="n">t</span><span class="p">,</span> <span class="n">A</span><span class="o">=</span><span class="n">A</span><span class="p">,</span> <span class="n">r</span><span class="o">=</span><span class="n">r</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
     <span class="c1"># pylint: disable=arguments-differ</span>
     <span class="nd">@overload</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">A</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">A</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span> <span class="o">...</span>
 
     <span class="nd">@overload</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
         <span class="n">t</span><span class="p">:</span> <span class="s2">&quot;custom_types.SampleType&quot;</span><span class="p">,</span>
         <span class="n">A</span><span class="p">:</span> <span class="s2">&quot;custom_types.SampleType&quot;</span><span class="p">,</span>
         <span class="n">r</span><span class="p">:</span> <span class="s2">&quot;custom_types.SampleType&quot;</span><span class="p">,</span>
@@ -1530,6 +1924,8 @@
 <span class="sd">    :py:func:`~scistanpy.operations.binary_exponential_growth` function.</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
+    <span class="n">LOWER_BOUND</span> <span class="o">=</span> <span class="n">_NonNegativeIfParent</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">)</span>
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">A</span><span class="p">:</span> <span class="s2">&quot;custom_types.CombinableParameterType&quot;</span><span class="p">,</span>
@@ -1542,17 +1938,21 @@
 <span class="sd">        :param r: Rate parameter</span>
 <span class="sd">        :param kwargs: Additional arguments</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Skip the single-parent (`dist1`) constructor of the unary base class</span>
         <span class="nb">super</span><span class="p">(</span><span class="n">UnaryTransformedParameter</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">A</span><span class="o">=</span><span class="n">A</span><span class="p">,</span> <span class="n">r</span><span class="o">=</span><span class="n">r</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
     <span class="c1"># pylint: disable=arguments-differ</span>
     <span class="nd">@overload</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">A</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span> <span class="o">...</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">A</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span> <span class="o">...</span>
+
     <span class="nd">@overload</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
         <span class="n">A</span><span class="p">:</span> <span class="s2">&quot;custom_types.SampleType&quot;</span><span class="p">,</span>
         <span class="n">r</span><span class="p">:</span> <span class="s2">&quot;custom_types.SampleType&quot;</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">:</span> <span class="o">...</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">r</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute binary exponential growth: A * exp(r).</span>
 
@@ -1629,12 +2029,13 @@
     <span class="c1"># pylint: disable=arguments-differ</span>
     <span class="nd">@overload</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">log_A</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">log_A</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span> <span class="o">...</span>
 
     <span class="nd">@overload</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
         <span class="n">t</span><span class="p">:</span> <span class="s2">&quot;custom_types.SampleType&quot;</span><span class="p">,</span>
         <span class="n">log_A</span><span class="p">:</span> <span class="s2">&quot;custom_types.SampleType&quot;</span><span class="p">,</span>
         <span class="n">r</span><span class="p">:</span> <span class="s2">&quot;custom_types.SampleType&quot;</span><span class="p">,</span>
@@ -1707,13 +2108,18 @@
 
     <span class="c1"># pylint: disable=arguments-differ</span>
     <span class="nd">@overload</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">log_A</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span> <span class="o">...</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">log_A</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span> <span class="o">...</span>
+
     <span class="nd">@overload</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
         <span class="n">log_A</span><span class="p">:</span> <span class="s2">&quot;custom_types.SampleType&quot;</span><span class="p">,</span>
         <span class="n">r</span><span class="p">:</span> <span class="s2">&quot;custom_types.SampleType&quot;</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">:</span> <span class="o">...</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">log_A</span><span class="p">,</span> <span class="n">r</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute binary log-exponential growth: log_A + r.</span>
 
@@ -1767,8 +2173,8 @@
 <span class="sd">    :py:func:`~scistanpy.operations.sigmoid_growth` function.</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
-    <span class="n">LOWER_BOUND</span><span class="p">:</span> <span class="s2">&quot;custom_types.Float&quot;</span> <span class="o">=</span> <span class="mf">0.0</span>
-    <span class="n">UPPER_BOUND</span><span class="p">:</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">LOWER_BOUND</span> <span class="o">=</span> <span class="n">_NonNegativeIfParent</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">)</span>
+    <span class="n">UPPER_BOUND</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -1787,17 +2193,19 @@
 <span class="sd">        :param c: Inflection point parameter</span>
 <span class="sd">        :param kwargs: Additional arguments</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Skip the single-parent (`dist1`) constructor of the unary base class</span>
         <span class="nb">super</span><span class="p">(</span><span class="n">UnaryTransformedParameter</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">t</span><span class="o">=</span><span class="n">t</span><span class="p">,</span> <span class="n">A</span><span class="o">=</span><span class="n">A</span><span class="p">,</span> <span class="n">r</span><span class="o">=</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">c</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
     <span class="c1"># pylint: disable=arguments-differ</span>
     <span class="nd">@overload</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">A</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">c</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">A</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">c</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span> <span class="o">...</span>
 
     <span class="nd">@overload</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
         <span class="n">t</span><span class="p">:</span> <span class="s2">&quot;custom_types.SampleType&quot;</span><span class="p">,</span>
         <span class="n">A</span><span class="p">:</span> <span class="s2">&quot;custom_types.SampleType&quot;</span><span class="p">,</span>
         <span class="n">r</span><span class="p">:</span> <span class="s2">&quot;custom_types.SampleType&quot;</span><span class="p">,</span>
@@ -1858,8 +2266,8 @@
 <span class="sd">    :py:func:`~scistanpy.operations.log_sigmoid_growth` function.</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
-    <span class="n">LOWER_BOUND</span><span class="p">:</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">UPPER_BOUND</span><span class="p">:</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">LOWER_BOUND</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">UPPER_BOUND</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -1878,6 +2286,7 @@
 <span class="sd">        :param c: Inflection point parameter</span>
 <span class="sd">        :param kwargs: Additional arguments</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Skip the single-parent (`dist1`) constructor of the unary base class</span>
         <span class="nb">super</span><span class="p">(</span><span class="n">UnaryTransformedParameter</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
             <span class="n">t</span><span class="o">=</span><span class="n">t</span><span class="p">,</span> <span class="n">log_A</span><span class="o">=</span><span class="n">log_A</span><span class="p">,</span> <span class="n">r</span><span class="o">=</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">c</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
         <span class="p">)</span>
@@ -1885,12 +2294,13 @@
     <span class="c1"># pylint: disable=arguments-differ</span>
     <span class="nd">@overload</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">log_A</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">c</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">log_A</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">c</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">:</span> <span class="o">...</span>
 
     <span class="nd">@overload</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">run_np_torch_op</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
         <span class="n">t</span><span class="p">:</span> <span class="s2">&quot;custom_types.SampleType&quot;</span><span class="p">,</span>
         <span class="n">log_A</span><span class="p">:</span> <span class="s2">&quot;custom_types.SampleType&quot;</span><span class="p">,</span>
         <span class="n">r</span><span class="p">:</span> <span class="s2">&quot;custom_types.SampleType&quot;</span><span class="p">,</span>
@@ -1953,8 +2363,8 @@
 <span class="sd">    :py:func:`~scistanpy.operations.sigmoid_growth_init_param` function.</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
-    <span class="n">LOWER_BOUND</span><span class="p">:</span> <span class="s2">&quot;custom_types.Float&quot;</span> <span class="o">=</span> <span class="mf">0.0</span>
-    <span class="n">UPPER_BOUND</span><span class="p">:</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">LOWER_BOUND</span> <span class="o">=</span> <span class="n">_NonNegativeIfParent</span><span class="p">(</span><span class="s2">&quot;x0&quot;</span><span class="p">)</span>
+    <span class="n">UPPER_BOUND</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -2056,8 +2466,8 @@
 <span class="sd">    - Maximum numerical precision requirements</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
-    <span class="n">LOWER_BOUND</span><span class="p">:</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">UPPER_BOUND</span><span class="p">:</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">LOWER_BOUND</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">UPPER_BOUND</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
@@ -2174,6 +2584,7 @@
 
     <span class="n">SHAPE_CHECK</span> <span class="o">=</span> <span class="kc">False</span>
     <span class="n">FORCE_LOOP_RESET</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">STAN_FUNCTIONS_FILE</span> <span class="o">=</span> <span class="s2">&quot;pssm.stanfunctions&quot;</span>
     <span class="n">FORCE_PARENT_NAME</span> <span class="o">=</span> <span class="kc">True</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
@@ -2243,10 +2654,11 @@
             <span class="n">output_arr</span> <span class="o">=</span> <span class="n">output_arr</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">weights</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
 
         <span class="c1"># Loop over the different weights</span>
-        <span class="k">for</span> <span class="n">weights_inds</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">ndindex</span><span class="p">(</span><span class="n">weights</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="o">-</span><span class="mi">2</span><span class="p">]):</span>
+        <span class="k">for</span> <span class="n">raw_weights_inds</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">ndindex</span><span class="p">(</span><span class="n">weights</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="o">-</span><span class="mi">2</span><span class="p">]):</span>
 
-            <span class="c1"># Prepend `None` to the weight indices if needed</span>
-            <span class="n">weights_inds</span> <span class="o">=</span> <span class="p">(</span><span class="kc">None</span><span class="p">,)</span> <span class="o">*</span> <span class="n">weights_n_prepends</span> <span class="o">+</span> <span class="n">weights_inds</span>
+            <span class="c1"># Prepend `None` to the weight indices if needed to align them with</span>
+            <span class="c1"># the batch dimensions</span>
+            <span class="n">weights_inds</span> <span class="o">=</span> <span class="p">(</span><span class="kc">None</span><span class="p">,)</span> <span class="o">*</span> <span class="n">weights_n_prepends</span> <span class="o">+</span> <span class="n">raw_weights_inds</span>
 
             <span class="c1"># Determine the ordinal and output indices. If weights or ordinals</span>
             <span class="c1"># are a singleton, slice all for the ordinal indices.</span>
@@ -2289,7 +2701,7 @@
             <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">output_inds</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
 
             <span class="c1"># Get the matrix and set of sequences to which it will be applied</span>
-            <span class="n">weights_matrix</span> <span class="o">=</span> <span class="n">weights</span><span class="p">[</span><span class="n">weights_inds</span><span class="p">]</span>
+            <span class="n">weights_matrix</span> <span class="o">=</span> <span class="n">weights</span><span class="p">[</span><span class="n">raw_weights_inds</span><span class="p">]</span>
             <span class="n">ordinal_matrix</span> <span class="o">=</span> <span class="n">ordinals</span><span class="p">[</span><span class="n">ordinal_inds</span><span class="p">]</span>
             <span class="k">assert</span> <span class="n">weights_matrix</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">2</span>
 
@@ -2372,15 +2784,7 @@
 <span class="sd">        :rtype: str</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="c1"># This runs a custom function</span>
-        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;convolve_sequence(</span><span class="si">{</span><span class="n">weights</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">ordinals</span><span class="si">}</span><span class="s2">)&quot;</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">get_supporting_functions</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return required Stan function includes.</span>
-
-<span class="sd">        :returns: List including pssm.stanfunctions for convolution support</span>
-<span class="sd">        :rtype: list[str]</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">get_supporting_functions</span><span class="p">()</span> <span class="o">+</span> <span class="p">[</span><span class="s2">&quot;#include pssm.stanfunctions&quot;</span><span class="p">]</span></div>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;convolve_sequence(</span><span class="si">{</span><span class="n">weights</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">ordinals</span><span class="si">}</span><span class="s2">)&quot;</span></div>
 
 
 
@@ -2399,7 +2803,7 @@
 <span class="sd">    :type indices: custom_types.IndexType</span>
 
 <span class="sd">    Supported Index Types:</span>
-<span class="sd">        - **slice**: Standard Python slicing with start:stop (step=1 only)</span>
+<span class="sd">        - **slice**: Standard Python slicing with start:stop:step (positive steps only)</span>
 <span class="sd">        - **int**: Single element selection</span>
 <span class="sd">        - **np.ndarray**: Advanced indexing with integer arrays. 1D only.</span>
 <span class="sd">          Follows numpy convention.</span>
@@ -2449,32 +2853,58 @@
 <span class="sd">        :param dist: Parameter to index</span>
 <span class="sd">        :param indices: Indexing specifications</span>
 
-<span class="sd">        The initialization processes all index types, converts negative</span>
-<span class="sd">        indices to positive, validates array dimensions, and creates</span>
-<span class="sd">        appropriate constant parameters for array indices.</span>
+<span class="sd">        :raises IndexError: If too many indices are provided</span>
+<span class="sd">        :raises ValueError: If indices are out of bounds or the result is empty</span>
+<span class="sd">        :raises NotImplementedError: For patterns that cannot be reproduced by</span>
+<span class="sd">            positional indexing in Stan (more than one integer array; integers</span>
+<span class="sd">            separated from an integer array by a slice, ellipsis, or new axis;</span>
+<span class="sd">            an integer array with several entries on a singleton dimension) and</span>
+<span class="sd">            for slices with negative steps, which PyTorch does not support</span>
+
+<span class="sd">        The initialization normalizes all index types, converts negative indices</span>
+<span class="sd">        to positive, validates the indexing pattern, and creates constant parameters</span>
+<span class="sd">        for array indices.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="c1"># We need the shape of what we&#39;re indexing to prep for parent init</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_dist_shape</span> <span class="o">=</span> <span class="n">dist</span><span class="o">.</span><span class="n">shape</span>
 
-        <span class="c1"># We need the input indices for torch and numpy operations</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_python_indices</span> <span class="o">=</span> <span class="n">indices</span>
+        <span class="c1"># Normalize the indices. These are used directly for NumPy and PyTorch</span>
+        <span class="c1"># operations.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_python_indices</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_normalize_index</span><span class="p">(</span><span class="n">ind</span><span class="p">)</span> <span class="k">for</span> <span class="n">ind</span> <span class="ow">in</span> <span class="n">indices</span><span class="p">)</span>
 
         <span class="c1"># Process and unify the different index types</span>
-        <span class="n">shape</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stan_indices</span><span class="p">,</span> <span class="n">parents</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_indices</span><span class="p">(</span><span class="n">indices</span><span class="p">)</span>
+        <span class="n">shape</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stan_items</span><span class="p">,</span> <span class="n">parents</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_indices</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_python_indices</span><span class="p">)</span>
 
-        <span class="c1"># Init using parent method. Provide the shape with `None` values removed --</span>
-        <span class="c1"># these are the dimensions that are removed by indexing</span>
+        <span class="c1"># The output shape must match the shape NumPy produces</span>
+        <span class="n">expected_shape</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">broadcast_to</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">((),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int8</span><span class="p">),</span> <span class="n">dist</span><span class="o">.</span><span class="n">shape</span><span class="p">)[</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_python_indices</span>
+        <span class="p">]</span><span class="o">.</span><span class="n">shape</span>
+        <span class="k">assert</span> <span class="n">shape</span> <span class="o">==</span> <span class="n">expected_shape</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">shape</span><span class="si">}</span><span class="s2"> != </span><span class="si">{</span><span class="n">expected_shape</span><span class="si">}</span><span class="s2">&quot;</span>
+
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">dist</span><span class="o">=</span><span class="n">dist</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">,</span> <span class="o">**</span><span class="n">parents</span><span class="p">)</span>
 
-    <span class="nd">@overload</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">neg_to_pos</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">neg_ind</span><span class="p">:</span> <span class="s2">&quot;custom_types.Integer&quot;</span><span class="p">,</span> <span class="n">dim</span><span class="p">:</span> <span class="s2">&quot;custom_types.Integer&quot;</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;custom_types.Integer&quot;</span><span class="p">:</span> <span class="o">...</span>
-
-    <span class="nd">@overload</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">neg_to_pos</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">neg_ind</span><span class="p">:</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">],</span> <span class="n">dim</span><span class="p">:</span> <span class="s2">&quot;custom_types.Integer&quot;</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">]:</span> <span class="o">...</span>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_normalize_index</span><span class="p">(</span><span class="n">ind</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Convert integer-like indices to Python integers and integer arrays to</span>
+<span class="sd">        int64 arrays. Other index types are returned unchanged.&quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">bool_</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">&quot;Boolean indexing is not supported.&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">):</span>
+            <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">ind</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span><span class="n">ind</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">&quot;Indexing with non-integer arrays is not supported. Got dtype &quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">ind</span><span class="o">.</span><span class="n">dtype</span><span class="si">}</span><span class="s2">.&quot;</span>
+                <span class="p">)</span>
+            <span class="k">if</span> <span class="n">ind</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">ind</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">ind</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span>
+                    <span class="s2">&quot;Cannot index with numpy array with more than 1 dimension&quot;</span>
+                <span class="p">)</span>
+            <span class="k">return</span> <span class="n">ind</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">ind</span>
 
 <div class="viewcode-block" id="IndexParameter.neg_to_pos">
 <a class="viewcode-back" href="../../../../../api/model/components/transformations/transformed_parameters.html#scistanpy.model.components.transformations.transformed_parameters.IndexParameter.neg_to_pos">[docs]</a>
@@ -2491,49 +2921,13 @@
 <span class="sd">        Handles both scalar and array indices, performing bounds checking</span>
 <span class="sd">        and conversion from Python&#39;s negative indexing convention.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># If a numpy array, we update negative positions only</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">neg_ind</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
-            <span class="n">out</span> <span class="o">=</span> <span class="n">neg_ind</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-            <span class="n">out</span><span class="p">[</span><span class="n">out</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dist_shape</span><span class="p">[</span><span class="n">dim</span><span class="p">]</span>
-
-            <span class="c1"># There should be no negatives</span>
-            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">out</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">):</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">&quot;Negative indices </span><span class="si">{</span><span class="n">neg_ind</span><span class="si">}</span><span class="s2"> cannot be converted to positive &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;indices for dimension </span><span class="si">{</span><span class="n">dim</span><span class="si">}</span><span class="s2"> with shape </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_dist_shape</span><span class="p">[</span><span class="n">dim</span><span class="p">]</span><span class="si">}</span><span class="s2">.&quot;</span>
-                <span class="p">)</span>
-
-            <span class="c1"># The max should be less than the dimension size</span>
-            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">out</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dist_shape</span><span class="p">[</span><span class="n">dim</span><span class="p">]):</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">&quot;Indices </span><span class="si">{</span><span class="n">neg_ind</span><span class="si">}</span><span class="s2"> exceed the size of dimension </span><span class="si">{</span><span class="n">dim</span><span class="si">}</span><span class="s2"> &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;with shape </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_dist_shape</span><span class="p">[</span><span class="n">dim</span><span class="p">]</span><span class="si">}</span><span class="s2">.&quot;</span>
-                <span class="p">)</span>
-
-            <span class="k">return</span> <span class="n">out</span>
-
-        <span class="c1"># If a single integer, we convert it directly.</span>
-        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">neg_ind</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
-            <span class="n">out</span> <span class="o">=</span> <span class="n">neg_ind</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dist_shape</span><span class="p">[</span><span class="n">dim</span><span class="p">]</span> <span class="k">if</span> <span class="n">neg_ind</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">neg_ind</span>
-
-            <span class="c1"># Check that the index is within bounds</span>
-            <span class="k">if</span> <span class="n">out</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">&quot;Negative index </span><span class="si">{</span><span class="n">neg_ind</span><span class="si">}</span><span class="s2"> cannot be converted to positive &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;index for dimension </span><span class="si">{</span><span class="n">dim</span><span class="si">}</span><span class="s2"> with shape </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_dist_shape</span><span class="p">[</span><span class="n">dim</span><span class="p">]</span><span class="si">}</span><span class="s2">.&quot;</span>
-                <span class="p">)</span>
-            <span class="k">if</span> <span class="n">out</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dist_shape</span><span class="p">[</span><span class="n">dim</span><span class="p">]:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">&quot;Index </span><span class="si">{</span><span class="n">neg_ind</span><span class="si">}</span><span class="s2"> exceeds the size of dimension </span><span class="si">{</span><span class="n">dim</span><span class="si">}</span><span class="s2"> &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;with shape </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_dist_shape</span><span class="p">[</span><span class="n">dim</span><span class="p">]</span><span class="si">}</span><span class="s2">.&quot;</span>
-                <span class="p">)</span>
-
-            <span class="k">return</span> <span class="n">out</span>
-
-        <span class="c1"># Error if the type is not supported</span>
-        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;Unsupported index type </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">neg_ind</span><span class="p">)</span><span class="si">}</span><span class="s2">. Expected int or numpy array.&quot;</span>
-        <span class="p">)</span></div>
+        <span class="n">size</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dist_shape</span><span class="p">[</span><span class="n">dim</span><span class="p">]</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">neg_ind</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">neg_ind</span> <span class="o">+</span> <span class="n">size</span><span class="p">,</span> <span class="n">neg_ind</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">out</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">)</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">out</span> <span class="o">&gt;=</span> <span class="n">size</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">&quot;Index </span><span class="si">{</span><span class="n">neg_ind</span><span class="si">}</span><span class="s2"> is out of bounds for dimension </span><span class="si">{</span><span class="n">dim</span><span class="si">}</span><span class="s2"> with size </span><span class="si">{</span><span class="n">size</span><span class="si">}</span><span class="s2">.&quot;</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">out</span><span class="p">)</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">ndim</span><span class="p">(</span><span class="n">out</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">out</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_process_indices</span><span class="p">(</span>
@@ -2541,150 +2935,134 @@
         <span class="n">indices</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="s2">&quot;custom_types.IndexType&quot;</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span>
         <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
-        <span class="nb">tuple</span><span class="p">[</span><span class="s2">&quot;custom_types.IndexType&quot;</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
+        <span class="nb">list</span><span class="p">[</span><span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">scistanpy</span><span class="o">.</span><span class="n">Constant</span><span class="p">,</span> <span class="kc">None</span><span class="p">]],</span>
         <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">scistanpy</span><span class="o">.</span><span class="n">Constant</span><span class="p">],</span>
     <span class="p">]:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Process and validate all indexing specifications.</span>
 
-<span class="sd">        :param indices: Raw indexing specifications</span>
+<span class="sd">        :param indices: Normalized indexing specifications</span>
 
-<span class="sd">        :returns: Tuple of (output_shape, processed_indices, constant_parents)</span>
-
-<span class="sd">        This method handles the complex logic of:</span>
-<span class="sd">        - Processing different index types (slices, integers, arrays, ellipsis)</span>
-<span class="sd">        - Calculating output shapes</span>
-<span class="sd">        - Converting to Stan-compatible 1-based indexing</span>
-<span class="sd">        - Creating constant parameters for array indices</span>
-<span class="sd">        - Validating consistency across multiple array indices</span>
+<span class="sd">        :returns: Tuple of (output_shape, stan_items, constant_parents). The Stan</span>
+<span class="sd">            items give, for each dimension of the indexed parameter, either a</span>
+<span class="sd">            Stan index string (an integer, ``&quot;a:b&quot;``, or ``&quot;:&quot;``), a constant</span>
+<span class="sd">            holding a 1-based integer array, or ``None`` if the dimension is a</span>
+<span class="sd">            singleton (singleton dimensions do not exist in Stan declarations).</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Only one ellipsis is allowed</span>
+        <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">ind</span> <span class="ow">in</span> <span class="n">indices</span> <span class="k">if</span> <span class="n">ind</span> <span class="ow">is</span> <span class="bp">Ellipsis</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Only one ellipsis is allowed in indexing.&quot;</span><span class="p">)</span>
 
-        <span class="k">def</span><span class="w"> </span><span class="nf">process_ellipsis</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="s2">&quot;custom_types.Integer&quot;</span><span class="p">:</span>
-<span class="w">            </span><span class="sd">&quot;&quot;&quot;Helper function to process Ellipses&quot;&quot;&quot;</span>
-            <span class="c1"># We can only have one ellipsis</span>
-            <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">ind</span> <span class="ow">in</span> <span class="n">indices</span> <span class="k">if</span> <span class="n">ind</span> <span class="ow">is</span> <span class="bp">Ellipsis</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Only one ellipsis is allowed in indexing.&quot;</span><span class="p">)</span>
-
-            <span class="c1"># Add slices to the processed dimensions</span>
-            <span class="n">n_real_dims</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span>
-                <span class="mi">1</span> <span class="k">for</span> <span class="n">ind</span> <span class="ow">in</span> <span class="n">indices</span> <span class="k">if</span> <span class="n">ind</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">Ellipsis</span> <span class="ow">and</span> <span class="n">ind</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="c1"># Expand the ellipsis (or add trailing full slices) so that there is one</span>
+        <span class="c1"># entry for every dimension of the indexed parameter (plus new axes)</span>
+        <span class="n">n_real_dims</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span>
+            <span class="mi">1</span> <span class="k">for</span> <span class="n">ind</span> <span class="ow">in</span> <span class="n">indices</span> <span class="k">if</span> <span class="n">ind</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">Ellipsis</span> <span class="ow">and</span> <span class="n">ind</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">n_real_dims</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dist_shape</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">&quot;Too many indices for parameter with shape </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_dist_shape</span><span class="si">}</span><span class="s2">.&quot;</span>
             <span class="p">)</span>
-            <span class="n">n_to_add</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dist_shape</span><span class="p">)</span> <span class="o">-</span> <span class="n">n_real_dims</span>
-            <span class="n">processed_inds</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_to_add</span><span class="p">)])</span>
-
-            <span class="c1"># The shape is extended by the number added</span>
-            <span class="n">shape</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dist_shape</span><span class="p">[</span><span class="n">shape_ind</span> <span class="p">:</span> <span class="n">shape_ind</span> <span class="o">+</span> <span class="n">n_to_add</span><span class="p">])</span>
-
-            <span class="c1"># Return the number of added dimensions</span>
-            <span class="k">return</span> <span class="n">n_to_add</span>
-
-        <span class="k">def</span><span class="w"> </span><span class="nf">process_slice</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">            </span><span class="sd">&quot;&quot;&quot;Helper function to process slices.&quot;&quot;&quot;</span>
-            <span class="c1"># Step cannot be set</span>
-            <span class="k">if</span> <span class="n">ind</span><span class="o">.</span><span class="n">step</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">ind</span><span class="o">.</span><span class="n">step</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">&quot;Step size </span><span class="si">{</span><span class="n">ind</span><span class="o">.</span><span class="n">step</span><span class="si">}</span><span class="s2"> is not supported in IndexParameter transformation.&quot;</span>
-                <span class="p">)</span>
-
-            <span class="c1"># Get the size of the output shape (stop - start after converting negatives</span>
-            <span class="c1"># to positives)</span>
-            <span class="n">start</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">ind</span><span class="o">.</span><span class="n">start</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">neg_to_pos</span><span class="p">(</span><span class="n">ind</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">shape_ind</span><span class="p">)</span>
-            <span class="n">stop</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_dist_shape</span><span class="p">[</span><span class="n">shape_ind</span><span class="p">]</span>
-                <span class="k">if</span> <span class="n">ind</span><span class="o">.</span><span class="n">stop</span> <span class="ow">is</span> <span class="kc">None</span>
-                <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">neg_to_pos</span><span class="p">(</span><span class="n">ind</span><span class="o">.</span><span class="n">stop</span><span class="p">,</span> <span class="n">shape_ind</span><span class="p">)</span>
-            <span class="p">)</span>
-
-            <span class="c1"># Update outputs. Note that processed outputs are a new slice and that</span>
-            <span class="c1"># we do not add 1 to stop because Stan slices are inclusive while Python</span>
-            <span class="c1"># are exclusive</span>
-            <span class="n">shape</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">stop</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span>
-            <span class="n">processed_inds</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">slice</span><span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">stop</span><span class="p">))</span>
-
-        <span class="k">def</span><span class="w"> </span><span class="nf">process_array</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="s2">&quot;custom_types.Integer&quot;</span><span class="p">:</span>
-<span class="w">            </span><span class="sd">&quot;&quot;&quot;Helper function to process numpy arrays and constants.&quot;&quot;&quot;</span>
-
-            <span class="c1"># Must be a 1D array</span>
-            <span class="k">if</span> <span class="n">ind</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">IndexError</span><span class="p">(</span>
-                    <span class="s2">&quot;Cannot index with numpy array with more than 1 dimension&quot;</span>
-                <span class="p">)</span>
-            <span class="k">elif</span> <span class="n">ind</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s2">&quot;Should not get here&quot;</span><span class="p">)</span>
-
-            <span class="c1"># Ensure the array contains integers</span>
-            <span class="k">if</span> <span class="n">ind</span><span class="o">.</span><span class="n">dtype</span> <span class="o">!=</span> <span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">&quot;Indexing with non-integer arrays is not supported. Got dtype &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">ind</span><span class="o">.</span><span class="n">dtype</span><span class="si">}</span><span class="s2">.&quot;</span>
-                <span class="p">)</span>
-
-            <span class="c1"># Must be the same as previous 1-d arrays</span>
-            <span class="n">arrlen</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">ind</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">int_arr_len</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">int_arr_len</span> <span class="o">!=</span> <span class="n">arrlen</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">&quot;All 1-dimensional integer arrays must have the same length. &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;Got lengths </span><span class="si">{</span><span class="n">int_arr_len</span><span class="si">}</span><span class="s2"> and </span><span class="si">{</span><span class="n">arrlen</span><span class="si">}</span><span class="s2">.&quot;</span>
-                <span class="p">)</span>
-
-            <span class="c1"># Build a constant for the index. This involves adjusting the indices</span>
-            <span class="c1"># to be Stan-compatible (1-indexed, no negative indices).</span>
-            <span class="n">constant_arr</span> <span class="o">=</span> <span class="n">scistanpy</span><span class="o">.</span><span class="n">Constant</span><span class="p">(</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">neg_to_pos</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="n">shape_ind</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">togglable</span><span class="o">=</span><span class="kc">False</span>
-            <span class="p">)</span>
-
-            <span class="c1"># Record</span>
-            <span class="n">shape</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">arrlen</span><span class="p">)</span>
-            <span class="n">parents</span><span class="p">[</span><span class="sa">f</span><span class="s2">&quot;idx_</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">parents</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">constant_arr</span>
-            <span class="n">processed_inds</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">constant_arr</span><span class="p">)</span>
-
-            <span class="k">return</span> <span class="n">arrlen</span>
-
-        <span class="c1"># Set up for recording</span>
-        <span class="n">shape</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># This parameter&#39;s shape</span>
-        <span class="n">processed_inds</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># Indices processed for use in Stan</span>
-        <span class="n">shape_ind</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># Current dimension in the indexed parameter</span>
-        <span class="n">parents</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">scistanpy</span><span class="o">.</span><span class="n">Constant</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># Constants for arrays</span>
-        <span class="n">int_arr_len</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># Length of integer arrays</span>
-
-        <span class="c1"># Process indices</span>
+        <span class="n">fill</span> <span class="o">=</span> <span class="p">[</span><span class="nb">slice</span><span class="p">(</span><span class="kc">None</span><span class="p">)]</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dist_shape</span><span class="p">)</span> <span class="o">-</span> <span class="n">n_real_dims</span><span class="p">)</span>
+        <span class="n">expanded</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">ind</span> <span class="ow">in</span> <span class="n">indices</span><span class="p">:</span>
+            <span class="n">expanded</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">fill</span> <span class="k">if</span> <span class="n">ind</span> <span class="ow">is</span> <span class="bp">Ellipsis</span> <span class="k">else</span> <span class="p">[</span><span class="n">ind</span><span class="p">])</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">ind</span> <span class="ow">is</span> <span class="bp">Ellipsis</span> <span class="k">for</span> <span class="n">ind</span> <span class="ow">in</span> <span class="n">indices</span><span class="p">):</span>
+            <span class="n">expanded</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">fill</span><span class="p">)</span>
 
-            <span class="c1"># Process ellipses</span>
-            <span class="k">if</span> <span class="n">ind</span> <span class="ow">is</span> <span class="bp">Ellipsis</span><span class="p">:</span>
-                <span class="n">shape_ind</span> <span class="o">+=</span> <span class="n">process_ellipsis</span><span class="p">()</span>
+        <span class="c1"># NumPy pairs multiple integer arrays and moves advanced-index dimensions</span>
+        <span class="c1"># to the front when integers and arrays are separated in the index (by a</span>
+        <span class="c1"># slice, new axis, or ellipsis, even an empty one). Stan indexing is</span>
+        <span class="c1"># positional, so these patterns are not supported.</span>
+        <span class="n">array_positions</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">ind</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">indices</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span>
+        <span class="p">]</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">array_positions</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+                <span class="s2">&quot;Indexing with more than one integer array is not supported.&quot;</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">array_positions</span><span class="p">:</span>
+            <span class="n">advanced</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">ind</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">indices</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">))</span>
+            <span class="p">]</span>
+            <span class="k">if</span> <span class="n">advanced</span> <span class="o">!=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">advanced</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">advanced</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)):</span>
+                <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+                    <span class="s2">&quot;Integer indices must be adjacent to an integer array index.&quot;</span>
+                <span class="p">)</span>
 
-            <span class="c1"># Process slices</span>
-            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="nb">slice</span><span class="p">):</span>
-                <span class="n">process_slice</span><span class="p">()</span>
-                <span class="n">shape_ind</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="c1"># Process each entry</span>
+        <span class="n">shape</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">stan_items</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">parents</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">scistanpy</span><span class="o">.</span><span class="n">Constant</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">ind</span> <span class="ow">in</span> <span class="n">expanded</span><span class="p">:</span>
 
-            <span class="c1"># Numpy arrays are also processed by their own function</span>
-            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
-                <span class="n">int_arr_len</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">int_arr_len</span><span class="p">,</span> <span class="n">process_array</span><span class="p">())</span>
-                <span class="n">shape_ind</span> <span class="o">+=</span> <span class="mi">1</span>
-
-            <span class="c1"># Integers must be made positive</span>
-            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
-                <span class="n">processed_inds</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">neg_to_pos</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="n">shape_ind</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
-                <span class="n">shape_ind</span> <span class="o">+=</span> <span class="mi">1</span>
-
-            <span class="c1"># `None` values add a new dimension to the output but does not advance</span>
-            <span class="c1"># the shape index</span>
-            <span class="k">elif</span> <span class="n">ind</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># New axes add a singleton dimension to the output only</span>
+            <span class="k">if</span> <span class="n">ind</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">shape</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+                <span class="k">continue</span>
+
+            <span class="c1"># All other entries consume a dimension of the indexed parameter</span>
+            <span class="n">dim</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">stan_items</span><span class="p">)</span>
+            <span class="n">size</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dist_shape</span><span class="p">[</span><span class="n">dim</span><span class="p">]</span>
+
+            <span class="c1"># Slices follow Python semantics, including clamping of out-of-range</span>
+            <span class="c1"># bounds. Length-one slices are written as integers in Stan so that</span>
+            <span class="c1"># the dimension is dropped, matching the output declaration. Stepped</span>
+            <span class="c1"># slices select their elements with an integer array.</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="nb">slice</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">ind</span><span class="o">.</span><span class="n">step</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">ind</span><span class="o">.</span><span class="n">step</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+                        <span class="s2">&quot;Slices with negative steps are not supported (PyTorch &quot;</span>
+                        <span class="s2">&quot;does not support them).&quot;</span>
+                    <span class="p">)</span>
+                <span class="n">positions</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="o">*</span><span class="n">ind</span><span class="o">.</span><span class="n">indices</span><span class="p">(</span><span class="n">size</span><span class="p">))</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Empty slice </span><span class="si">{</span><span class="n">ind</span><span class="si">}</span><span class="s2"> for dimension of size </span><span class="si">{</span><span class="n">size</span><span class="si">}</span><span class="s2">.&quot;</span><span class="p">)</span>
+                <span class="n">shape</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">positions</span><span class="p">))</span>
+                <span class="k">if</span> <span class="n">size</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="n">stan_items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+                <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="n">stan_items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">positions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+                <span class="k">elif</span> <span class="n">ind</span><span class="o">.</span><span class="n">step</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+                    <span class="n">constant_arr</span> <span class="o">=</span> <span class="n">scistanpy</span><span class="o">.</span><span class="n">Constant</span><span class="p">(</span><span class="n">positions</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">togglable</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+                    <span class="n">parents</span><span class="p">[</span><span class="sa">f</span><span class="s2">&quot;idx_</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">parents</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">constant_arr</span>
+                    <span class="n">stan_items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">constant_arr</span><span class="p">)</span>
+                <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span> <span class="o">==</span> <span class="n">size</span><span class="p">:</span>
+                    <span class="n">stan_items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;:&quot;</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">stan_items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">positions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">positions</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+            <span class="c1"># Integers select a single element</span>
+            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+                <span class="n">pos</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">neg_to_pos</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="n">dim</span><span class="p">)</span>
+                <span class="n">stan_items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="kc">None</span> <span class="k">if</span> <span class="n">size</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">pos</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+
+            <span class="c1"># Integer arrays are stored as constants with 1-based indices</span>
+            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ind</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Empty index arrays are not supported.&quot;</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">size</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">ind</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span>
+                        <span class="s2">&quot;Repeating a singleton dimension with an integer array is &quot;</span>
+                        <span class="s2">&quot;not supported.&quot;</span>
+                    <span class="p">)</span>
+                <span class="n">positions</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">neg_to_pos</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="n">dim</span><span class="p">)</span>
+                <span class="n">shape</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">ind</span><span class="p">))</span>
+                <span class="k">if</span> <span class="n">size</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="n">stan_items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+                <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="n">ind</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                    <span class="n">stan_items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">positions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">constant_arr</span> <span class="o">=</span> <span class="n">scistanpy</span><span class="o">.</span><span class="n">Constant</span><span class="p">(</span><span class="n">positions</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">togglable</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+                    <span class="n">parents</span><span class="p">[</span><span class="sa">f</span><span class="s2">&quot;idx_</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">parents</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">constant_arr</span>
+                    <span class="n">stan_items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">constant_arr</span><span class="p">)</span>
 
             <span class="c1"># Nothing else is legal</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-                    <span class="s2">&quot;Indexing supported by slicing, numpy arrays, and integers only.&quot;</span>
+                    <span class="s2">&quot;Indexing supported by slicing, numpy arrays, and integers only. &quot;</span>
                     <span class="sa">f</span><span class="s2">&quot;Got </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">ind</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
                 <span class="p">)</span>
 
-        <span class="c1"># Extend shape by remaining dimensions</span>
-        <span class="n">shape</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_dist_shape</span><span class="p">[</span><span class="n">shape_ind</span><span class="p">:])</span>
-
-        <span class="c1"># Remove None values from the shape</span>
-        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">shape</span><span class="p">),</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">processed_inds</span><span class="p">),</span> <span class="n">parents</span>
+        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">shape</span><span class="p">),</span> <span class="n">stan_items</span><span class="p">,</span> <span class="n">parents</span>
 
     <span class="c1"># Note that parents are ignored here as their indices have been adjusted to</span>
     <span class="c1"># reflect Stan&#39;s 1-indexing and no negative indices. We use the Python indices</span>
@@ -2712,6 +3090,72 @@
 
         <span class="k">return</span> <span class="n">indexed</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_stan_expression</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">loop_vars</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">())</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Build the Stan indexing expression.</span>
+
+<span class="sd">        :param loop_vars: Loop variables replacing the leading multi-element</span>
+<span class="sd">            indices (one per looped output dimension). Defaults to ().</span>
+
+<span class="sd">        :returns: Stan expression indexing the parent variable</span>
+<span class="sd">        :rtype: str</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">remaining_vars</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">loop_vars</span><span class="p">)</span>
+        <span class="n">strings</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stan_items</span><span class="p">:</span>
+
+            <span class="c1"># Singleton dimensions do not exist in Stan</span>
+            <span class="k">if</span> <span class="n">item</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="c1"># Integer arrays select elements via their constant</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">scistanpy</span><span class="o">.</span><span class="n">Constant</span><span class="p">):</span>
+                <span class="n">name</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">get_indexed_varname</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+                <span class="n">strings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">remaining_vars</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="si">}</span><span class="s2">]&quot;</span> <span class="k">if</span> <span class="n">remaining_vars</span> <span class="k">else</span> <span class="n">name</span>
+                <span class="p">)</span>
+
+            <span class="c1"># Full slices and ranges are replaced by loop variables if needed</span>
+            <span class="k">elif</span> <span class="n">item</span> <span class="o">==</span> <span class="s2">&quot;:&quot;</span> <span class="ow">or</span> <span class="s2">&quot;:&quot;</span> <span class="ow">in</span> <span class="n">item</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">remaining_vars</span><span class="p">:</span>
+                    <span class="n">offset</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">item</span> <span class="o">==</span> <span class="s2">&quot;:&quot;</span> <span class="k">else</span> <span class="nb">int</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;:&quot;</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span> <span class="o">-</span> <span class="mi">1</span>
+                    <span class="n">var</span> <span class="o">=</span> <span class="n">remaining_vars</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+                    <span class="n">strings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">var</span> <span class="k">if</span> <span class="n">offset</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">offset</span><span class="si">}</span><span class="s2"> + </span><span class="si">{</span><span class="n">var</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">strings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+
+            <span class="c1"># Integers are written as is</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">strings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+
+        <span class="c1"># Trailing full slices are implicit in Stan</span>
+        <span class="k">while</span> <span class="n">strings</span> <span class="ow">and</span> <span class="n">strings</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;:&quot;</span><span class="p">:</span>
+            <span class="n">strings</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+
+        <span class="c1"># Build the expression</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">get_indexed_varname</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">strings</span><span class="p">)</span><span class="si">}</span><span class="s2">]&quot;</span> <span class="k">if</span> <span class="n">strings</span> <span class="k">else</span> <span class="n">name</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_needs_conversion</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Whether the Stan expression is an array that must be converted to the</span>
+<span class="sd">        vector type used to declare this parameter.</span>
+
+<span class="sd">        Indexing a vector-typed (real or simplex) parameter keeps the vector type</span>
+<span class="sd">        unless its last dimension is selected with an integer, in which case Stan</span>
+<span class="sd">        returns an array of reals. Integer-valued parents are always arrays.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Scalars need no conversion</span>
+        <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">dimsize</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">dimsize</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="c1"># Integer-valued parents are arrays</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">BASE_STAN_DTYPE</span> <span class="o">==</span> <span class="s2">&quot;int&quot;</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+
+        <span class="c1"># Otherwise, check how the last Stan dimension of the parent is indexed</span>
+        <span class="n">last_item</span> <span class="o">=</span> <span class="p">[</span><span class="n">item</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stan_items</span> <span class="k">if</span> <span class="n">item</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">last_item</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">&quot;:&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">last_item</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">get_right_side</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">index_opts</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
@@ -2724,95 +3168,56 @@
 <span class="sd">        :returns: Stan indexing expression</span>
 <span class="sd">        :rtype: str</span>
 
-<span class="sd">        Gets the name of the variable that is being indexed, then passes it to</span>
-<span class="sd">        the `write_stan_operation` method to get the full Stan code for the transformation</span>
+<span class="sd">        Gets the name of the variable that is being indexed and builds the full</span>
+<span class="sd">        Stan indexing expression for the transformation.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">write_stan_operation</span><span class="p">(</span><span class="n">dist</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">dist</span><span class="o">.</span><span class="n">model_varname</span><span class="p">)</span>
+        <span class="n">expression</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_stan_expression</span><span class="p">()</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_needs_conversion</span><span class="p">:</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;to_vector(</span><span class="si">{</span><span class="n">expression</span><span class="si">}</span><span class="s2">)&quot;</span>
+        <span class="k">return</span> <span class="n">expression</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">write_stan_operation</span><span class="p">(</span>  <span class="c1"># pylint: disable=arguments-differ</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">dist</span><span class="p">:</span> <span class="nb">str</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate complete Stan indexing expression.</span>
 
-<span class="sd">        :param dist: Variable name to index</span>
+<span class="sd">        :param dist: Variable name to index (unused; the parent variable name is</span>
+<span class="sd">            always used)</span>
 <span class="sd">        :type dist: str</span>
 
 <span class="sd">        :returns: Stan indexing expression with bracket notation</span>
 <span class="sd">        :rtype: str</span>
-
-<span class="sd">        Handles complex indexing patterns including:</span>
-<span class="sd">            - Multiple array indices (creates separate bracket groups)</span>
-<span class="sd">            - Mixed slicing and array indexing</span>
-<span class="sd">            - Proper 1-based index conversion for Stan</span>
-<span class="sd">            - Colon notation for full dimension slicing</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># Compile all indices. Every time we encounter an array index, we start</span>
-        <span class="c1"># a new indexing operation. This allows us to mimic numpy behavior in Stan.</span>
-        <span class="n">components</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="n">current_component</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="n">index_pos</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="n">array_counter</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="k">for</span> <span class="n">ind</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_stan_indices</span><span class="p">:</span>
-
-            <span class="c1"># Handle slices</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="nb">slice</span><span class="p">):</span>
-                <span class="n">start</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span> <span class="k">if</span> <span class="n">ind</span><span class="o">.</span><span class="n">start</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">ind</span><span class="o">.</span><span class="n">start</span><span class="p">)</span>
-                <span class="n">end</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span> <span class="k">if</span> <span class="n">ind</span><span class="o">.</span><span class="n">stop</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">ind</span><span class="o">.</span><span class="n">stop</span><span class="p">)</span>
-                <span class="n">index_pos</span> <span class="o">+=</span> <span class="mi">1</span>  <span class="c1"># We keep a dimension with this operation</span>
-                <span class="n">current_component</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">start</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">end</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-
-            <span class="c1"># Handle integers</span>
-            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
-                <span class="n">current_component</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">ind</span><span class="p">))</span>
-
-            <span class="c1"># If an array, we need to use the constant that we defined</span>
-            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ind</span><span class="p">,</span> <span class="n">scistanpy</span><span class="o">.</span><span class="n">Constant</span><span class="p">):</span>
-
-                <span class="c1"># Must be a 1D array</span>
-                <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ind</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span>
-                <span class="k">assert</span> <span class="n">ind</span><span class="o">.</span><span class="n">value</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span>
-
-                <span class="c1"># If we have already encountered an array, start a new component,</span>
-                <span class="c1"># padding out the current component with colons.</span>
-                <span class="k">if</span> <span class="n">array_counter</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-                    <span class="n">components</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">current_component</span><span class="p">)</span>
-                    <span class="n">current_component</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;:&quot;</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">index_pos</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
-
-                <span class="c1"># Record the array as a component</span>
-                <span class="n">current_component</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">_parents</span><span class="p">[</span><span class="sa">f</span><span class="s2">&quot;idx_</span><span class="si">{</span><span class="n">array_counter</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">get_indexed_varname</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
-                <span class="p">)</span>
-
-                <span class="c1"># Update counters</span>
-                <span class="n">index_pos</span> <span class="o">+=</span> <span class="mi">1</span>  <span class="c1"># We keep a dimension with this operation</span>
-                <span class="n">array_counter</span> <span class="o">+=</span> <span class="mi">1</span>  <span class="c1"># Note finding another array</span>
-
-            <span class="c1"># Error with anything else</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unsupported index type: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">ind</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-
-        <span class="c1"># Record the last component</span>
-        <span class="n">components</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">current_component</span><span class="p">)</span>
-
-        <span class="c1"># Join all components</span>
-        <span class="k">return</span> <span class="n">dist</span> <span class="o">+</span> <span class="s2">&quot;[&quot;</span> <span class="o">+</span> <span class="s2">&quot;][&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">&quot;,&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">components</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot;]&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_right_side</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">get_transformation_assignment</span><span class="p">(</span>  <span class="c1"># pylint: disable=unused-argument</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">index_opts</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate transformation assignment without index options.</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate the transformation assignment.</span>
 
-<span class="sd">        :param index_opts: Index options (ignored for direct assignment)</span>
+<span class="sd">        :param index_opts: Index variable names available for loops</span>
 
 <span class="sd">        :returns: Stan assignment statement</span>
 <span class="sd">        :rtype: str</span>
 
-<span class="sd">        Indexing parameters are assigned directly without loop indexing</span>
-<span class="sd">        since they represent specific element selection rather than</span>
-<span class="sd">        computed transformations.</span>
+<span class="sd">        Indexing parameters are usually assigned directly. If the indexed values</span>
+<span class="sd">        must be converted from an array to vectors and the output has more than</span>
+<span class="sd">        one (non-singleton) dimension, rows are assigned in loops.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># pylint: disable=no-value-for-parameter</span>
-        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">get_transformation_assignment</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>  <span class="c1"># Assigned directly</span>
+        <span class="n">out_dims</span> <span class="o">=</span> <span class="p">[</span><span class="n">dimsize</span> <span class="k">for</span> <span class="n">dimsize</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span> <span class="k">if</span> <span class="n">dimsize</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">]</span>
+        <span class="n">varname</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_indexed_varname</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_needs_conversion</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">out_dims</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">return</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">varname</span><span class="si">}</span><span class="s2"> = </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">get_right_side</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+
+        <span class="c1"># Loop over all but the last output dimension</span>
+        <span class="n">loop_vars</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">index_opts</span><span class="p">[:</span> <span class="nb">len</span><span class="p">(</span><span class="n">out_dims</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">])</span>
+        <span class="n">code</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">varname</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">loop_vars</span><span class="p">)</span><span class="si">}</span><span class="s2">] = &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;to_vector(</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_get_stan_expression</span><span class="p">(</span><span class="n">loop_vars</span><span class="p">)</span><span class="si">}</span><span class="s2">);&quot;</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">var</span><span class="p">,</span> <span class="n">dimsize</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">loop_vars</span><span class="p">,</span> <span class="n">out_dims</span><span class="p">))):</span>
+            <span class="n">code</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;for (</span><span class="si">{</span><span class="n">var</span><span class="si">}</span><span class="s2"> in 1:</span><span class="si">{</span><span class="n">dimsize</span><span class="si">}</span><span class="s2">) </span><span class="se">{{\n</span><span class="si">{</span><span class="n">code</span><span class="si">}</span><span class="se">\n}}</span><span class="s2">&quot;</span>
+        <span class="k">return</span> <span class="n">code</span>
 
     <span class="c1"># The definition depth is always 0 for this transformation</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">get_assign_depth</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;custom_types.Integer&quot;</span><span class="p">:</span>  <span class="c1"># pylint: disable=C0116</span>
@@ -2832,69 +3237,74 @@
 
 </pre></div>
 
+                </article>
+
+
+
+
+
+                <footer class="prev-next-footer d-print-none">
+
+<div class="prev-next-area">
+</div>
+                </footer>
+
+            </div>
+
+
+
+
           </div>
+          <footer class="bd-footer-content">
 
-        </div>
-      </div>
-      <div class="sphinxsidebar" role="navigation" aria-label="Main">
-        <div class="sphinxsidebarwrapper">
-<h1 class="logo"><a href="../../../../../index.html">SciStanPy</a></h1>
+          </footer>
 
-
-
-
-
-
-
-
-
-<search id="searchbox" style="display: none" role="search">
-    <div class="searchformwrapper">
-    <form class="search" action="../../../../../search.html" method="get">
-      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
-      <input type="submit" value="Go" />
-    </form>
+      </main>
     </div>
-</search>
-<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../../../api/index.html">SciStanPy API Reference</a></li>
-</ul>
+  </div>
 
-<div class="relations">
-<h3>Related Topics</h3>
-<ul>
-  <li><a href="../../../../../index.html">Documentation overview</a><ul>
-  <li><a href="../../../../index.html">Module code</a><ul>
-  <li><a href="../../../../scistanpy.html">scistanpy</a><ul>
-  </ul></li>
-  </ul></li>
-  </ul></li>
-</ul>
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+
+    <div class="footer-items__start">
+
+        <div class="footer-item">
+
+  <p class="copyright">
+
+      © Copyright 2026, Microsoft Corporation.
+      <br/>
+
+  </p>
 </div>
 
-
-
-
-
-
-
-
-        </div>
-      </div>
-      <div class="clearer"></div>
-    </div>
-    <div class="footer">
-      &#169;2025, Microsoft Corporation.
-
-      |
-      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 8.3.0</a>
-      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
-
     </div>
 
 
 
+    <div class="footer-items__end">
 
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.3.0.
+  </p>
+</div>
+
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+
+    </div>
+
+</div>
+
+  </footer>
   </body>
 </html>

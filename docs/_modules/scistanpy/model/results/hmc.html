@@ -1,34 +1,417 @@
 <!DOCTYPE html>
 
-<html lang="en" data-content_root="../../../../">
+
+<html lang="en" data-content_root="../../../../" >
+
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>scistanpy.model.results.hmc &#8212; SciStanPy Alpha documentation</title>
-    <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=5ecbeea2" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/basic.css?v=b08954a9" />
-    <link rel="stylesheet" type="text/css" href="../../../../_static/alabaster.css?v=27fed22d" />
-    <script src="../../../../_static/documentation_options.js?v=6b921976"></script>
+    <title>scistanpy.model.results.hmc &#8212; SciStanPy</title>
+
+
+
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css?v=8cd3d715" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=4295b905" />
+
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../../../_static/documentation_options.js?v=1983794d"></script>
     <script src="../../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../../_static/copybutton.js?v=fd10adb8"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/scistanpy/model/results/hmc';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="author" title="About these documents" href="../../../../about.html" />
     <link rel="index" title="Index" href="../../../../genindex.html" />
     <link rel="search" title="Search" href="../../../../search.html" />
-
-  <link rel="stylesheet" href="../../../../_static/custom.css" type="text/css" />
-
-
-
-
-
-  </head><body>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.0.41" />
 
 
-    <div class="document">
-      <div class="documentwrapper">
-        <div class="bodywrapper">
+    <script src="../../../../_static/searchtools.js"></script>
+    <script src="../../../../_static/language_data.js"></script>
+    <script src="../../../../searchindex.js"></script>
+
+  </head>
+  <body data-default-mode="">
 
 
-          <div class="body" role="main">
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+
+  <div id="pst-scroll-pixel-helper"></div>
+
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+
+
+
+  <dialog id="pst-search-dialog">
+
+<form class="bd-search d-flex align-items-center"
+      action="../../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+
+
+  <div class=" navbar-header-items__start">
+
+      <div class="navbar-item">
+
+
+
+
+
+<a class="navbar-brand logo" href="../../../../index.html">
+
+
+
+
+
+
+    <p class="title logo__title">SciStanPy</p>
+
+</a></div>
+
+  </div>
+
+  <div class=" navbar-header-items">
+
+    <div class="me-auto navbar-header-items__center">
+
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../background/index.html">
+    Background
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+
+    </div>
+
+
+    <div class="navbar-header-items__end">
+
+        <div class="navbar-item navbar-persistent--container">
+
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+
+
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+
+
+
+
+
+
+
+
+          <a href="https://github.com/microsoft/scistanpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+
+    </div>
+
+  </div>
+
+
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+
+
+
+</div>
+
+    </header>
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+
+
+
+
+
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+
+
+
+  <div class="sidebar-header-items sidebar-primary__section">
+
+
+      <div class="sidebar-header-items__center">
+
+
+
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../getting_started/index.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../user_guide/index.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../examples/index.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../background/index.html">
+    Background
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../api/index.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../../about.html">
+    About
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+
+
+      </div>
+
+
+
+      <div class="sidebar-header-items__end">
+
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+
+
+
+
+
+
+
+
+          <a href="https://github.com/microsoft/scistanpy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+
+      </div>
+
+  </div>
+
+
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+
+      <main id="main-content" class="bd-main" role="main">
+
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+
+    <div class="header-article-items__start">
+
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+
+    <li class="breadcrumb-item"><a href="../../../index.html" class="nav-link">Module code</a></li>
+
+
+    <li class="breadcrumb-item"><a href="../../../scistanpy.html" class="nav-link">scistanpy</a></li>
+
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">scistanpy.model.results.hmc</span></li>
+  </ul>
+</nav>
+</div>
+
+    </div>
+
+
+</div>
+</div>
+
+
+
+
+<div id="searchbox"></div>
+                <article class="bd-article">
 
   <h1>Source code for scistanpy.model.results.hmc</h1><div class="highlight"><pre>
 <span></span><span class="c1"># Copyright (c) Microsoft Corporation.</span>
@@ -42,7 +425,7 @@
 <span class="sd">for model validation and troubleshooting.</span>
 
 <span class="sd">The module centers around the :py:class:`~scistanpy.model.results.hmc.SampleResults`</span>
-<span class="sd">class, which extends :py:class:`~scistanpy.model.results.MLEInferenceRes` to provide</span>
+<span class="sd">class, which extends :py:class:`~scistanpy.model.results.base_classes.InferenceRes` to provide</span>
 <span class="sd">HMC-specific functionality including convergence diagnostics, sample quality assessment,</span>
 <span class="sd">and specialized visualization tools for identifying problematic parameters and sampling</span>
 <span class="sd">behavior.</span>
@@ -70,14 +453,17 @@
 <span class="sd">memory efficiency and computational performance for complex models.</span>
 <span class="sd">&quot;&quot;&quot;</span>
 
+<span class="c1"># pylint: disable=invalid-name</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os.path</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">glob</span><span class="w"> </span><span class="kn">import</span> <span class="n">glob</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Generator</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">overload</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Generator</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">overload</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">arviz</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">az</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">h5netcdf</span>
@@ -106,52 +492,6 @@
     <span class="kn">from</span><span class="w"> </span><span class="nn">scistanpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Model</span><span class="p">,</span> <span class="n">custom_types</span>
 
 <span class="c1"># pylint: disable=too-many-lines</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_symmetrize_quantiles</span><span class="p">(</span>
-    <span class="n">quantiles</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">custom_types</span><span class="o">.</span><span class="n">Float</span><span class="p">],</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">custom_types</span><span class="o">.</span><span class="n">Float</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Symmetrize and validate quantile sequences for plotting.</span>
-
-<span class="sd">    This utility function takes a sequence of quantiles and creates a symmetric</span>
-<span class="sd">    set by adding complementary quantiles and ensuring the median is included.</span>
-<span class="sd">    It also validates that all quantiles are properly bounded.</span>
-
-<span class="sd">    :param quantiles: Sequence of quantile values between 0 and 1</span>
-<span class="sd">    :type quantiles: Sequence[custom_types.Float]</span>
-
-<span class="sd">    :returns: Symmetrized and sorted list of quantiles including median</span>
-<span class="sd">    :rtype: list[custom_types.Float]</span>
-
-<span class="sd">    :raises ValueError: If quantiles are not between 0 and 1</span>
-<span class="sd">    :raises AssertionError: If result doesn&#39;t have odd length or include median</span>
-
-<span class="sd">    The function ensures:</span>
-<span class="sd">    - All quantiles are between 0 and 1 (exclusive)</span>
-<span class="sd">    - Complementary quantiles are added (e.g., 0.1 → 0.1, 0.9)</span>
-<span class="sd">    - Median (0.5) is always included</span>
-<span class="sd">    - Result has odd length for symmetric confidence intervals</span>
-
-<span class="sd">    Example:</span>
-<span class="sd">        &gt;&gt;&gt; quantiles = _symmetrize_quantiles([0.1, 0.2])</span>
-<span class="sd">        &gt;&gt;&gt; # Returns [0.1, 0.2, 0.5, 0.8, 0.9]</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="c1"># Get the quantiles</span>
-    <span class="n">quantiles</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">quantiles</span><span class="p">)</span> <span class="o">|</span> <span class="p">{</span><span class="mi">1</span> <span class="o">-</span> <span class="n">q</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">quantiles</span><span class="p">}</span> <span class="o">|</span> <span class="p">{</span><span class="mf">0.5</span><span class="p">})</span>
-
-    <span class="c1"># Check that the quantiles are between 0 and 1</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="mi">0</span> <span class="o">&lt;</span> <span class="n">q</span> <span class="o">&lt;</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">quantiles</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="s2">&quot;Quantiles must be between 0 and 1. Please provide a valid list of &quot;</span>
-            <span class="s2">&quot;quantiles.&quot;</span>
-        <span class="p">)</span>
-
-    <span class="c1"># Check that the quantiles are odd in number and include 0.5</span>
-    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">quantiles</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">&quot;Quantiles must be odd in number&quot;</span>
-    <span class="n">median_ind</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">quantiles</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
-    <span class="k">assert</span> <span class="n">quantiles</span><span class="p">[</span><span class="n">median_ind</span><span class="p">]</span> <span class="o">==</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">&quot;Quantiles must include 0.5&quot;</span>
-
-    <span class="k">return</span> <span class="n">quantiles</span>
 
 
 <div class="viewcode-block" id="VariableAnalyzer">
@@ -585,10 +925,11 @@
         <span class="c1"># The number of chains is per thread. We want the number of chains total</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">num_chains</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="o">.</span><span class="n">runset</span><span class="o">.</span><span class="n">csv_files</span><span class="p">)</span>
 
-        <span class="c1"># How many samples are we expecting?</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">num_draws</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">[</span><span class="s2">&quot;num_samples&quot;</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">[</span><span class="s2">&quot;num_warmup&quot;</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">[</span><span class="s2">&quot;save_warmup&quot;</span><span class="p">]</span> <span class="k">else</span> <span class="mi">0</span>
-        <span class="p">)</span>
+        <span class="c1"># Post-warmup draws go to the main groups; saved warmup draws go to the</span>
+        <span class="c1"># `warmup_*` groups. CmdStanPy&#39;s counts account for thinning.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">num_draws</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">num_draws_sampling</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">[</span><span class="s2">&quot;save_warmup&quot;</span><span class="p">]:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">num_warmup_draws</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">num_draws_warmup</span>
 
         <span class="c1"># Argsort the columns for each variable such that the columns are in row-major</span>
         <span class="c1"># order. This is important for efficiently saving to the HDF5 file.</span>
@@ -650,7 +991,9 @@
         <span class="c1"># Run inherited method</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_write_attributes</span><span class="p">(</span><span class="n">netcdf_file</span><span class="p">)</span>
 
-        <span class="c1"># Write attributes to the file</span>
+        <span class="c1"># Write attributes to the file. Some are specific to NUTS and absent when,</span>
+        <span class="c1"># e.g., the fixed_param sampler is used.</span>
+        <span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">cmdstan_config</span>
         <span class="k">for</span> <span class="n">attr</span> <span class="ow">in</span> <span class="p">(</span>
             <span class="s2">&quot;stan_version_major&quot;</span><span class="p">,</span>
             <span class="s2">&quot;stan_version_minor&quot;</span><span class="p">,</span>
@@ -661,6 +1004,7 @@
             <span class="s2">&quot;num_samples&quot;</span><span class="p">,</span>
             <span class="s2">&quot;num_warmup&quot;</span><span class="p">,</span>
             <span class="s2">&quot;save_warmup&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;thin&quot;</span><span class="p">,</span>
             <span class="s2">&quot;max_depth&quot;</span><span class="p">,</span>
             <span class="s2">&quot;num_chains&quot;</span><span class="p">,</span>
             <span class="s2">&quot;data_file&quot;</span><span class="p">,</span>
@@ -670,44 +1014,85 @@
             <span class="s2">&quot;num_threads&quot;</span><span class="p">,</span>
             <span class="s2">&quot;stanc_version&quot;</span><span class="p">,</span>
         <span class="p">):</span>
-            <span class="n">netcdf_file</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">cmdstan_config</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">attr</span> <span class="ow">in</span> <span class="n">config</span><span class="p">:</span>
+                <span class="n">netcdf_file</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span> <span class="o">=</span> <span class="n">config</span><span class="p">[</span><span class="n">attr</span><span class="p">]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_create_netcdf_groups</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">netcdf_file</span><span class="p">:</span> <span class="n">h5netcdf</span><span class="o">.</span><span class="n">File</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">h5netcdf</span><span class="o">.</span><span class="n">Group</span><span class="p">]:</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">build_varname_maps</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="p">(</span>
+            <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">h5netcdf</span><span class="o">.</span><span class="n">Variable</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">h5netcdf</span><span class="o">.</span><span class="n">Variable</span><span class="p">]]</span>
+        <span class="p">):</span>
+<span class="w">            </span><span class="sd">&quot;&quot;&quot;Build mappings between variable names and NetCDF dataset objects.&quot;&quot;&quot;</span>
+            <span class="c1"># Variables to populate</span>
+            <span class="n">temp_varname_to_dset</span> <span class="o">=</span> <span class="p">{}</span>
+            <span class="n">temp_varname_to_warmup_dset</span> <span class="o">=</span> <span class="p">{}</span>
+
+            <span class="c1"># Loop over all method variables and create corresponding datasets</span>
+            <span class="k">for</span> <span class="n">varname</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">method_vars</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span>
+
+                <span class="c1"># Variable kwargs</span>
+                <span class="n">var_kwargs</span> <span class="o">=</span> <span class="p">{</span>
+                    <span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="n">varname</span><span class="p">,</span>
+                    <span class="s2">&quot;dimensions&quot;</span><span class="p">:</span> <span class="p">(</span><span class="s2">&quot;chain&quot;</span><span class="p">,</span> <span class="s2">&quot;draw&quot;</span><span class="p">),</span>
+                    <span class="s2">&quot;dtype&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">method_var_dtypes</span><span class="p">[</span><span class="n">varname</span><span class="p">],</span>
+                    <span class="s2">&quot;chunks&quot;</span><span class="p">:</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_chains</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_draws</span><span class="p">),</span>
+                <span class="p">}</span>
+
+                <span class="c1"># We always create the dataset for the variable in the main group</span>
+                <span class="n">temp_varname_to_dset</span><span class="p">[</span><span class="n">varname</span><span class="p">]</span> <span class="o">=</span> <span class="n">groups</span><span class="p">[</span>
+                    <span class="s2">&quot;metadata_group&quot;</span>
+                <span class="p">]</span><span class="o">.</span><span class="n">create_variable</span><span class="p">(</span><span class="o">**</span><span class="n">var_kwargs</span><span class="p">)</span>
+
+                <span class="c1"># If we have warmup draws, we also create a warmup group variable</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_warmup_draws</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="n">var_kwargs</span> <span class="o">=</span> <span class="n">var_kwargs</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+                    <span class="n">var_kwargs</span><span class="p">[</span><span class="s2">&quot;chunks&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_chains</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_warmup_draws</span><span class="p">)</span>
+                    <span class="n">temp_varname_to_warmup_dset</span><span class="p">[</span><span class="n">varname</span><span class="p">]</span> <span class="o">=</span> <span class="n">groups</span><span class="p">[</span>
+                        <span class="s2">&quot;warmup_metadata_group&quot;</span>
+                    <span class="p">]</span><span class="o">.</span><span class="n">create_variable</span><span class="p">(</span><span class="o">**</span><span class="n">var_kwargs</span><span class="p">)</span>
+
+            <span class="k">return</span> <span class="n">temp_varname_to_dset</span><span class="p">,</span> <span class="n">temp_varname_to_warmup_dset</span>
 
         <span class="c1"># Run inherited method to get the basic groups</span>
         <span class="n">groups</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_create_netcdf_groups</span><span class="p">(</span><span class="n">netcdf_file</span><span class="p">)</span>
 
         <span class="c1"># Build the meta data group</span>
         <span class="n">groups</span><span class="p">[</span><span class="s2">&quot;metadata_group&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">netcdf_file</span><span class="o">.</span><span class="n">create_group</span><span class="p">(</span><span class="s2">&quot;sample_stats&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_warmup_draws</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">groups</span><span class="p">[</span><span class="s2">&quot;warmup_metadata_group&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_warmup_group</span><span class="p">(</span>
+                <span class="n">netcdf_file</span><span class="p">,</span> <span class="s2">&quot;warmup_sample_stats&quot;</span>
+            <span class="p">)</span>
 
-        <span class="c1"># Get the data types for the method and stan variables</span>
+        <span class="c1"># Get the data types for the method and stan variables. Only the method</span>
+        <span class="c1"># variables reported by the sampler are kept (e.g., the fixed_param sampler</span>
+        <span class="c1"># reports only `lp__` and `accept_stat__`).</span>
         <span class="c1"># pylint: disable=protected-access</span>
+        <span class="n">float_type</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="n">_NP_TYPE_MAP</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">][</span><span class="s2">&quot;float&quot;</span><span class="p">]</span>
+        <span class="n">int_type</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="n">_NP_TYPE_MAP</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">][</span><span class="s2">&quot;int&quot;</span><span class="p">]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">method_var_dtypes</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">&quot;lp__&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="n">_NP_TYPE_MAP</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">][</span><span class="s2">&quot;float&quot;</span><span class="p">],</span>
-            <span class="s2">&quot;accept_stat__&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="n">_NP_TYPE_MAP</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">][</span><span class="s2">&quot;float&quot;</span><span class="p">],</span>
-            <span class="s2">&quot;stepsize__&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="n">_NP_TYPE_MAP</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">][</span><span class="s2">&quot;float&quot;</span><span class="p">],</span>
-            <span class="s2">&quot;treedepth__&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="n">_NP_TYPE_MAP</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">][</span><span class="s2">&quot;int&quot;</span><span class="p">],</span>
-            <span class="s2">&quot;n_leapfrog__&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="n">_NP_TYPE_MAP</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">][</span><span class="s2">&quot;int&quot;</span><span class="p">],</span>
-            <span class="s2">&quot;divergent__&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="n">_NP_TYPE_MAP</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">][</span><span class="s2">&quot;int&quot;</span><span class="p">],</span>
-            <span class="s2">&quot;energy__&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="n">_NP_TYPE_MAP</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">precision</span><span class="p">][</span><span class="s2">&quot;float&quot;</span><span class="p">],</span>
+            <span class="n">varname</span><span class="p">:</span> <span class="n">dtype</span>
+            <span class="k">for</span> <span class="n">varname</span><span class="p">,</span> <span class="n">dtype</span> <span class="ow">in</span> <span class="p">{</span>
+                <span class="s2">&quot;lp__&quot;</span><span class="p">:</span> <span class="n">float_type</span><span class="p">,</span>
+                <span class="s2">&quot;accept_stat__&quot;</span><span class="p">:</span> <span class="n">float_type</span><span class="p">,</span>
+                <span class="s2">&quot;stepsize__&quot;</span><span class="p">:</span> <span class="n">float_type</span><span class="p">,</span>
+                <span class="s2">&quot;treedepth__&quot;</span><span class="p">:</span> <span class="n">int_type</span><span class="p">,</span>
+                <span class="s2">&quot;n_leapfrog__&quot;</span><span class="p">:</span> <span class="n">int_type</span><span class="p">,</span>
+                <span class="s2">&quot;divergent__&quot;</span><span class="p">:</span> <span class="n">int_type</span><span class="p">,</span>
+                <span class="s2">&quot;energy__&quot;</span><span class="p">:</span> <span class="n">float_type</span><span class="p">,</span>
+            <span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">varname</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">method_vars</span>
         <span class="p">}</span>
 
         <span class="c1"># Create variables for each of the method variables. Build a mapping</span>
         <span class="c1"># from the variable name to the dataset object. We store all of the</span>
         <span class="c1"># method variables with a single chunk.</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">varname_to_dset</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
-            <span class="p">{</span>
-                <span class="n">varname</span><span class="p">:</span> <span class="n">groups</span><span class="p">[</span><span class="s2">&quot;metadata_group&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">create_variable</span><span class="p">(</span>
-                    <span class="n">name</span><span class="o">=</span><span class="n">varname</span><span class="p">,</span>
-                    <span class="n">dimensions</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;chain&quot;</span><span class="p">,</span> <span class="s2">&quot;draw&quot;</span><span class="p">),</span>
-                    <span class="n">dtype</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">method_var_dtypes</span><span class="p">[</span><span class="n">varname</span><span class="p">],</span>
-                    <span class="n">chunks</span><span class="o">=</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">num_chains</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_draws</span><span class="p">),</span>
-                <span class="p">)</span>
-                <span class="k">for</span> <span class="n">varname</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">method_vars</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span>
-            <span class="p">}</span>
-        <span class="p">)</span>
+        <span class="n">varname_to_dset</span><span class="p">,</span> <span class="n">varname_to_warmup_dset</span> <span class="o">=</span> <span class="n">build_varname_maps</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">varname_to_dset</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">varname_to_dset</span><span class="p">)</span>
+
+        <span class="c1"># Create warmup datasets if we have warmup draws</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_warmup_draws</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">varname_to_warmup_dset</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">varname_to_warmup_dset</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="n">groups</span>
 
@@ -716,13 +1101,14 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Generator</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">npt</span><span class="o">.</span><span class="n">NDArray</span><span class="p">]],</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
 
         <span class="c1"># Now we populate the datasets with the data from the csv files</span>
+        <span class="n">n_rows</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_warmup_draws</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_draws</span>
         <span class="k">for</span> <span class="n">chain_ind</span><span class="p">,</span> <span class="n">csv_file</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span>
             <span class="n">tqdm</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">runset</span><span class="o">.</span><span class="n">csv_files</span><span class="p">),</span> <span class="n">desc</span><span class="o">=</span><span class="s2">&quot;Converting CSV to NetCDF&quot;</span><span class="p">)</span>
         <span class="p">):</span>
             <span class="k">for</span> <span class="n">draw_ind</span><span class="p">,</span> <span class="n">draw</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span>
                 <span class="n">tqdm</span><span class="p">(</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">_parse_csv</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="n">csv_file</span><span class="p">),</span>
-                    <span class="n">total</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">num_draws</span><span class="p">,</span>
+                    <span class="n">total</span><span class="o">=</span><span class="n">n_rows</span><span class="p">,</span>
                     <span class="n">desc</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;Processing chain </span><span class="si">{</span><span class="n">chain_ind</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span>
                     <span class="n">leave</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
                     <span class="n">position</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
@@ -731,7 +1117,7 @@
                 <span class="k">yield</span> <span class="n">chain_ind</span><span class="p">,</span> <span class="n">draw_ind</span><span class="p">,</span> <span class="n">draw</span>
 
             <span class="c1"># We must have all the draws for this chain</span>
-            <span class="k">assert</span> <span class="n">draw_ind</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">num_draws</span> <span class="o">-</span> <span class="mi">1</span>  <span class="c1"># pylint: disable=W0631</span>
+            <span class="k">assert</span> <span class="n">draw_ind</span> <span class="o">==</span> <span class="n">n_rows</span> <span class="o">-</span> <span class="mi">1</span>  <span class="c1"># pylint: disable=W0631</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_parse_csv</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">filename</span><span class="p">:</span> <span class="nb">str</span>
@@ -748,6 +1134,28 @@
 <span class="sd">        row into properly typed and shaped NumPy arrays according to the</span>
 <span class="sd">        variable specifications determined during initialization.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Columns, row-major column order, shape, and dtype of every variable</span>
+        <span class="n">metadata</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">metadata</span>
+        <span class="n">layout</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="p">(</span>
+                <span class="n">varname</span><span class="p">,</span>
+                <span class="nb">slice</span><span class="p">(</span><span class="n">var</span><span class="o">.</span><span class="n">start_idx</span><span class="p">,</span> <span class="n">var</span><span class="o">.</span><span class="n">end_idx</span><span class="p">),</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">varname_to_column_order</span><span class="p">[</span><span class="n">varname</span><span class="p">],</span>
+                <span class="n">var</span><span class="o">.</span><span class="n">dimensions</span><span class="p">,</span>
+                <span class="n">dtype</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">varname</span><span class="p">,</span> <span class="n">dtype</span> <span class="ow">in</span> <span class="n">itertools</span><span class="o">.</span><span class="n">chain</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">method_var_dtypes</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">var_dtypes</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">var</span> <span class="ow">in</span> <span class="p">(</span>
+                <span class="p">(</span>
+                    <span class="n">metadata</span><span class="o">.</span><span class="n">stan_vars</span>
+                    <span class="k">if</span> <span class="n">varname</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">var_dtypes</span>
+                    <span class="k">else</span> <span class="n">metadata</span><span class="o">.</span><span class="n">method_vars</span>
+                <span class="p">)[</span><span class="n">varname</span><span class="p">],</span>
+            <span class="p">)</span>
+        <span class="p">]</span>
+        <span class="n">n_columns</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">column_names</span><span class="p">)</span>
 
         <span class="c1"># Start parsing the file line by line</span>
         <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s2">&quot;r&quot;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">csv_file</span><span class="p">:</span>
@@ -757,37 +1165,23 @@
                 <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;#&quot;</span><span class="p">)</span> <span class="ow">or</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;lp__&quot;</span><span class="p">):</span>
                     <span class="k">continue</span>
 
-                <span class="c1"># Split the components of the line</span>
-                <span class="n">vals</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">&quot;,&quot;</span><span class="p">)</span>
+                <span class="c1"># Parse the whole row at once. Some numbers are stored in scientific</span>
+                <span class="c1"># notation and integers are stored as floats, so we parse as floats.</span>
+                <span class="n">vals</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fromstring</span><span class="p">(</span><span class="n">line</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s2">&quot;,&quot;</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">vals</span><span class="p">)</span> <span class="o">!=</span> <span class="n">n_columns</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                        <span class="sa">f</span><span class="s2">&quot;Expected </span><span class="si">{</span><span class="n">n_columns</span><span class="si">}</span><span class="s2"> values per row in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">, found &quot;</span>
+                        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">vals</span><span class="p">)</span><span class="si">}</span><span class="s2">.&quot;</span>
+                    <span class="p">)</span>
 
-                <span class="c1"># Build the arrays for each variable</span>
+                <span class="c1"># Slice out each variable, reorder its values to a flattened</span>
+                <span class="c1"># row-major array, reshape it, and convert it to its final type</span>
                 <span class="n">processed_vals</span> <span class="o">=</span> <span class="p">{}</span>
-                <span class="k">for</span> <span class="n">varname</span><span class="p">,</span> <span class="n">dtype</span> <span class="ow">in</span> <span class="n">itertools</span><span class="o">.</span><span class="n">chain</span><span class="p">(</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">method_var_dtypes</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">var_dtypes</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-                <span class="p">):</span>
-
-                    <span class="c1"># Get the variable object from the metadata</span>
-                    <span class="n">var</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">results</span><span class="o">.</span><span class="n">metadata</span><span class="p">,</span>
-                        <span class="s2">&quot;stan_vars&quot;</span> <span class="k">if</span> <span class="n">varname</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">var_dtypes</span> <span class="k">else</span> <span class="s2">&quot;method_vars&quot;</span><span class="p">,</span>
-                    <span class="p">)[</span><span class="n">varname</span><span class="p">]</span>
-
-                    <span class="c1"># Using that variable object, slice out the data, convert to</span>
-                    <span class="c1"># an appropriately typed numpy array, reorder it such that it</span>
-                    <span class="c1"># is a flattened row-major array, then reshape it to the final</span>
-                    <span class="c1"># shape. Note that we convert to a float first followed by a</span>
-                    <span class="c1"># conversion to the final type. This is because some numbers</span>
-                    <span class="c1"># are stored in the CSV as scientific notation.</span>
-                    <span class="n">processed_val</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
-                        <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">val</span><span class="p">)</span> <span class="k">for</span> <span class="n">val</span> <span class="ow">in</span> <span class="n">vals</span><span class="p">[</span><span class="n">var</span><span class="o">.</span><span class="n">start_idx</span> <span class="p">:</span> <span class="n">var</span><span class="o">.</span><span class="n">end_idx</span><span class="p">]]</span>
-                    <span class="p">)[</span><span class="bp">self</span><span class="o">.</span><span class="n">varname_to_column_order</span><span class="p">[</span><span class="n">varname</span><span class="p">]]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">var</span><span class="o">.</span><span class="n">dimensions</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">varname</span><span class="p">,</span> <span class="n">columns</span><span class="p">,</span> <span class="n">column_order</span><span class="p">,</span> <span class="n">dims</span><span class="p">,</span> <span class="n">dtype</span> <span class="ow">in</span> <span class="n">layout</span><span class="p">:</span>
+                    <span class="n">processed_val</span> <span class="o">=</span> <span class="n">vals</span><span class="p">[</span><span class="n">columns</span><span class="p">][</span><span class="n">column_order</span><span class="p">]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">dims</span><span class="p">)</span>
                     <span class="k">if</span> <span class="nb">issubclass</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">integer</span><span class="p">):</span>
                         <span class="n">processed_val</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">rint</span><span class="p">(</span><span class="n">processed_val</span><span class="p">)</span>
-                    <span class="n">processed_val</span> <span class="o">=</span> <span class="n">processed_val</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="s2">&quot;C&quot;</span><span class="p">)</span>
-
-                    <span class="c1"># Confirm that the array is c-contiguous and record</span>
-                    <span class="k">assert</span> <span class="n">processed_val</span><span class="o">.</span><span class="n">flags</span><span class="p">[</span><span class="s2">&quot;C_CONTIGUOUS&quot;</span><span class="p">]</span>
-                    <span class="n">processed_vals</span><span class="p">[</span><span class="n">varname</span><span class="p">]</span> <span class="o">=</span> <span class="n">processed_val</span>
+                    <span class="n">processed_vals</span><span class="p">[</span><span class="n">varname</span><span class="p">]</span> <span class="o">=</span> <span class="n">processed_val</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">dtype</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="s2">&quot;C&quot;</span><span class="p">)</span>
 
                 <span class="c1"># Yield the processed values for this line</span>
                 <span class="k">yield</span> <span class="n">processed_vals</span></div>
@@ -801,7 +1195,7 @@
 <span class="sd">    never be instantiated directly. Instead, use the `from_disk` method to load the</span>
 <span class="sd">    appropriate results object from disk.</span>
 
-<span class="sd">    This class extends MLEInferenceRes to provide specialized functionality</span>
+<span class="sd">    This class extends InferenceRes to provide specialized functionality</span>
 <span class="sd">    for analyzing Hamiltonian Monte Carlo sampling results from Stan. It offers</span>
 <span class="sd">    comprehensive diagnostic capabilities, interactive visualization tools,</span>
 <span class="sd">    and efficient data management for large MCMC datasets.</span>
@@ -821,7 +1215,7 @@
 <span class="sd">    :param use_dask: Whether to use Dask for computation. Defaults to False.</span>
 <span class="sd">    :type use_dask: bool</span>
 <span class="sd">    :param output_filename: Output NetCDF filename. Defaults to None.</span>
-<span class="sd">    :type output_filename: Optional[Union[str, os.PathLike]]</span>
+<span class="sd">    :type output_filename: Optional[str]</span>
 
 <span class="sd">    The class provides comprehensive functionality for:</span>
 
@@ -876,14 +1270,25 @@
         <span class="n">inference_obj</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">az</span><span class="o">.</span><span class="n">InferenceData</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">mib_per_chunk</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">use_dask</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-        <span class="n">output_filename</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">output_filename</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Initializes the SampleResults object by setting up the necessary parameters.&quot;&quot;&quot;</span>
         <span class="c1"># If no filename is provided, we create one based on the csv files</span>
-        <span class="n">output_filename</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">output_filename</span>
-            <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">commonprefix</span><span class="p">(</span><span class="n">results</span><span class="o">.</span><span class="n">runset</span><span class="o">.</span><span class="n">csv_files</span><span class="p">)</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">&quot;_&quot;</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot;.nc&quot;</span>
-        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">output_filename</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">csv_files</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">CmdStanMCMC</span><span class="p">):</span>
+                <span class="n">csv_files</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">runset</span><span class="o">.</span><span class="n">csv_files</span>
+            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+                <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">for</span> <span class="n">res</span> <span class="ow">in</span> <span class="n">results</span><span class="p">):</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                        <span class="s2">&quot;If `results` is a list, all elements must be strings representing &quot;</span>
+                        <span class="s2">&quot;file paths.&quot;</span>
+                    <span class="p">)</span>
+                <span class="n">csv_files</span> <span class="o">=</span> <span class="n">results</span>
+            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">&quot;*&quot;</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
+                <span class="n">csv_files</span> <span class="o">=</span> <span class="n">glob</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">csv_files</span><span class="p">:</span>
+                <span class="n">output_filename</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">commonprefix</span><span class="p">(</span><span class="n">csv_files</span><span class="p">)</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">&quot;_&quot;</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot;.nc&quot;</span>
 
         <span class="c1"># Run parent init</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
@@ -901,8 +1306,9 @@
 <a class="viewcode-back" href="../../../../api/model/results/hmc.html#scistanpy.model.results.hmc.SampleResults.calculate_diagnostics">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">calculate_diagnostics</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Shortcut to running</span>
-<span class="sd">        :py:meth:`~scistanpy.model.results.mle.MLEInferenceRes.calculate_summaries`</span>
-<span class="sd">        with ``kind=&quot;diagnostics&quot;`` and no other arguments.</span>
+<span class="sd">        :py:meth:`~scistanpy.model.results.base_classes.InferenceRes.calculate_summaries`</span>
+<span class="sd">        with ``kind=&quot;diagnostics&quot;`` and no rounding, so that diagnostic tests use</span>
+<span class="sd">        exact values.</span>
 
 <span class="sd">        :returns: Dataset containing diagnostic metrics</span>
 <span class="sd">        :rtype: xr.Dataset</span>
@@ -910,7 +1316,7 @@
 <span class="sd">        The method is designed as a simple interface for users who only need</span>
 <span class="sd">        diagnostic information without summary statistics.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculate_summaries</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="s2">&quot;diagnostics&quot;</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">calculate_summaries</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="s2">&quot;diagnostics&quot;</span><span class="p">,</span> <span class="n">round_to</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="SampleResults.evaluate_sample_stats">
@@ -918,15 +1324,12 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">evaluate_sample_stats</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">max_tree_depth</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">ebfmi_thresh</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Float</span> <span class="o">=</span> <span class="n">DEFAULT_EBFMI_THRESH</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Evaluate sample-level diagnostic statistics for MCMC quality assessment.</span>
 
 <span class="sd">        :param max_tree_depth: Maximum tree depth threshold. Uses model default if None.</span>
 <span class="sd">            Defaults to None.</span>
 <span class="sd">        :type max_tree_depth: Optional[custom_types.Integer]</span>
-<span class="sd">        :param ebfmi_thresh: E-BFMI threshold for energy diagnostics. Defaults to 0.2.</span>
-<span class="sd">        :type ebfmi_thresh: custom_types.Float</span>
 
 <span class="sd">        :returns: Dataset with boolean arrays indicating test failures</span>
 <span class="sd">        :rtype: xr.Dataset</span>
@@ -936,7 +1339,6 @@
 <span class="sd">        when samples exhibit the following characteristics:</span>
 
 <span class="sd">        - **Tree Depth**: Sample reached maximum tree depth (saturation)</span>
-<span class="sd">        - **E-BFMI**: Energy-based fraction of missing information below threshold</span>
 <span class="sd">        - **Divergence**: Sample diverged during Hamiltonian dynamics</span>
 
 <span class="sd">        The resulting boolean arrays have ``True`` values indicating failed samples</span>
@@ -944,7 +1346,7 @@
 <span class="sd">        stored in the &#39;sample_diagnostic_tests&#39; group of the InferenceData object.</span>
 
 <span class="sd">        Example:</span>
-<span class="sd">            &gt;&gt;&gt; sample_tests = results.evaluate_sample_stats(ebfmi_thresh=0.15)</span>
+<span class="sd">            &gt;&gt;&gt; sample_tests = results.evaluate_sample_stats()</span>
 <span class="sd">            &gt;&gt;&gt; n_diverged = sample_tests.diverged.sum().item()</span>
 <span class="sd">            &gt;&gt;&gt; print(f&quot;Number of divergent samples: {n_diverged}&quot;)</span>
 <span class="sd">        &quot;&quot;&quot;</span>
@@ -954,9 +1356,9 @@
             <span class="n">max_tree_depth</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inference_obj</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">&quot;max_depth&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
 
         <span class="c1"># Run all tests and build a dataset</span>
+        <span class="c1"># pylint: disable=no-member</span>
         <span class="n">sample_tests</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(</span>
             <span class="p">{</span>
-                <span class="s2">&quot;low_ebfmi&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">inference_obj</span><span class="o">.</span><span class="n">sample_stats</span><span class="o">.</span><span class="n">energy__</span> <span class="o">&lt;</span> <span class="n">ebfmi_thresh</span><span class="p">,</span>
                 <span class="s2">&quot;max_tree_depth_reached&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">inference_obj</span><span class="o">.</span><span class="n">sample_stats</span><span class="o">.</span><span class="n">treedepth__</span>
                 <span class="o">==</span> <span class="n">max_tree_depth</span><span class="p">,</span>
                 <span class="s2">&quot;diverged&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">inference_obj</span><span class="o">.</span><span class="n">sample_stats</span><span class="o">.</span><span class="n">divergent__</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span>
@@ -964,10 +1366,70 @@
         <span class="p">)</span>
         <span class="c1"># pylint: enable=no-member</span>
 
-        <span class="c1"># Add the new group to the ArviZ object</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_update_group</span><span class="p">(</span><span class="s2">&quot;sample_diagnostic_tests&quot;</span><span class="p">,</span> <span class="n">sample_tests</span><span class="p">)</span>
+        <span class="c1"># Replace rather than merge so that stale tests (e.g., the old per-draw</span>
+        <span class="c1"># `low_ebfmi`) in previously saved results are dropped</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_update_group</span><span class="p">(</span>
+            <span class="s2">&quot;sample_diagnostic_tests&quot;</span><span class="p">,</span>
+            <span class="n">sample_tests</span><span class="p">,</span>
+            <span class="n">force_del</span><span class="o">=</span><span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_obj</span><span class="p">,</span> <span class="s2">&quot;sample_diagnostic_tests&quot;</span><span class="p">),</span>
+        <span class="p">)</span>
 
         <span class="k">return</span> <span class="n">sample_tests</span></div>
+
+
+<div class="viewcode-block" id="SampleResults.evaluate_chain_stats">
+<a class="viewcode-back" href="../../../../api/model/results/hmc.html#scistanpy.model.results.hmc.SampleResults.evaluate_chain_stats">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">evaluate_chain_stats</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">ebfmi_thresh</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Float</span> <span class="o">=</span> <span class="n">DEFAULT_EBFMI_THRESH</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Evaluate chain-level diagnostic statistics for MCMC quality assessment.</span>
+
+<span class="sd">        :param ebfmi_thresh: E-BFMI threshold below which a chain fails. Defaults</span>
+<span class="sd">            to 0.2.</span>
+<span class="sd">        :type ebfmi_thresh: custom_types.Float</span>
+
+<span class="sd">        :returns: Dataset with boolean arrays (dimension ``chain``) indicating test</span>
+<span class="sd">            failures</span>
+<span class="sd">        :rtype: xr.Dataset</span>
+
+<span class="sd">        Currently, the only chain-level test is the energy Bayesian fraction of</span>
+<span class="sd">        missing information (E-BFMI), computed for each chain :math:`c` from the</span>
+<span class="sd">        Hamiltonian energies :math:`E_{c,n}` of its draws as</span>
+
+<span class="sd">        .. math::</span>
+
+<span class="sd">            \\text{E-BFMI}_c = \\frac{\\sum_{n=1}^{N-1}(E_{c,n} - E_{c,n-1})^2}</span>
+<span class="sd">            {\\sum_{n=0}^{N-1}(E_{c,n} - \\bar{E}_c)^2},</span>
+
+<span class="sd">        matching :py:func:`arviz.bfmi`. Low values indicate that momentum</span>
+<span class="sd">        resampling explores the marginal energy distribution inefficiently.</span>
+
+<span class="sd">        E-BFMI values are stored in the &#39;chain_diagnostic_stats&#39; group and the</span>
+<span class="sd">        boolean test results (``True`` indicating failure) in the</span>
+<span class="sd">        &#39;chain_diagnostic_tests&#39; group of the InferenceData object.</span>
+
+<span class="sd">        Example:</span>
+<span class="sd">            &gt;&gt;&gt; chain_tests = results.evaluate_chain_stats(ebfmi_thresh=0.3)</span>
+<span class="sd">            &gt;&gt;&gt; print(f&quot;Chains with low E-BFMI: {chain_tests.low_ebfmi.sum().item()}&quot;)</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># energy__ may be stored at reduced precision; upcast before taking variances</span>
+        <span class="c1"># pylint: disable=no-member</span>
+        <span class="n">energy</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">inference_obj</span><span class="o">.</span><span class="n">sample_stats</span><span class="o">.</span><span class="n">energy__</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+        <span class="c1"># pylint: enable=no-member</span>
+
+        <span class="n">chain_stats</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">(</span>
+            <span class="p">{</span>
+                <span class="s2">&quot;ebfmi&quot;</span><span class="p">:</span> <span class="p">(</span><span class="n">energy</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="s2">&quot;draw&quot;</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">&quot;draw&quot;</span><span class="p">)</span>
+                <span class="o">/</span> <span class="p">((</span><span class="n">energy</span> <span class="o">-</span> <span class="n">energy</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="s2">&quot;draw&quot;</span><span class="p">))</span> <span class="o">**</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="s2">&quot;draw&quot;</span><span class="p">)</span>
+            <span class="p">}</span>
+        <span class="p">)</span>
+        <span class="n">chain_tests</span> <span class="o">=</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">({</span><span class="s2">&quot;low_ebfmi&quot;</span><span class="p">:</span> <span class="n">chain_stats</span><span class="o">.</span><span class="n">ebfmi</span> <span class="o">&lt;</span> <span class="n">ebfmi_thresh</span><span class="p">})</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_update_group</span><span class="p">(</span><span class="s2">&quot;chain_diagnostic_stats&quot;</span><span class="p">,</span> <span class="n">chain_stats</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_update_group</span><span class="p">(</span><span class="s2">&quot;chain_diagnostic_tests&quot;</span><span class="p">,</span> <span class="n">chain_tests</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">chain_tests</span></div>
 
 
 <div class="viewcode-block" id="SampleResults.evaluate_variable_diagnostic_stats">
@@ -975,14 +1437,14 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">evaluate_variable_diagnostic_stats</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">r_hat_thresh</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Float</span> <span class="o">=</span> <span class="n">DEFAULT_RHAT_THRESH</span><span class="p">,</span>
-        <span class="n">ess_thresh</span><span class="o">=</span><span class="n">DEFAULT_ESS_THRESH</span><span class="p">,</span>
+        <span class="n">ess_thresh</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Float</span> <span class="o">=</span> <span class="n">DEFAULT_ESS_THRESH</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">xr</span><span class="o">.</span><span class="n">Dataset</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Evaluate variable-level diagnostic statistics for convergence assessment.</span>
 
 <span class="sd">        :param r_hat_thresh: R-hat threshold for convergence. Defaults to 1.01.</span>
 <span class="sd">        :type r_hat_thresh: custom_types.Float</span>
 <span class="sd">        :param ess_thresh: ESS threshold *per chain*. Defaults to 100.</span>
-<span class="sd">        :type ess_thresh: custom_types.Integer</span>
+<span class="sd">        :type ess_thresh: custom_types.Float</span>
 
 <span class="sd">        :returns: Dataset with boolean arrays indicating variable-level test failures</span>
 <span class="sd">        :rtype: xr.Dataset</span>
@@ -1055,6 +1517,7 @@
 <a class="viewcode-back" href="../../../../api/model/results/hmc.html#scistanpy.model.results.hmc.SampleResults.identify_failed_diagnostics">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">identify_failed_diagnostics</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">silent</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span>
         <span class="s2">&quot;custom_types.StrippedTestRes&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;custom_types.StrippedTestRes&quot;</span><span class="p">,</span>
         <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="s2">&quot;custom_types.StrippedTestRes&quot;</span><span class="p">],</span>
     <span class="p">]:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Identify and report diagnostic test failures with comprehensive summary.</span>
@@ -1062,8 +1525,10 @@
 <span class="sd">        :param silent: Whether to suppress printed output. Defaults to False.</span>
 <span class="sd">        :type silent: bool</span>
 
-<span class="sd">        :returns: Tuple of (sample_failures, variable_failures) dictionaries</span>
-<span class="sd">        :rtype: tuple[custom_types.StrippedTestRes, dict[str, custom_types.StrippedTestRes]]</span>
+<span class="sd">        :returns: Tuple of (sample_failures, chain_failures, variable_failures)</span>
+<span class="sd">            dictionaries</span>
+<span class="sd">        :rtype: tuple[custom_types.StrippedTestRes, custom_types.StrippedTestRes,</span>
+<span class="sd">            dict[str, custom_types.StrippedTestRes]]</span>
 
 <span class="sd">        This method analyzes the results of diagnostic tests and provides both</span>
 <span class="sd">        programmatic access to failure information and human-readable summaries.</span>
@@ -1073,6 +1538,8 @@
 
 <span class="sd">        - **sample_failures**: Dictionary mapping test names to arrays of failed</span>
 <span class="sd">          sample indices</span>
+<span class="sd">        - **chain_failures**: Dictionary mapping test names to arrays of failed</span>
+<span class="sd">          chain indices. Empty if chain-level tests have not been run.</span>
 <span class="sd">        - **variable_failures**: Dictionary mapping metric names to dictionaries</span>
 <span class="sd">          of failed variables</span>
 
@@ -1164,7 +1631,7 @@
 
         <span class="c1"># Different messages for different test types</span>
         <span class="n">message_map</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">&quot;low_ebfmi&quot;</span><span class="p">:</span> <span class="s2">&quot;had a low energy&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;low_ebfmi&quot;</span><span class="p">:</span> <span class="s2">&quot;had a low E-BFMI&quot;</span><span class="p">,</span>
             <span class="s2">&quot;max_tree_depth_reached&quot;</span><span class="p">:</span> <span class="s2">&quot;reached the maximum tree depth&quot;</span><span class="p">,</span>
             <span class="s2">&quot;diverged&quot;</span><span class="p">:</span> <span class="s2">&quot;diverged&quot;</span><span class="p">,</span>
         <span class="p">}</span>
@@ -1175,6 +1642,20 @@
         <span class="n">sample_test_failures</span> <span class="o">=</span> <span class="n">process_test_results</span><span class="p">(</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">inference_obj</span><span class="o">.</span><span class="n">sample_diagnostic_tests</span>
         <span class="p">)</span>
+
+        <span class="c1"># Same for chain-level tests, which are absent from results diagnosed with</span>
+        <span class="c1"># older versions of SciStanPy</span>
+        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">inference_obj</span><span class="p">,</span> <span class="s2">&quot;chain_diagnostic_tests&quot;</span><span class="p">):</span>
+            <span class="n">chain_test_failures</span> <span class="o">=</span> <span class="n">process_test_results</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">inference_obj</span><span class="o">.</span><span class="n">chain_diagnostic_tests</span>
+            <span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                <span class="s2">&quot;No chain-level diagnostic tests found. Run `evaluate_chain_stats` &quot;</span>
+                <span class="s2">&quot;(and `evaluate_sample_stats` to clear outdated sample tests) or &quot;</span>
+                <span class="s2">&quot;rerun `diagnose`.&quot;</span>
+            <span class="p">)</span>
+            <span class="n">chain_test_failures</span> <span class="o">=</span> <span class="p">{}</span>
 
         <span class="c1"># Get the indices of the variable diagnostic tests that failed and the total number</span>
         <span class="c1"># of tests performed</span>
@@ -1189,6 +1670,7 @@
         <span class="c1"># Strip the totals from the test results and package as return values</span>
         <span class="n">res</span> <span class="o">=</span> <span class="p">(</span>
             <span class="n">strip_totals</span><span class="p">(</span><span class="n">sample_test_failures</span><span class="p">),</span>
+            <span class="n">strip_totals</span><span class="p">(</span><span class="n">chain_test_failures</span><span class="p">),</span>
             <span class="p">{</span>
                 <span class="n">metric</span><span class="p">:</span> <span class="n">strip_totals</span><span class="p">(</span><span class="n">failures</span><span class="p">)</span>
                 <span class="k">for</span> <span class="n">metric</span><span class="p">,</span> <span class="n">failures</span> <span class="ow">in</span> <span class="n">variable_test_failures</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
@@ -1199,8 +1681,10 @@
         <span class="k">if</span> <span class="n">silent</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">res</span>
 
-        <span class="c1"># Report sample test failures</span>
+        <span class="c1"># Report sample and chain test failures</span>
         <span class="n">report_test_summary</span><span class="p">(</span><span class="n">sample_test_failures</span><span class="p">,</span> <span class="s2">&quot;sample&quot;</span><span class="p">,</span> <span class="n">prepend_newline</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">chain_test_failures</span><span class="p">:</span>
+            <span class="n">report_test_summary</span><span class="p">(</span><span class="n">chain_test_failures</span><span class="p">,</span> <span class="s2">&quot;chain&quot;</span><span class="p">)</span>
 
         <span class="c1"># Report variable test failures</span>
         <span class="k">for</span> <span class="n">metric</span><span class="p">,</span> <span class="n">failures</span> <span class="ow">in</span> <span class="n">variable_test_failures</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
@@ -1219,14 +1703,17 @@
         <span class="n">ess_thresh</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Float</span> <span class="o">=</span> <span class="n">DEFAULT_ESS_THRESH</span><span class="p">,</span>
         <span class="n">silent</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span>
-        <span class="s2">&quot;custom_types.StrippedTestRes&quot;</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="s2">&quot;custom_types.StrippedTestRes&quot;</span><span class="p">]</span>
+        <span class="s2">&quot;custom_types.StrippedTestRes&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;custom_types.StrippedTestRes&quot;</span><span class="p">,</span>
+        <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="s2">&quot;custom_types.StrippedTestRes&quot;</span><span class="p">],</span>
     <span class="p">]:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Runs the complete MCMC diagnostic pipeline. This involves running, in order:</span>
 
 <span class="sd">        1. :py:meth:`~scistanpy.model.results.hmc.SampleResults.calculate_diagnostics`</span>
 <span class="sd">        2. :py:meth:`~scistanpy.model.results.hmc.SampleResults.evaluate_sample_stats`</span>
-<span class="sd">        3. :py:meth:`~scistanpy.model.results.hmc.SampleResults.evaluate_variable_diagnostic_stats`</span>
-<span class="sd">        4. :py:meth:`~scistanpy.model.results.hmc.SampleResults.identify_failed_diagnostics`</span>
+<span class="sd">        3. :py:meth:`~scistanpy.model.results.hmc.SampleResults.evaluate_chain_stats`</span>
+<span class="sd">        4. :py:meth:`~scistanpy.model.results.hmc.SampleResults.evaluate_variable_diagnostic_stats`</span>
+<span class="sd">        5. :py:meth:`~scistanpy.model.results.hmc.SampleResults.identify_failed_diagnostics`</span>
 
 <span class="sd">        Typically, users will want to use this method rather than calling the individual</span>
 <span class="sd">        methods themselves.</span>
@@ -1234,7 +1721,7 @@
 <span class="sd">        :param max_tree_depth: Maximum tree depth threshold. Uses model default if None.</span>
 <span class="sd">            Defaults to None.</span>
 <span class="sd">        :type max_tree_depth: Optional[custom_types.Integer]</span>
-<span class="sd">        :param ebfmi_thresh: E-BFMI threshold for energy diagnostics. Defaults to 0.2.</span>
+<span class="sd">        :param ebfmi_thresh: Per-chain E-BFMI threshold. Defaults to 0.2.</span>
 <span class="sd">        :type ebfmi_thresh: custom_types.Float</span>
 <span class="sd">        :param r_hat_thresh: R-hat threshold for convergence assessment. Defaults to 1.01.</span>
 <span class="sd">        :type r_hat_thresh: custom_types.Float</span>
@@ -1243,9 +1730,10 @@
 <span class="sd">        :param silent: Whether to suppress diagnostic output. Defaults to False.</span>
 <span class="sd">        :type silent: bool</span>
 
-<span class="sd">        :returns: Tuple of (sample_failures, variable_failures) as returned by</span>
-<span class="sd">            identify_failed_diagnostics</span>
-<span class="sd">        :rtype: tuple[custom_types.StrippedTestRes, dict[str, custom_types.StrippedTestRes]]</span>
+<span class="sd">        :returns: Tuple of (sample_failures, chain_failures, variable_failures) as</span>
+<span class="sd">            returned by identify_failed_diagnostics</span>
+<span class="sd">        :rtype: tuple[custom_types.StrippedTestRes, custom_types.StrippedTestRes,</span>
+<span class="sd">            dict[str, custom_types.StrippedTestRes]]</span>
 
 <span class="sd">        The method provides comprehensive assessment of MCMC sampling quality,</span>
 <span class="sd">        identifying both immediate issues (e.g., divergences, energy problems) and</span>
@@ -1256,9 +1744,8 @@
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="c1"># Run the diagnostics</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">calculate_diagnostics</span><span class="p">()</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">evaluate_sample_stats</span><span class="p">(</span>
-            <span class="n">max_tree_depth</span><span class="o">=</span><span class="n">max_tree_depth</span><span class="p">,</span> <span class="n">ebfmi_thresh</span><span class="o">=</span><span class="n">ebfmi_thresh</span>
-        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">evaluate_sample_stats</span><span class="p">(</span><span class="n">max_tree_depth</span><span class="o">=</span><span class="n">max_tree_depth</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">evaluate_chain_stats</span><span class="p">(</span><span class="n">ebfmi_thresh</span><span class="o">=</span><span class="n">ebfmi_thresh</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">evaluate_variable_diagnostic_stats</span><span class="p">(</span>
             <span class="n">r_hat_thresh</span><span class="o">=</span><span class="n">r_hat_thresh</span><span class="p">,</span> <span class="n">ess_thresh</span><span class="o">=</span><span class="n">ess_thresh</span>
         <span class="p">)</span>
@@ -1270,17 +1757,19 @@
     <span class="nd">@overload</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">plot_sample_failure_quantile_traces</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="n">display</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="kc">True</span><span class="p">],</span>
-        <span class="n">width</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">,</span>
-        <span class="n">height</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">hv</span><span class="o">.</span><span class="n">HoloMap</span><span class="p">:</span> <span class="o">...</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">display</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="kc">True</span><span class="p">]</span> <span class="o">=</span> <span class="o">...</span><span class="p">,</span>
+        <span class="n">width</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span> <span class="o">=</span> <span class="o">...</span><span class="p">,</span>
+        <span class="n">height</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span> <span class="o">=</span> <span class="o">...</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">hv</span><span class="o">.</span><span class="n">Layout</span><span class="p">:</span> <span class="o">...</span>
 
     <span class="nd">@overload</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">plot_sample_failure_quantile_traces</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
         <span class="n">display</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="kc">False</span><span class="p">],</span>
-        <span class="n">width</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">,</span>
-        <span class="n">height</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">,</span>
+        <span class="n">width</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span> <span class="o">=</span> <span class="o">...</span><span class="p">,</span>
+        <span class="n">height</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span> <span class="o">=</span> <span class="o">...</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">hv</span><span class="o">.</span><span class="n">Overlay</span><span class="p">]:</span> <span class="o">...</span>
 
 <div class="viewcode-block" id="SampleResults.plot_sample_failure_quantile_traces">
@@ -1298,7 +1787,7 @@
 <span class="sd">        :type height: custom_types.Integer</span>
 
 <span class="sd">        :returns: Quantile trace plots in requested format</span>
-<span class="sd">        :rtype: Union[hv.HoloMap, dict[str, hv.Overlay]]</span>
+<span class="sd">        :rtype: Union[hv.Layout, dict[str, hv.Overlay]]</span>
 
 <span class="sd">        :raises ValueError: If no samples failed diagnostic tests</span>
 
@@ -1461,21 +1950,21 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">plot_variable_failure_quantile_traces</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
-        <span class="n">display</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="kc">True</span><span class="p">],</span>
-        <span class="n">width</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">,</span>
-        <span class="n">height</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">,</span>
-        <span class="n">plot_quantiles</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VariableAnalyzer</span><span class="p">:</span> <span class="o">...</span>
+        <span class="n">display</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="kc">True</span><span class="p">]</span> <span class="o">=</span> <span class="o">...</span><span class="p">,</span>
+        <span class="n">width</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span> <span class="o">=</span> <span class="o">...</span><span class="p">,</span>
+        <span class="n">height</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span> <span class="o">=</span> <span class="o">...</span><span class="p">,</span>
+        <span class="n">plot_quantiles</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="o">...</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pn</span><span class="o">.</span><span class="n">Column</span><span class="p">:</span> <span class="o">...</span>
 
     <span class="nd">@overload</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">plot_variable_failure_quantile_traces</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">display</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="kc">False</span><span class="p">],</span>
-        <span class="n">width</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">,</span>
-        <span class="n">height</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span><span class="p">,</span>
-        <span class="n">plot_quantiles</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pn</span><span class="o">.</span><span class="n">pane</span><span class="o">.</span><span class="n">HoloViews</span><span class="p">:</span> <span class="o">...</span>
+        <span class="n">width</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span> <span class="o">=</span> <span class="o">...</span><span class="p">,</span>
+        <span class="n">height</span><span class="p">:</span> <span class="n">custom_types</span><span class="o">.</span><span class="n">Integer</span> <span class="o">=</span> <span class="o">...</span><span class="p">,</span>
+        <span class="n">plot_quantiles</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="o">...</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VariableAnalyzer</span><span class="p">:</span> <span class="o">...</span>
 
 <div class="viewcode-block" id="SampleResults.plot_variable_failure_quantile_traces">
 <a class="viewcode-back" href="../../../../api/model/results/hmc.html#scistanpy.model.results.hmc.SampleResults.plot_variable_failure_quantile_traces">[docs]</a>
@@ -1488,7 +1977,8 @@
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Create interactive analyzer for variables that failed diagnostic tests.</span>
 
-<span class="sd">        :param display: Whether to return display-ready analyzer. Defaults to True.</span>
+<span class="sd">        :param display: Whether to return the analyzer&#39;s Panel layout for display</span>
+<span class="sd">            rather than the analyzer object itself. Defaults to True.</span>
 <span class="sd">        :type display: bool</span>
 <span class="sd">        :param width: Width of plots in pixels. Defaults to 800.</span>
 <span class="sd">        :type width: custom_types.Integer</span>
@@ -1497,8 +1987,8 @@
 <span class="sd">        :param plot_quantiles: Whether to plot quantiles vs raw values. Defaults to False.</span>
 <span class="sd">        :type plot_quantiles: bool</span>
 
-<span class="sd">        :returns: Interactive analyzer or Panel layout</span>
-<span class="sd">        :rtype: Union[VariableAnalyzer, pn.pane.HoloViews]</span>
+<span class="sd">        :returns: Panel layout of the interactive analyzer, or the analyzer itself</span>
+<span class="sd">        :rtype: Union[pn.Column, VariableAnalyzer]</span>
 
 <span class="sd">        This method creates an interactive analysis tool for examining individual</span>
 <span class="sd">        variables that failed diagnostic tests. The analyzer provides widgets for</span>
@@ -1545,7 +2035,7 @@
 <div class="viewcode-block" id="SampleResults.from_disk">
 <a class="viewcode-back" href="../../../../api/model/results/hmc.html#scistanpy.model.results.hmc.SampleResults.from_disk">[docs]</a>
     <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">from_disk</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">from_disk</span><span class="p">(</span>  <span class="c1"># pylint: disable=arguments-renamed</span>
         <span class="bp">cls</span><span class="p">,</span>
         <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">csv_files</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -1631,6 +2121,62 @@
 
 
 
+<div class="viewcode-block" id="identify_csv_files">
+<a class="viewcode-back" href="../../../../api/model/results/hmc.html#scistanpy.model.results.hmc.identify_csv_files">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">identify_csv_files</span><span class="p">(</span>
+    <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">,</span> <span class="n">allow_missing</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Identifies CSV files from the given path.</span>
+
+<span class="sd">    :param path: A directory (all ``.csv`` files in it are returned), a single</span>
+<span class="sd">        file, a glob pattern, or an explicit list of files.</span>
+<span class="sd">    :type path: Union[str, list[str], os.PathLike]</span>
+<span class="sd">    :param allow_missing: Whether to return an empty list rather than raise an</span>
+<span class="sd">        error when no CSV files are found. Defaults to False.</span>
+<span class="sd">    :type allow_missing: bool</span>
+
+<span class="sd">    :returns: Paths to the identified CSV files.</span>
+<span class="sd">    :rtype: list[str]</span>
+
+<span class="sd">    :raises ValueError: If the path is invalid, if no CSV files are found and</span>
+<span class="sd">        ``allow_missing`` is False, or if any identified file is not an existing</span>
+<span class="sd">        ``.csv`` file.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">csvfiles</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="n">csvfiles</span> <span class="o">=</span> <span class="n">path</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">&quot;*&quot;</span> <span class="ow">in</span> <span class="n">path</span><span class="p">:</span>
+        <span class="n">splits</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">splits</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">splits</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">splits</span><span class="p">[</span><span class="mi">0</span><span class="p">])):</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">&quot;Invalid path specification, </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> unknown directory: </span><span class="si">{</span><span class="n">splits</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="p">)</span>
+        <span class="n">csvfiles</span> <span class="o">=</span> <span class="n">glob</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">file</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;.csv&quot;</span><span class="p">:</span>
+                    <span class="n">csvfiles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">file</span><span class="p">))</span>
+        <span class="k">elif</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+            <span class="n">csvfiles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Invalid path specification: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Invalid path specification: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">csvfiles</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">allow_missing</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[]</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;No CSV files found in directory </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">csvfiles</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">file</span><span class="p">)</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">file</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;.csv&quot;</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Bad CSV file path spec, includes non-csv file: </span><span class="si">{</span><span class="n">file</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">csvfiles</span></div>
+
+
+
 <div class="viewcode-block" id="fit_from_csv_noload">
 <a class="viewcode-back" href="../../../../api/model/results/hmc.html#scistanpy.model.results.hmc.fit_from_csv_noload">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">fit_from_csv_noload</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CmdStanMCMC</span><span class="p">:</span>
@@ -1677,41 +2223,6 @@
 <span class="sd">        &gt;&gt;&gt; fit = fit_from_csv_noload([&#39;chain1.csv&#39;, &#39;chain2.csv&#39;])</span>
 <span class="sd">    &quot;&quot;&quot;</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">identify_files</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Identifies CSV files from the given path.&quot;&quot;&quot;</span>
-        <span class="n">csvfiles</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
-            <span class="n">csvfiles</span> <span class="o">=</span> <span class="n">path</span>
-        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">&quot;*&quot;</span> <span class="ow">in</span> <span class="n">path</span><span class="p">:</span>
-            <span class="n">splits</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">splits</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">splits</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">splits</span><span class="p">[</span><span class="mi">0</span><span class="p">])):</span>
-                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">&quot;Invalid path specification, </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> unknown directory: </span><span class="si">{</span><span class="n">splits</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span>
-                    <span class="p">)</span>
-            <span class="n">csvfiles</span> <span class="o">=</span> <span class="n">glob</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">)):</span>
-            <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
-                <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">listdir</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
-                    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">file</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;.csv&quot;</span><span class="p">:</span>
-                        <span class="n">csvfiles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">file</span><span class="p">))</span>
-            <span class="k">elif</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
-                <span class="n">csvfiles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Invalid path specification: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Invalid path specification: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">csvfiles</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;No CSV files found in directory </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">csvfiles</span><span class="p">:</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">file</span><span class="p">)</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">file</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;.csv&quot;</span><span class="p">):</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">&quot;Bad CSV file path spec, includes non-csv file: </span><span class="si">{</span><span class="n">file</span><span class="si">}</span><span class="s2">&quot;</span>
-                <span class="p">)</span>
-
-        <span class="k">return</span> <span class="n">csvfiles</span>
-
     <span class="k">def</span><span class="w"> </span><span class="nf">get_config_dict</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Reads the first CSV file and returns the configuration dictionary.&quot;&quot;&quot;</span>
         <span class="n">config_dict</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
@@ -1725,7 +2236,7 @@
         <span class="k">if</span> <span class="n">config_dict</span><span class="p">[</span><span class="s2">&quot;method&quot;</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">&quot;sample&quot;</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">&quot;Expecting Stan CSV output files from method sample, &quot;</span>
-                <span class="sa">f</span><span class="s2">&quot; found outputs from method </span><span class="si">{</span><span class="n">config_dict</span><span class="p">[</span><span class="s2">&quot;method&quot;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span>
+                <span class="sa">f</span><span class="s2">&quot; found outputs from method </span><span class="si">{</span><span class="n">config_dict</span><span class="p">[</span><span class="s1">&#39;method&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span>
             <span class="p">)</span>
 
         <span class="k">return</span> <span class="n">config_dict</span>
@@ -1788,76 +2299,377 @@
         <span class="k">return</span> <span class="n">fit</span>
 
     <span class="c1"># Run the functions to parse the CSV files</span>
-    <span class="n">csvfiles</span> <span class="o">=</span> <span class="n">identify_files</span><span class="p">()</span>
+    <span class="n">csvfiles</span> <span class="o">=</span> <span class="n">identify_csv_files</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
     <span class="n">config_dict</span> <span class="o">=</span> <span class="n">get_config_dict</span><span class="p">()</span>
     <span class="n">sampler_args</span> <span class="o">=</span> <span class="n">build_sampler_args</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">build_fit</span><span class="p">()</span></div>
 
+
+
+<div class="viewcode-block" id="get_n_samples">
+<a class="viewcode-back" href="../../../../api/model/results/hmc.html#scistanpy.model.results.hmc.get_n_samples">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_n_samples</span><span class="p">(</span><span class="n">csv_file</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Counts the number of post-warmup draws in a csv file output by Stan. This is</span>
+<span class="sd">    the number of data rows (rows not starting with &#39;#&#39;, excluding the column</span>
+<span class="sd">    header) minus the number of saved warmup draws, as determined from the</span>
+<span class="sd">    sampler configuration recorded in the file&#39;s header comments.</span>
+
+<span class="sd">    :param csv_file: Path to the csv file.</span>
+<span class="sd">    :type csv_file: str</span>
+
+<span class="sd">    :returns: Number of post-warmup draws in the csv file. Zero if sampling has</span>
+<span class="sd">        not yet progressed past warmup.</span>
+<span class="sd">    :rtype: int</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">csv_file</span><span class="p">,</span> <span class="s2">&quot;r&quot;</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf-8&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+        <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">scan_config</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">n_rows</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">f</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">row</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">&quot;#&quot;</span><span class="p">))</span> <span class="o">-</span> <span class="mi">1</span>
+
+    <span class="c1"># Saved warmup draws precede the sampling draws (thinned like CmdStanPy does)</span>
+    <span class="n">n_warmup_rows</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;save_warmup&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">):</span>
+        <span class="n">n_warmup_rows</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="o">-</span><span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;num_warmup&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">//</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;thin&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="n">n_rows</span> <span class="o">-</span> <span class="n">n_warmup_rows</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_outdir_exists</span><span class="p">[</span><span class="n">T</span><span class="p">,</span> <span class="o">**</span><span class="n">P</span><span class="p">](</span><span class="n">f</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="n">P</span><span class="p">,</span> <span class="n">T</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[</span><span class="n">P</span><span class="p">,</span> <span class="n">T</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Decorator for functions whose first argument is `outdir` and that take an</span>
+<span class="sd">    `allow_missing` argument. If `outdir` exists, returns the result of the decorated</span>
+<span class="sd">    function. If it does not and we are allowing missing, returns None. If it does</span>
+<span class="sd">    not and we are not allowing missing, raises an error.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">signature</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">signature</span><span class="o">.</span><span class="n">parameters</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">&quot;outdir&quot;</span>
+        <span class="ow">or</span> <span class="s2">&quot;allow_missing&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">signature</span><span class="o">.</span><span class="n">parameters</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">&quot;The decorated function must take `outdir` as its first argument and &quot;</span>
+            <span class="s2">&quot;have an `allow_missing` argument.&quot;</span>
+        <span class="p">)</span>
+
+    <span class="nd">@functools</span><span class="o">.</span><span class="n">wraps</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">inner</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="n">P</span><span class="o">.</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">P</span><span class="o">.</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">T</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">arguments</span> <span class="o">=</span> <span class="n">signature</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="n">arguments</span><span class="o">.</span><span class="n">apply_defaults</span><span class="p">()</span>
+        <span class="n">outdir</span> <span class="o">=</span> <span class="n">arguments</span><span class="o">.</span><span class="n">arguments</span><span class="p">[</span><span class="s2">&quot;outdir&quot;</span><span class="p">]</span>
+
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">outdir</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">f</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">arguments</span><span class="o">.</span><span class="n">arguments</span><span class="p">[</span><span class="s2">&quot;allow_missing&quot;</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Output directory </span><span class="si">{</span><span class="n">outdir</span><span class="si">}</span><span class="s2"> does not exist.&quot;</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">inner</span>
+
+
+<div class="viewcode-block" id="sampling_complete">
+<a class="viewcode-back" href="../../../../api/model/results/hmc.html#scistanpy.model.results.hmc.sampling_complete">[docs]</a>
+<span class="nd">@_check_outdir_exists</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">sampling_complete</span><span class="p">(</span>
+    <span class="n">outdir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">expected_samples</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">expected_chains</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">allow_missing</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>  <span class="c1"># pylint: disable=unused-argument</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Determines if HMC sampling is complete. Sampling is complete if we have the</span>
+<span class="sd">    expected number of csv files and each csv file has the expected number of</span>
+<span class="sd">    post-warmup draws. Saved warmup draws are detected from the csv headers and</span>
+<span class="sd">    excluded automatically.</span>
+
+<span class="sd">    :param outdir: Path to the directory containing the csv files.</span>
+<span class="sd">    :type outdir: str</span>
+<span class="sd">    :param expected_samples: The expected number of post-warmup draws in each csv</span>
+<span class="sd">        file.</span>
+<span class="sd">    :type expected_samples: int</span>
+<span class="sd">    :param expected_chains: The expected number of csv files (chains).</span>
+<span class="sd">    :type expected_chains: int</span>
+<span class="sd">    :param allow_missing: Whether to allow a missing `outdir` directory. If True,</span>
+<span class="sd">        a missing `outdir` will cause the function to return None rather than raise</span>
+<span class="sd">        an error. Defaults to False.</span>
+<span class="sd">    :type allow_missing: bool</span>
+
+<span class="sd">    :returns: True if sampling is complete, False otherwise. None if `outdir`</span>
+<span class="sd">        is missing and `allow_missing` is True.</span>
+<span class="sd">    :rtype: Union[bool, None]</span>
+
+<span class="sd">    :raises ValueError: If we find more csv files than expected or if any csv file</span>
+<span class="sd">        has more samples than expected.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">isolate_timestamps</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Counts the number of unique timestamps in the csv file names.</span>
+
+<span class="sd">        :returns: A tuple of (timestamp_counts, timestamp_to_files, unique_timestamps),</span>
+<span class="sd">            where timestamp_counts is a dictionary mapping timestamps to counts,</span>
+<span class="sd">            timestamp_to_files is a dictionary mapping timestamps to lists of csv</span>
+<span class="sd">            files, and unique_timestamps is a list of unique timestamps sorted from</span>
+<span class="sd">            earliest to latest.</span>
+<span class="sd">        :rtype: tuple[dict[int, int], dict[int, list[str]], list[int]]</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># Build the regex</span>
+        <span class="n">csv_timestamp_parser</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;.+-([0-9]</span><span class="si">{14}</span><span class="s2">)_([0-9]+)\.csv&quot;</span><span class="p">)</span>
+
+        <span class="c1"># Identify timestamps and counts for each csv file</span>
+        <span class="n">timestamp_counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">timestamp_to_files</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">csv_file</span> <span class="ow">in</span> <span class="n">csv_files</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">match</span> <span class="o">:=</span> <span class="n">csv_timestamp_parser</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">csv_file</span><span class="p">)):</span>
+                <span class="n">timestamp</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
+                <span class="k">if</span> <span class="n">timestamp</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">timestamp_counts</span><span class="p">:</span>
+                    <span class="n">timestamp_counts</span><span class="p">[</span><span class="n">timestamp</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+                    <span class="n">timestamp_to_files</span><span class="p">[</span><span class="n">timestamp</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="n">timestamp_counts</span><span class="p">[</span><span class="n">timestamp</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">timestamp_to_files</span><span class="p">[</span><span class="n">timestamp</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">csv_file</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Could not extract timestamp from csv file: </span><span class="si">{</span><span class="n">csv_file</span><span class="si">}</span><span class="s2">.&quot;</span><span class="p">)</span>
+
+        <span class="c1"># Get the unique timestamps sorted from earliest to latest</span>
+        <span class="n">unique_timestamps</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">timestamp_counts</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+
+        <span class="k">return</span> <span class="n">timestamp_counts</span><span class="p">,</span> <span class="n">timestamp_to_files</span><span class="p">,</span> <span class="n">unique_timestamps</span>
+
+    <span class="c1"># Identify csv files</span>
+    <span class="n">csv_files</span> <span class="o">=</span> <span class="n">identify_csv_files</span><span class="p">(</span><span class="n">outdir</span><span class="p">,</span> <span class="n">allow_missing</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="c1"># If we get more csv files than expected, warn the user and take the latest</span>
+    <span class="c1"># files. If we get fewer, sampling is not complete.</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">n_files</span> <span class="o">:=</span> <span class="nb">len</span><span class="p">(</span><span class="n">csv_files</span><span class="p">))</span> <span class="o">&gt;</span> <span class="n">expected_chains</span><span class="p">:</span>
+
+        <span class="c1"># Isolate timestamps from the csv file names</span>
+        <span class="n">timestamp_counts</span><span class="p">,</span> <span class="n">timestamp_to_files</span><span class="p">,</span> <span class="n">unique_timestamps</span> <span class="o">=</span> <span class="n">isolate_timestamps</span><span class="p">()</span>
+
+        <span class="c1"># The latest timestamp should correspond to the current sampling run, so</span>
+        <span class="c1"># we isolate the csv files with that timestamp. If there are not exactly</span>
+        <span class="c1"># the number of expected chains with that timestamp, we have an error.</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique_timestamps</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">&quot;Found more CSV files (</span><span class="si">{</span><span class="n">n_files</span><span class="si">}</span><span class="s2">) than expected (</span><span class="si">{</span><span class="n">expected_chains</span><span class="si">}</span><span class="s2">), &quot;</span>
+                <span class="s2">&quot;but could not isolate files from the current sampling run based on &quot;</span>
+                <span class="s2">&quot;timestamps in the file names.&quot;</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">timestamp_counts</span><span class="p">[</span><span class="n">unique_timestamps</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span> <span class="o">!=</span> <span class="n">expected_chains</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">&quot;Found more CSV files (</span><span class="si">{</span><span class="n">n_files</span><span class="si">}</span><span class="s2">) than expected (</span><span class="si">{</span><span class="n">expected_chains</span><span class="si">}</span><span class="s2">), &quot;</span>
+                <span class="s2">&quot;and while we were able to isolate the files from the current sampling &quot;</span>
+                <span class="s2">&quot;run based on timestamps in the file names, we found a different number &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;of files with the latest timestamp (</span><span class="si">{</span><span class="n">timestamp_counts</span><span class="p">[</span><span class="n">unique_timestamps</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span><span class="si">}</span><span class="s2">) &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;than expected (</span><span class="si">{</span><span class="n">expected_chains</span><span class="si">}</span><span class="s2">).&quot;</span>
+            <span class="p">)</span>
+        <span class="n">csv_files</span> <span class="o">=</span> <span class="n">timestamp_to_files</span><span class="p">[</span><span class="n">unique_timestamps</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;Found more CSV files (</span><span class="si">{</span><span class="n">n_files</span><span class="si">}</span><span class="s2">) than expected (</span><span class="si">{</span><span class="n">expected_chains</span><span class="si">}</span><span class="s2">). &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;Isolated </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">csv_files</span><span class="p">)</span><span class="si">}</span><span class="s2"> files with the latest timestamp (</span><span class="si">{</span><span class="n">unique_timestamps</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">). &quot;</span>
+        <span class="p">)</span>
+    <span class="k">elif</span> <span class="n">n_files</span> <span class="o">&lt;</span> <span class="n">expected_chains</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="c1"># If any csv file has less samples than expected, sampling is not complete.</span>
+    <span class="c1"># If any csv file has more samples than expected, we have an error</span>
+    <span class="n">over</span><span class="p">,</span> <span class="n">under</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">csv_file</span> <span class="ow">in</span> <span class="n">csv_files</span><span class="p">:</span>
+        <span class="n">n_samples</span> <span class="o">=</span> <span class="n">get_n_samples</span><span class="p">(</span><span class="n">csv_file</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">n_samples</span> <span class="o">&gt;</span> <span class="n">expected_samples</span><span class="p">:</span>
+            <span class="n">over</span><span class="p">[</span><span class="n">csv_file</span><span class="p">]</span> <span class="o">=</span> <span class="n">n_samples</span>
+        <span class="k">elif</span> <span class="n">n_samples</span> <span class="o">&lt;</span> <span class="n">expected_samples</span><span class="p">:</span>
+            <span class="n">under</span><span class="p">[</span><span class="n">csv_file</span><span class="p">]</span> <span class="o">=</span> <span class="n">n_samples</span>
+    <span class="k">if</span> <span class="n">over</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;Found more samples than expected (</span><span class="si">{</span><span class="n">expected_samples</span><span class="si">}</span><span class="s2">) in the following &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;files: </span><span class="si">{</span><span class="n">over</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="p">)</span>
+    <span class="k">elif</span> <span class="n">under</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">False</span>
+
+    <span class="c1"># If we get here, sampling is complete</span>
+    <span class="k">return</span> <span class="kc">True</span></div>
+
+
+
+<div class="viewcode-block" id="isolate_sample_res">
+<a class="viewcode-back" href="../../../../api/model/results/hmc.html#scistanpy.model.results.hmc.isolate_sample_res">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">isolate_sample_res</span><span class="p">(</span>
+    <span class="n">outdir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">diagnosed</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">SampleResults</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Returns the SampleResults found at `outdir` corresponding to either the diagnosed</span>
+<span class="sd">    or non-diagnosed NetCDF file in the given directory, if it exists. If there</span>
+<span class="sd">    is none or the file is corrupted, returns None. If there is more than one,</span>
+<span class="sd">    raises a ValueError.</span>
+
+<span class="sd">    :param outdir: Path to the directory containing the NetCDF files.</span>
+<span class="sd">    :type outdir: str</span>
+<span class="sd">    :param diagnosed: Whether to look for the diagnosed NetCDF file (name ending</span>
+<span class="sd">        in ``diagnosed.nc``) rather than the non-diagnosed one. Defaults to False.</span>
+<span class="sd">    :type diagnosed: bool</span>
+
+<span class="sd">    :returns: The loaded results, or None if no loadable file is found.</span>
+<span class="sd">    :rtype: Union[SampleResults, None]</span>
+
+<span class="sd">    :raises ValueError: If more than one matching NetCDF file is found.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># Get netcdf files</span>
+    <span class="n">filter_func</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="p">(</span><span class="k">lambda</span> <span class="n">f</span><span class="p">:</span> <span class="n">f</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;diagnosed.nc&quot;</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">diagnosed</span>
+        <span class="k">else</span> <span class="p">(</span><span class="k">lambda</span> <span class="n">f</span><span class="p">:</span> <span class="ow">not</span> <span class="n">f</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;diagnosed.nc&quot;</span><span class="p">))</span>
+    <span class="p">)</span>
+    <span class="n">sample_file</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">glob</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">outdir</span><span class="p">,</span> <span class="s2">&quot;*.nc&quot;</span><span class="p">))</span> <span class="k">if</span> <span class="n">filter_func</span><span class="p">(</span><span class="n">f</span><span class="p">)]</span>
+
+    <span class="c1"># If we have more than 1, we have an error. If we have 0, we do not have NetCDF</span>
+    <span class="c1"># files.</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">n_files</span> <span class="o">:=</span> <span class="nb">len</span><span class="p">(</span><span class="n">sample_file</span><span class="p">))</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;Found more </span><span class="si">{</span><span class="s1">&#39;diagnosed&#39;</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">diagnosed</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">&#39;non-diagnosed&#39;</span><span class="si">}</span><span class="s2"> NetCDF &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;files (</span><span class="si">{</span><span class="n">n_files</span><span class="si">}</span><span class="s2">) than expected (1) in </span><span class="si">{</span><span class="n">outdir</span><span class="si">}</span><span class="s2">.&quot;</span>
+        <span class="p">)</span>
+    <span class="k">elif</span> <span class="n">n_files</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="c1"># If we have 1, but we cannot load it, we need to rebuild the file, so we also</span>
+    <span class="c1"># return None in that case. If we can load it, return the results.</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">SampleResults</span><span class="o">.</span><span class="n">from_disk</span><span class="p">(</span><span class="n">sample_file</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">skip_fit</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">KeyError</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="load_converted">
+<a class="viewcode-back" href="../../../../api/model/results/hmc.html#scistanpy.model.results.hmc.load_converted">[docs]</a>
+<span class="nd">@_check_outdir_exists</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">load_converted</span><span class="p">(</span>
+    <span class="n">outdir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">expected_samples</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">expected_chains</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">allow_missing</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>  <span class="c1"># pylint: disable=unused-argument</span>
+    <span class="n">diagnosed</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">SampleResults</span><span class="p">,</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Determines if the csv-to-nc conversion is complete. The conversion is complete</span>
+<span class="sd">    if we have exactly one non-diagnosed NetCDF file and that file has the expected</span>
+<span class="sd">    number of samples and chains.</span>
+
+<span class="sd">    :param outdir: Path to the directory containing the NetCDF files.</span>
+<span class="sd">    :type outdir: str</span>
+<span class="sd">    :param expected_samples: The expected number of samples in the NetCDF file.</span>
+<span class="sd">    :type expected_samples: int</span>
+<span class="sd">    :param expected_chains: The expected number of chains in the NetCDF file.</span>
+<span class="sd">    :type expected_chains: int</span>
+<span class="sd">    :param allow_missing: Whether to allow a missing `outdir` directory. If True,</span>
+<span class="sd">        a missing `outdir` will cause the function to return None rather than raise</span>
+<span class="sd">        an error. Defaults to False.</span>
+<span class="sd">    :type allow_missing: bool</span>
+<span class="sd">    :param diagnosed: Whether to look for the diagnosed NetCDF file rather than the</span>
+<span class="sd">        non-diagnosed one. Defaults to False.</span>
+<span class="sd">    :type diagnosed: bool</span>
+
+<span class="sd">    :returns: The SampleResults object if the conversion is complete, None otherwise.</span>
+<span class="sd">    :rtype: Union[SampleResults, None]</span>
+
+<span class="sd">    :raises ValueError: If we find more than one non-diagnosed NetCDF file or if the</span>
+<span class="sd">        NetCDF file has more samples or chains than expected.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="c1"># Do we have NetCDF files? If not, conversion is not complete.</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">res</span> <span class="o">:=</span> <span class="n">isolate_sample_res</span><span class="p">(</span><span class="n">outdir</span><span class="p">,</span> <span class="n">diagnosed</span><span class="o">=</span><span class="n">diagnosed</span><span class="p">))</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="c1"># Do we have the expected number of samples and chains? If not, this is an error.</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">found_chains</span> <span class="o">:=</span> <span class="n">res</span><span class="o">.</span><span class="n">inference_obj</span><span class="o">.</span><span class="n">sample_stats</span><span class="o">.</span><span class="n">sizes</span><span class="p">[</span><span class="s2">&quot;chain&quot;</span><span class="p">]</span>
+    <span class="p">)</span> <span class="o">!=</span> <span class="n">expected_chains</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;Found more chains (</span><span class="si">{</span><span class="n">found_chains</span><span class="si">}</span><span class="s2">) than expected (</span><span class="si">{</span><span class="n">expected_chains</span><span class="si">}</span><span class="s2">) &quot;</span>
+            <span class="s2">&quot;in converted NetCDF.&quot;</span>
+        <span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">found_samples</span> <span class="o">:=</span> <span class="n">res</span><span class="o">.</span><span class="n">inference_obj</span><span class="o">.</span><span class="n">sample_stats</span><span class="o">.</span><span class="n">sizes</span><span class="p">[</span><span class="s2">&quot;draw&quot;</span><span class="p">]</span>
+    <span class="p">)</span> <span class="o">!=</span> <span class="n">expected_samples</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;Found more samples (</span><span class="si">{</span><span class="n">found_samples</span><span class="si">}</span><span class="s2">) than expected (</span><span class="si">{</span><span class="n">expected_samples</span><span class="si">}</span><span class="s2">) &quot;</span>
+            <span class="s2">&quot;in converted NetCDF.&quot;</span>
+        <span class="p">)</span>
+
+    <span class="c1"># If we get here, the conversion is complete</span>
+    <span class="k">return</span> <span class="n">res</span></div>
+
 </pre></div>
 
+                </article>
+
+
+
+
+
+                <footer class="prev-next-footer d-print-none">
+
+<div class="prev-next-area">
+</div>
+                </footer>
+
+            </div>
+
+
+
+
           </div>
+          <footer class="bd-footer-content">
 
-        </div>
-      </div>
-      <div class="sphinxsidebar" role="navigation" aria-label="Main">
-        <div class="sphinxsidebarwrapper">
-<h1 class="logo"><a href="../../../../index.html">SciStanPy</a></h1>
+          </footer>
 
-
-
-
-
-
-
-
-
-<search id="searchbox" style="display: none" role="search">
-    <div class="searchformwrapper">
-    <form class="search" action="../../../../search.html" method="get">
-      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
-      <input type="submit" value="Go" />
-    </form>
+      </main>
     </div>
-</search>
-<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="../../../../api/index.html">SciStanPy API Reference</a></li>
-</ul>
+  </div>
 
-<div class="relations">
-<h3>Related Topics</h3>
-<ul>
-  <li><a href="../../../../index.html">Documentation overview</a><ul>
-  <li><a href="../../../index.html">Module code</a><ul>
-  <li><a href="../../../scistanpy.html">scistanpy</a><ul>
-  </ul></li>
-  </ul></li>
-  </ul></li>
-</ul>
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+
+    <div class="footer-items__start">
+
+        <div class="footer-item">
+
+  <p class="copyright">
+
+      © Copyright 2026, Microsoft Corporation.
+      <br/>
+
+  </p>
 </div>
 
-
-
-
-
-
-
-
-        </div>
-      </div>
-      <div class="clearer"></div>
-    </div>
-    <div class="footer">
-      &#169;2025, Microsoft Corporation.
-
-      |
-      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 8.3.0</a>
-      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
-
     </div>
 
 
 
+    <div class="footer-items__end">
 
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.3.0.
+  </p>
+</div>
+
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+
+    </div>
+
+</div>
+
+  </footer>
   </body>
 </html>

@@ -571,6 +571,7 @@ class ExpLomax(dist.Distribution, CustomDistribution):
         super().__init__(self.alpha.shape, validate_args=validate_args)
 
     def expand(self, batch_shape, _instance=None):
+        """Return a copy of the distribution with a new batch shape."""
         new = self._get_checked_instance(ExpLomax, _instance)
         batch_shape = torch.Size(batch_shape)
         new.lambda_ = self.lambda_.expand(batch_shape)
@@ -697,6 +698,7 @@ class ExpGamma(dist.Distribution, CustomDistribution):
         super().__init__(self.concentration.shape, validate_args=validate_args)
 
     def expand(self, batch_shape, _instance=None):
+        """Return a copy of the distribution with a new batch shape."""
         new = self._get_checked_instance(ExpGamma, _instance)
         batch_shape = torch.Size(batch_shape)
         new.concentration = self.concentration.expand(batch_shape)
@@ -778,6 +780,7 @@ class ExpDirichlet(dist.Distribution, CustomDistribution):
         )
 
     def expand(self, batch_shape, _instance=None):
+        """Return a copy of the distribution with a new batch shape."""
         new = self._get_checked_instance(ExpDirichlet, _instance)
         batch_shape = torch.Size(batch_shape)
         new.concentration = self.concentration.expand(batch_shape + self.event_shape)
